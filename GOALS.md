@@ -44,7 +44,10 @@ Status marks: `[ ]` not started, `[~]` in progress, `[x]` done, `[-]` dropped by
 **Tasks:**
 - [x] Make `rpg-icon-autofit` work with external images, or prove it is not needed.
 - [~] Add the build mode and test the light build over `http` as well as `file://`. (`file://` tested; `http` not yet)
-- [ ] Measure first load (DevTools Network + Performance, with throttling) for both builds.
+- [~] Measure first load (DevTools Network + Performance, with throttling) for both builds.
+  - **MEASURED** (Chrome on Windows, `http://localhost` server, Network tab, Fast 4G, cache disabled, 3 runs each): first load of the light build 3.7 MB, 87 requests, DOMContentLoaded 4.27-4.47 s; canonical file 50.1 MB, 406 requests, DOMContentLoaded 53.00-56.67 s.
+  - **MEASURED** (stopwatch by hand, accuracy about 1 s, from the first appearance of the Start button to the Farm screen, 3 runs each): light build 2.86 / 3.45 / 3.31 s; canonical file 3.99 / 4.27 / 4.61 s. The canonical file shows the game while still downloading, so the big gap applies to download completion, not to time until the player can play.
+  - **NOT MEASURED:** real GitHub Pages (ask the owner first), a real internet connection, CPU 4x slowdown, classes other than mage.
 - [ ] Ask the owner before enabling GitHub Pages.
 
 ﻿**Status (2026-11-28): in progress, NOT done.** Merged: PR #16 (`--external-assets` + `src/icon-fit.json`), PR #17 (`--assets-prefix`), PR #18 (whitelist `[A-Za-z0-9_./-]` for the prefix).
