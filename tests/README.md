@@ -4,7 +4,7 @@ Automated checks that drive the **real game file** in a headless browser. Added 
 
 ```
 npm i playwright && npx playwright install chromium     # once (or set PLAYWRIGHT_PATH to an existing install)
-node tests/run.js                                       # all 29 cases on "Project X.html", ~5 minutes
+node tests/run.js                                       # all 30 cases on "Project X.html", ~3-5 minutes
 node tests/run.js --game check.html                     # test a rebuilt file (modular-split: python tools/build.py . check.html)
 node tests/run.js --only ghost. --jobs 2                # a subset / fewer parallel browsers
 node tests/run.js --list ; node tests/run.js --full     # list cases / more rounds
@@ -63,3 +63,10 @@ All 29 cases pass on `main` at `e1b2707` (after PR #10), run as three batches. `
 
 ## Adding a case
 Create or extend a file in `tests/cases/` exporting `({ full }) => [ { name, run: async t => {...} } ]`. `t.browser` and `t.game` are provided; use `lib/harness.js` and throw (or `H.assert`) to fail. Add a case **before** changing a system, and confirm it fails on a build that has the bug.
+﻿
+## Performance guard: perf.farm-idle (G5)
+- Opens the Farm tab with 12 ripe plots (checks `.plot.ripe` = 12, otherwise fails), waits 3 s, then measures 3 windows of 10 s of `RecalcStyleDuration` (Chrome DevTools Protocol `Performance.getMetrics`). Takes the smallest window and fails above `MAX_STYLE_S` = 0.30 s.
+- It checks only one thing: the idle Farm screen did not become more expensive than today. It does not test game logic or other screens.
+- MEASURED (one machine, headless Chromium, `file://`): healthy `min` 0.156-0.167 s alone and 0.200 s with `--jobs 3`; with an artificial extra infinite animation on `.plot` `min` 0.323-0.328 s. The margin above the limit is small (about 0.02 s).
+- `RecalcStyleCount` is not used: it stays at about 600 (one recalculation per frame) with or without the extra animation. Absolute times depend on machine load: if it fails, rerun alone with `node tests/run.js --only perf --jobs 1` before trusting it.
+- NOT measured: the broken build under `--jobs 3`, other machines, CI. The extra animation used for validation was invented for the test. The case takes about 45 s.
