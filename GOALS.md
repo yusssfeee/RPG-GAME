@@ -83,8 +83,9 @@ Status marks: `[ ]` not started, `[~]` in progress, `[x]` done, `[-]` dropped by
 
 **Done when:** a failed write is visible to the player, an exported save re-imports identically, and old saves still load.
 
-### G5 — Performance regression test   `[ ]`
+### G5 — Performance regression test   `[~]`
 Add a Playwright case in `tests/` that loads a synthetic save, stays on the Farm tab for 10 s and records numbers (number of `render` calls, long tasks, style recalculations). Store the baseline in `tests/README.md`. This also covers part of the "differential trace" prerequisite of step 3.3. **Done when:** a future change that brings back an infinite animation or a hot loop makes the case fail or print a clearly worse number.
+**Status (2026-12-01):** `tests/cases/perf.js` (case `perf.farm-idle`) written and run locally, not merged yet. MEASURED (one machine, headless Chromium, `file://`): healthy min 0.156-0.167 s of `RecalcStyleDuration` per 10 s alone, 0.200 s with `--jobs 3`; with an invented extra infinite animation 0.323-0.328 s; limit `MAX_STYLE_S` = 0.30 s (margin about 0.02 s). Full suite 30/30 passed once. `RecalcStyleCount` and long tasks do not work as metrics (about 600 and 0 in both cases). NOT measured: the broken build under `--jobs 3`, other machines, CI, render-call counts.
 
 ### G6 — Step 3.3: nested wrappers into ordered hook lists   `[ ]`
 `render` is wrapped 14 times and `foeDown` 11 times by stacked patches. This helps maintenance, not speed, and it is the riskiest goal because it touches combat, so it comes **last** and only after G5. Follow `HANDOFF.md` for the exact plan. Farming and barn logic is untested (`HANDOFF.md` section 6): add tests before changing it.
