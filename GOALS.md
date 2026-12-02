@@ -94,7 +94,7 @@ Add a Playwright case in `tests/` that loads a synthetic save, stays on the Farm
 Small, independent, low risk. Ask the owner before editing `AGENTS.md` (it is authoritative).
 - [x] Confirm `.gitignore` contains `.env` (there is no `.env` today; this is a cheap precaution).
 - [ ] Add a GitHub Actions workflow that runs `sync_src.py --check` and the test suite on every Pull Request (free for public repositories). Feasibility with Playwright in CI is not verified: design it and test it on a branch.
-- [ ] In `AGENTS.md` replace the fixed "29 cases" by "all cases must pass" and fix the title "RGP-GAME" to "RPG-GAME".
+- [x] In `AGENTS.md` replace the fixed "29 cases" by "all cases must pass" and fix the title "RGP-GAME" to "RPG-GAME".
 - [ ] Add a repository description and topics, and review or close the open Pull Requests.
 - [ ] Test the game on a real phone (touch, button size, performance).
 
