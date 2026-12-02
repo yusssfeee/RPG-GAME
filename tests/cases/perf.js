@@ -1,12 +1,40 @@
-﻿'use strict';
-// G5: performance guard for the idle Farm screen (see GOALS.md).
-// 12 ripe plots, 3 s warm-up, then 3 windows of 10 s. Takes the SMALLEST
-// RecalcStyleDuration of the 3 windows (machine load only adds time) and fails above MAX_STYLE_S.
-// MEASURED (headless Chromium, file://): healthy 0.138-0.248 s per window; with an artificial
-// extra infinite animation 0.335-0.565 s. RecalcStyleCount is NOT used: about 600 in both cases.
+'use strict';
+// G5: regression guard for the idle Farm screen (see GOALS.md).
+// Deterministic check: with 12 ripe plots the Farm tab must run EXACTLY these CSS animations:
+//   wxSheen x1   (weather banner shimmer, .v4wx:before)
+//   v4ripe  x12  (ripe-plot hop, .plot.ripe)
+// Any extra running animation means a returning infinite animation, and the case fails.
+// A replaced animation also fails (v4ripe would be missing).
+//
+// WHY NOT the old RecalcStyleDuration timing (kept here as evidence, not as the check):
+// MEASURED 2026-12-02 (headless Chromium, file://, one machine): adding a *real* second infinite
+// animation to the same 12 plots (25 running animations instead of 13) moved the old metric by
+// under 0.02 s: healthy 0.146 s, +transform 0.157 s, +background-position 0.143 s (old limit 0.30 s).
+// Restyling an element that is already animating every frame is almost free, so that timer cannot
+// see a second animation on the same element. Counting animations is exact and load-independent.
+// NOT covered: a JS requestAnimationFrame loop (not a CSS animation), other tabs, other machines.
 const H = require('../lib/harness');
-const MAX_STYLE_S = 0.30;
-const WINDOWS = 3;
+const EXPECTED = { wxSheen: 1, v4ripe: 12 };
+const TRANSIENT = ['v4in']; // 2 short entrance animations; may still be running on a loaded machine
+const WAIT_MS = 15000;
+
+const snap = page => page.evaluate(transient => {
+  const m = {};
+  for (const a of document.getAnimations()) {
+    if (a.playState !== 'running') continue;
+    const n = a.animationName || 'js';
+    if (transient.indexOf(n) >= 0) continue;
+    m[n] = (m[n] || 0) + 1;
+  }
+  return m;
+}, TRANSIENT);
+
+const fmt = m => Object.keys(m).sort().map(k => k + ' x' + m[k]).join(', ') || 'none';
+const same = (a, b) => {
+  const ka = Object.keys(a).sort(), kb = Object.keys(b).sort();
+  return ka.length === kb.length && ka.every((k, i) => k === kb[i] && a[k] === b[k]);
+};
+
 module.exports = () => [{
   name: 'perf.farm-idle',
   run: async t => {
@@ -20,18 +48,19 @@ module.exports = () => [{
         return document.querySelectorAll('.plot.ripe').length;
       });
       H.assert(ripe === 12, 'expected 12 ripe plots on the Farm tab, found ' + ripe);
-      await page.waitForTimeout(3000);
-      const cdp = await ctx.newCDPSession(page);
-      await cdp.send('Performance.enable');
-      const m = async () => Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map(x => [x.name, x.value]));
-      const styleS = [];
-      for (let i = 0; i < WINDOWS; i++) {
-        const a = await m(); await page.waitForTimeout(10000); const b = await m();
-        styleS.push(+(b.RecalcStyleDuration - a.RecalcStyleDuration).toFixed(3));
+      const t0 = Date.now();
+      let now = {};
+      while (Date.now() - t0 < WAIT_MS) {
+        now = await snap(page);
+        if (same(now, EXPECTED)) break;
+        await page.waitForTimeout(500);
       }
-      const best = Math.min(...styleS);
-      console.log('      perf.farm-idle: styleS windows=[' + styleS.join(', ') + '] min=' + best + ' (limit ' + MAX_STYLE_S + ')');
-      H.assert(best <= MAX_STYLE_S, 'style recalculation time per 10 s = ' + best + ' s (limit ' + MAX_STYLE_S + ')');
+      console.log('      perf.farm-idle: running=[' + fmt(now) + '] expected=[' + fmt(EXPECTED) + '] after '
+        + ((Date.now() - t0) / 1000).toFixed(1) + ' s');
+      H.assert(same(now, EXPECTED),
+        'unexpected CSS animations running on the idle Farm tab: got [' + fmt(now) + '], expected [' + fmt(EXPECTED) + ']. '
+        + 'A returning infinite animation is a regression. If the change is intended, update EXPECTED in tests/cases/perf.js '
+        + 'and the baseline in tests/README.md.');
     } finally { await ctx.close(); }
   }
 }];
