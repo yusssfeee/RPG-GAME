@@ -75,10 +75,11 @@ Status marks: `[ ]` not started, `[~]` in progress, `[x]` done, `[-]` dropped by
 
 **Done when:** the loops are idle when their screen is not shown, the suite passes, and the 4x-slowdown recording shows less busy time.
 
-### G4 — Save hardening, same format   `[ ]`
+### G4 — Save hardening, same format   `[~]`
 **Why (READ):** `save()` serialises the whole state at about 75 call sites and every 10 s; write errors are swallowed by `catch(e){}`, so a full or blocked storage fails silently and the player thinks progress was saved; slot 1 is written twice (`tinyacre-save-slot-1` and the legacy `tinyacre-save`); `localStorage` is easily cleared by the browser.
 **Tasks:**
-- [ ] Show a visible warning when `localStorage.setItem` fails.
+- [x] Show a visible warning when `localStorage.setItem` fails.
+  - 2026-12-02: `save()` now calls `saveWarn()` on failure and `saveWarnClear()` on success. A fixed banner `#save-warn` (role=alert, below the header) says the progress is not being saved and offers Retry/Dismiss; Retry calls `save()` again. Save format, slot keys and the double write of slot 1 are untouched (patch `tools/patches/g4_save_warning.py`; `src/` rebuilt and verified byte-identical). New test `save.failure-warning` blocks `Storage.setItem`, asserts the banner, then asserts Retry clears it and the slot is written. MEASURED: the new case passes in 6.5 s; full suite 31/31.
 - [ ] Add export and import of a save file.
 - [ ] Coalesce bursts of `save()` into one write.
 - [ ] A `saveVersion` field only together with a migration for old saves, plus a fixture of an old save in `tests/` that must load.
