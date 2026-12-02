@@ -1,4 +1,4 @@
-# RGP-GAME — Project Instructions
+# RPG-GAME — Project Instructions
 
 ## Canonical game source
 - The sole canonical game source is `Project X.html` at the repository root.
@@ -39,7 +39,7 @@ After ANY edit to `Project X.html` (by a human or an AI), run these in order fro
 
 - Expected: `OK: updated N file(s); the rebuilt game equals the canonical file.` and then `OK: src/ rebuilds to the canonical file.`
 - If you see `MISMATCH`, `REFUSED` or `ROLLED BACK`, stop, report it, and do not commit.
-- Then run the regression tests from `tests/`: `node run.js`. All 29 cases must pass before committing. Needs Playwright (`npm i playwright`, `npx playwright install chromium`).
+- Then run the regression tests from `tests/`: `node run.js`. All cases must pass before committing. Needs Playwright (`npm i playwright`, `npx playwright install chromium`).
 - Do not edit files in `src/` by hand without re-running the check above.
 
 ## Windows / PowerShell notes
