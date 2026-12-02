@@ -1,0 +1,58 @@
+name: Deploy light build to GitHub Pages
+
+# Publishes the light build (HTML references img/ files instead of inlining ~48 MB of
+# base64 images) to GitHub Pages. Project X.html and the sync_src.py --check invariant
+# are not touched: this workflow only writes into site/ on the runner.
+#
+# One-time setup by the owner: Settings -> Pages -> Source: GitHub Actions.
+# The first run must be started by hand (Actions -> this workflow -> Run workflow).
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Build the light single file
+        run: |
+          set -euo pipefail
+          mkdir -p site/img
+          python tools/build.py . site/index.html --external-assets --assets-prefix=img
+          cp -r src/assets/embedded/. site/img/
+          touch site/.nojekyll
+          test -f site/index.html
+          test -f site/img/$(ls src/assets/embedded | head -n 1)
+          echo "HTML bytes: $(wc -c < site/index.html)"
+          echo "Asset files: $(find site/img -maxdepth 1 -type f | wc -l)"
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

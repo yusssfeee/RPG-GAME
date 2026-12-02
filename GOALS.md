@@ -43,12 +43,15 @@ Status marks: `[ ]` not started, `[~]` in progress, `[x]` done, `[-]` dropped by
 **Prerequisite:** the `rpg-icon-autofit` script (search `isData` and `measure(`) only handles hrefs that start with `data:image/` and reads pixels through a canvas (`getImageData`). With external files it would silently stop fitting icons, and on `file://` the canvas is tainted (it works on GitHub Pages). Handle and test this first.
 **Tasks:**
 - [x] Make `rpg-icon-autofit` work with external images, or prove it is not needed.
-- [~] Add the build mode and test the light build over `http` as well as `file://`. (`file://` tested; `http` not yet)
+- [x] Add the build mode and test the light build over `http` as well as `file://`.
+  - **MEASURED (2026-12-02, local `python -m http.server`, headless Chromium, no throttling, same synthetic mage save):** the light build boots from `http://` and behaves like the canonical file: 19/19 tab views render, `data-fit` counts equal tab by tab (331 in both), 0 broken images, 0 page errors, 80 requests all HTTP 200 (canonical: 1 request). Load to the `load` event: 0.51 s light vs 0.93 s canonical on localhost.
 - [~] Measure first load (DevTools Network + Performance, with throttling) for both builds.
   - **MEASURED** (Chrome on Windows, `http://localhost` server, Network tab, Fast 4G, cache disabled, 3 runs each): first load of the light build 3.7 MB, 87 requests, DOMContentLoaded 4.27-4.47 s; canonical file 50.1 MB, 406 requests, DOMContentLoaded 53.00-56.67 s.
   - **MEASURED** (stopwatch by hand, accuracy about 1 s, from the first appearance of the Start button to the Farm screen, 3 runs each): light build 2.86 / 3.45 / 3.31 s; canonical file 3.99 / 4.27 / 4.61 s. The canonical file shows the game while still downloading, so the big gap applies to download completion, not to time until the player can play.
   - **NOT MEASURED:** real GitHub Pages (ask the owner first), a real internet connection, CPU 4x slowdown, classes other than mage.
 - [ ] Ask the owner before enabling GitHub Pages.
+  - Workflow added on branch `g2-pages-deploy`: `.github/workflows/pages.yml` builds the light build into `site/index.html` (+ `site/img/`) and deploys it with `actions/deploy-pages`. Owner step: Settings -> Pages -> Source: GitHub Actions, then run the workflow once by hand. The workflow itself has NOT been run yet (no CI runner available locally).
+  - **MEASURED (2026-12-02, same steps as the workflow run locally):** the resulting `site/` served over `http://` gives the same result as above.
 
 ﻿**Status (2026-11-28): in progress, NOT done.** Merged: PR #16 (`--external-assets` + `src/icon-fit.json`), PR #17 (`--assets-prefix`), PR #18 (whitelist `[A-Za-z0-9_./-]` for the prefix).
 **How to use:** `node tools/measure_icons.js` regenerates `src/icon-fit.json` (run it again whenever icons change, otherwise the table goes stale). `python tools/build.py . out.html --external-assets [--assets-prefix=img]` writes the light file; the images folder (a copy of `src/assets/embedded/`) must sit where the prefix points. `Project X.html` and the `sync_src.py --check` invariant are untouched.
