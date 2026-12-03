@@ -162,7 +162,7 @@ V4.chipsKey='';
   if(e&&fight&&fight.hp<=0&&!fight.dead){
     const r=e.getBoundingClientRect();
     /* Shaman uses its own fixed-footprint dissolve; never create the grey, zooming V4 ghost clone for it. */
-    if(!/^Goblin( Shaman| Archer)?$/.test(fight.n)){
+    if(!/^Goblin\b/.test(fight.n)){
       const g=e.cloneNode(true);g.removeAttribute('id');g.className='v4ghost';
       g.style.cssText='left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height+'px';document.body.appendChild(g);setTimeout(()=>g.remove(),900);
     }
