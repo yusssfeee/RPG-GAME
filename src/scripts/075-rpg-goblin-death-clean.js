@@ -2,6 +2,7 @@
 /* No grey-out or zoom on a dying goblin: strip those effects as they appear. */
 (function(){
   function clean(){
+    if(document.hidden||(typeof S!=='undefined'&&S.tab!=='fight'))return;
     var eo=document.getElementById('eo');
     if(!eo) return;
     var dead = (typeof fight!=='undefined' && fight && (fight.dead || fight.hp<=0));

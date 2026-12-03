@@ -230,6 +230,7 @@ function visual(plot,k,light,plan){
    return true;
  };
  function watch(){
+  if(document.hidden||(typeof S!=='undefined'&&S.tab!=='farm'))return;
    const g=$('grid');if(!g||typeof S==='undefined'||!Array.isArray(S.plots))return;
    S.plots.forEach((p,i)=>{
      const wet=!!(p&&p.open&&p.c>=0&&p.w&&!(typeof prog==='function'&&prog(p)>=1));

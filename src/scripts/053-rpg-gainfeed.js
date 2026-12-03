@@ -39,6 +39,7 @@
  function fade(key){const c=cards.get(key);if(!c)return;c.el.classList.add('out');setTimeout(()=>{c.el.remove();if(cards.get(key)===c)cards.delete(key)},420)}
  function take(){return {inv:Object.assign({},S.inv),items:Object.assign({},S.items||{}),coins:S.coins}}
  function check(){
+  if(document.hidden)return;
    let cur;
    try{if(typeof S==='undefined'||!S||!S.inv)return;cur=take()}catch(e){return}
    if(snapS!==S||!snap||performance.now()-started<1500){snapS=S;snap=cur;return}   // first look, new game or slot change: no popups

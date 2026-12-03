@@ -6437,6 +6437,7 @@ function visual(plot,k,light,plan){
    return true;
  };
  function watch(){
+  if(document.hidden||(typeof S!=='undefined'&&S.tab!=='farm'))return;
    const g=$('grid');if(!g||typeof S==='undefined'||!Array.isArray(S.plots))return;
    S.plots.forEach((p,i)=>{
      const wet=!!(p&&p.open&&p.c>=0&&p.w&&!(typeof prog==='function'&&prog(p)>=1));
@@ -7172,6 +7173,7 @@ window.__goblinAnim={ATLAS,styleFor};
  function fade(key){const c=cards.get(key);if(!c)return;c.el.classList.add('out');setTimeout(()=>{c.el.remove();if(cards.get(key)===c)cards.delete(key)},420)}
  function take(){return {inv:Object.assign({},S.inv),items:Object.assign({},S.items||{}),coins:S.coins}}
  function check(){
+  if(document.hidden)return;
    let cur;
    try{if(typeof S==='undefined'||!S||!S.inv)return;cur=take()}catch(e){return}
    if(snapS!==S||!snap||performance.now()-started<1500){snapS=S;snap=cur;return}   // first look, new game or slot change: no popups
@@ -8097,6 +8099,7 @@ window.__RPG_GOBLIN_SHAMAN_WEBP = Object.freeze({
 /* No grey-out or zoom on a dying goblin: strip those effects as they appear. */
 (function(){
   function clean(){
+    if(document.hidden||(typeof S!=='undefined'&&S.tab!=='fight'))return;
     var eo=document.getElementById('eo');
     if(!eo) return;
     var dead = (typeof fight!=='undefined' && fight && (fight.dead || fight.hp<=0));
