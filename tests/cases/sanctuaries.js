@@ -37,4 +37,31 @@ module.exports = () => [
       H.assert(g.errors.length === 0, 'page errors: ' + g.errors[0]);
       await g.ctx.close();
     } },
+  { name: 'sanctuary.zones.lock-by-husbandry-level-and-register-drops', run: async t => {
+      const g = await H.openGame(t.browser, t.game);
+      const facts = await g.page.evaluate(() => {
+        const xpFor = level => (level - 1) * (level - 1) * 10;
+        const locked = level => {
+          S.xp.barn = xpFor(level);
+          return ['meadow', 'grove', 'crystal', 'ember'].map(id => [id, window.RPGSanctuaries.isUnlocked(id)]);
+        };
+        const registered = Object.values(SANCTUARY_ZONES).every(zone =>
+          Array.isArray(zone.bonusDrops) && zone.bonusDrops.every(drop => !!MATS[drop.id]));
+        return { at1: locked(1), at8: locked(8), at16: locked(16), at28: locked(28), registered,
+          zones: Object.values(SANCTUARY_ZONES).map(zone => ({ id: zone.id, species: zone.species, multiplier: zone.multiplier, positions: zone.positions })) };
+      });
+      const at = entries => Object.fromEntries(entries);
+      H.assert(at(facts.at1).meadow && !at(facts.at1).grove, 'level 1 should unlock only Sunny Meadow');
+      H.assert(at(facts.at8).grove && !at(facts.at8).crystal, 'level 8 should unlock Moonlit Grove only after Meadow');
+      H.assert(at(facts.at16).crystal && !at(facts.at16).ember, 'level 16 should unlock Crystal Hollow but not Emberwild');
+      H.assert(at(facts.at28).ember, 'level 28 should unlock Emberwild Enclosure');
+      H.assert(facts.registered, 'every sanctuary bonus drop must resolve in the item registry');
+      facts.zones.forEach(zone => {
+        H.assert(Array.isArray(zone.species) && zone.species.length > 0, zone.id + ' needs species');
+        H.assert(typeof zone.multiplier === 'number' && zone.multiplier >= 1, zone.id + ' needs a production multiplier');
+        H.assert(Array.isArray(zone.positions) && zone.positions.length > 0, zone.id + ' needs scene positions');
+      });
+      H.assert(g.errors.length === 0, 'page errors: ' + g.errors[0]);
+      await g.ctx.close();
+    } },
 ];

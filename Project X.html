@@ -845,6 +845,7 @@ const MATS={
  herb:{n:'Healing Herb',ic:'herb',v:4},egg:{n:'Egg',ic:'egg',v:6},feather:{n:'Feather',ic:'feather',v:3},wool:{n:'Wool',ic:'wool',v:18},milk:{n:'Milk',ic:'milk',v:30},honey:{n:'Honey',ic:'honey',v:28}
 };
 MATS.manure={n:'Manure',ic:'manure',v:2};
+[['moon_dust','Moon Dust',48,'#d9d2ff','core'],['starlight_essence','Starlight Essence',95,'#f7edb0','core'],['fire_feather','Fire Feather',80,'#ff784f','feather'],['ancient_essence','Ancient Essence',140,'#b36bff','core']].forEach(m=>MATS[m[0]]={n:m[1],ic:m[4],col:m[3],v:m[2]});
 [['oak','Oak Log',4,'#8a5a2b'],['birch','Birch Log',7,'#e8e0c8'],['pine','Pine Log',10,'#3b7a4a'],['ironwood','Ironwood Log',16,'#8a8a9a'],['elder','Elderwood Log',36,'#b36bff'],['agem','Arcane Gem',90,'#b36bff'],['starstone','Starstone',260,'#ffa530']].forEach(m=>MATS[m[0]]={n:m[1],ic:m[0]==='agem'||m[0]==='starstone'?'core':'club',col:m[3],v:m[2]});
 const W=(id,n,a,col,atk,sp,cr,l,g,r)=>({id,c:'w',n,a,col,atk,sp,cr,l,g,r});
 const A=(id,n,a,col,def,sh,hp,l,g,r,cr)=>({id,c:'a',n,a,col,def,sh,hp,l,g,r,cr:cr||0});
@@ -936,7 +937,13 @@ const ANI=[
  {id:'rabbit',n:'Rabbit',cost:70,t:30,give:['pelt']},
  {id:'goat',n:'Goat',cost:110,t:50,give:['gmilk']},
  {id:'pig',n:'Pig',cost:150,t:55,give:['truffle'],extra:['hide',.25]},
- {id:'llama',n:'Llama',cost:260,t:75,give:['llama'],extra:['wool',.3]}
+ {id:'llama',n:'Llama',cost:260,t:75,give:['llama'],extra:['wool',.3]},
+ {id:'moon_fox',n:'Moon Fox',cost:420,t:65,give:['honey'],extra:['herb',.35],zone:'grove'},
+ {id:'wisp_deer',n:'Wisp Deer',cost:520,t:75,give:['herb'],extra:['moon_dust',.3],zone:'grove'},
+ {id:'prism_drake',n:'Prism Drake',cost:820,t:95,give:['crystal'],extra:['moon_dust',.4],zone:'crystal'},
+ {id:'star_owl',n:'Star Owl',cost:940,t:105,give:['starlight_essence'],extra:['crystal',.3],zone:'crystal'},
+ {id:'phoenix',n:'Phoenix',cost:1450,t:120,give:['fire_feather'],extra:['ancient_essence',.25],zone:'ember'},
+ {id:'ember_ram',n:'Ember Ram',cost:1650,t:130,give:['ancient_essence'],extra:['fire_feather',.4],zone:'ember'}
 ];
 Object.assign(ANIART,{
  duck:SH+'<ellipse cx="52" cy="64" rx="28" ry="20" fill="#ffe45c"/><circle cx="34" cy="42" r="15" fill="#ffe45c"/><path d="M20 44q-12 2-12 6 10 4 14 0z" fill="#ff9a2a"/><path d="M74 60q14-6 10-16-10 4-12 14z" fill="#f2d040"/>'+eye(34,38,3.6),
@@ -1022,12 +1029,12 @@ function hydrateCampaign(n){let x=freshCampaign(),raw=readSlot(n);try{const o=JS
    the source of truth for the side-lab experience.  The old barn is intentionally
    retained for now so the base game's existing screens stay untouched. */
 const SANCTUARY_ZONES={
-  meadow:{id:'meadow',name:'Sunny Meadow',unlockLevel:1,baseCapacity:12},
-  grove:{id:'grove',name:'Moonlit Grove',unlockLevel:8,baseCapacity:6},
-  crystal:{id:'crystal',name:'Crystal Hollow',unlockLevel:16,baseCapacity:6},
-  ember:{id:'ember',name:'Emberwild Enclosure',unlockLevel:25,baseCapacity:6}
+  meadow:{id:'meadow',name:'Sunny Meadow',unlockLevel:1,baseCapacity:12,species:['chicken','sheep','bee','cow','duck','rabbit','goat','pig','llama'],multiplier:1,bonusDrops:[],positions:[{x:18,y:68},{x:38,y:54},{x:58,y:70},{x:78,y:48},{x:25,y:35},{x:50,y:35},{x:73,y:78},{x:86,y:68},{x:12,y:45},{x:46,y:82},{x:65,y:26},{x:88,y:30}]},
+  grove:{id:'grove',name:'Moonlit Grove',unlockLevel:8,baseCapacity:6,species:['moon_fox','wisp_deer'],multiplier:1.25,bonusDrops:[{id:'honey',chance:.2},{id:'herb',chance:.2}],positions:[{x:20,y:72},{x:46,y:50},{x:72,y:68},{x:30,y:32},{x:62,y:28},{x:84,y:42}]},
+  crystal:{id:'crystal',name:'Crystal Hollow',unlockLevel:16,baseCapacity:6,species:['prism_drake','star_owl'],multiplier:1.5,bonusDrops:[{id:'crystal',chance:.25},{id:'moon_dust',chance:.18},{id:'starlight_essence',chance:.1}],positions:[{x:16,y:66},{x:41,y:40},{x:68,y:70},{x:82,y:36},{x:30,y:25},{x:56,y:28}]},
+  ember:{id:'ember',name:'Emberwild Enclosure',unlockLevel:25,baseCapacity:6,species:['phoenix','ember_ram'],multiplier:2,bonusDrops:[{id:'core',chance:.3},{id:'fire_feather',chance:.22},{id:'ancient_essence',chance:.12}],positions:[{x:18,y:72},{x:44,y:48},{x:73,y:68},{x:28,y:28},{x:60,y:26},{x:84,y:40}]}
 };
-function sanctuaryLevel(){return Math.max(...SK.map(k=>L(k)))}
+function sanctuaryLevel(){return L('barn')}
 function sanctuaryZone(id){return SANCTUARY_ZONES[id]||SANCTUARY_ZONES.meadow}
 function sanctuaryCapacity(id){const z=sanctuaryZone(id);return z.baseCapacity}
 function sanctuaryUnlocked(id){return sanctuaryLevel()>=sanctuaryZone(id).unlockLevel}
