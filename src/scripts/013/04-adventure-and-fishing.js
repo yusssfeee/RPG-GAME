@@ -31,9 +31,9 @@
   };
   /* Separate animation layer gives fish a smooth swimming bob while the existing game loop handles horizontal travel. */
   let fishRaf=0;
-  function startFishMotion(){if(!fishRaf&&school.length&&!document.hidden)fishRaf=requestAnimationFrame(fishMotion)}
+  function startFishMotion(){if(!fishRaf&&school.length&&!document.hidden&&S.tab==='fish')fishRaf=requestAnimationFrame(fishMotion)}
   function fishMotion(t){
-    if(!school.length||document.hidden){fishRaf=0;return}
+    if(!school.length||document.hidden||S.tab!=='fish'){fishRaf=0;return}
     for(const f of school){if(f.el&&f.el.isConnected){f.el.style.top=(f.baseTop+Math.sin(t*.0023+f.phase)*f.amp+Math.sin(t*.0041+f.phase)*.7)+'%';f.el.style.setProperty('--rpg-swim-tilt',(Math.sin(t*.002+f.phase)*2)+'deg');}}
     fishRaf=requestAnimationFrame(fishMotion);
   }
