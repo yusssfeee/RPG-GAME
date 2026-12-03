@@ -228,14 +228,17 @@
     const top=52+Math.random()*24;b.style.top=top+'%';b.style.animationDelay=(-Math.random()*1.2)+'s';b.setAttribute('aria-label','Catch '+f.n);b.title=f.n;
     b.innerHTML=fIcon(f,'fish-art');
     const s={f,id:b.dataset.i,x:dir>0?-sz-16:w+16,v:dir*(54+f.l*7+Math.random()*28),el:b,dir,baseTop:top,phase:Math.random()*Math.PI*2,sz,amp:1.8+Math.random()*2.4};
-    lk.appendChild(b);school.push(s);
+    lk.appendChild(b);school.push(s);startFishMotion();
   };
   /* Separate animation layer gives fish a smooth swimming bob while the existing game loop handles horizontal travel. */
+  let fishRaf=0;
+  function startFishMotion(){if(!fishRaf&&school.length&&!document.hidden)fishRaf=requestAnimationFrame(fishMotion)}
   function fishMotion(t){
-    if(school.length){for(const f of school){if(f.el&&f.el.isConnected){f.el.style.top=(f.baseTop+Math.sin(t*.0023+f.phase)*f.amp+Math.sin(t*.0041+f.phase)*.7)+'%';f.el.style.setProperty('--rpg-swim-tilt',(Math.sin(t*.002+f.phase)*2)+'deg');}}}
-    requestAnimationFrame(fishMotion);
+    if(!school.length||document.hidden){fishRaf=0;return}
+    for(const f of school){if(f.el&&f.el.isConnected){f.el.style.top=(f.baseTop+Math.sin(t*.0023+f.phase)*f.amp+Math.sin(t*.0041+f.phase)*.7)+'%';f.el.style.setProperty('--rpg-swim-tilt',(Math.sin(t*.002+f.phase)*2)+'deg');}}
+    fishRaf=requestAnimationFrame(fishMotion);
   }
-  requestAnimationFrame(fishMotion);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)startFishMotion()});
 
   const digChance=()=>Math.min(.4,.07+.004*L('mine')+.02*S.up.lantern);
   window.__mineDig=function(){

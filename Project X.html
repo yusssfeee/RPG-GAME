@@ -1015,12 +1015,13 @@ try{const legacy=readSlot(activeSaveSlot);const o=JSON.parse(legacy||'null');
   o.inv=o.inv||{};if(o.inv.potion){o.inv.pot_hp1=(o.inv.pot_hp1||0)+o.inv.potion;delete o.inv.potion}
   S={...S,...o,xp:{...S.xp,...o.xp},inv:{...o.inv},items:{...S.items,...o.items},eq:{...S.eq,...o.eq},up:{...S.up,...o.up},buff:{...(o.buff||{})},barn:(o.barn&&o.barn.length>=8?o.barn.concat(Array(Math.max(0,12-o.barn.length)).fill(null)):S.barn),trade:{...S.trade,...(o.trade||{})},cost:{...(o.cost||{})},region:o.region||'meadow',story:{kills:0,bosses:0,harvests:0,quests:{},points:0,skills:{power:0,ward:0,focus:0,fortune:0},relics:[],...(o.story||{}),skills:{power:0,ward:0,focus:0,fortune:0,...((o.story||{}).skills||{})},quests:{...((o.story||{}).quests||{})},relics:[...(((o.story||{}).relics)||[])]}}}}catch(e){}
 if(!S.plots.length)for(let i=0;i<N;i++)S.plots.push({open:i<START,c:-1,at:0,d:0,w:false});
-const SAVE_WARN_ID='save-warn';function saveWarnClear(){try{const b=document.getElementById(SAVE_WARN_ID);if(b)b.remove()}catch(e){}}function saveWarn(){try{if(document.getElementById(SAVE_WARN_ID)||!document.body)return;const b=document.createElement('div');b.id=SAVE_WARN_ID;b.setAttribute('role','alert');b.innerHTML='<span><b>\u26a0 Saving failed.</b> Your progress is not being saved (storage may be full, blocked, or the data too large).</span><button type="button" data-save-retry style="margin-left:8px;padding:3px 10px;border-radius:6px;border:1px solid #d4404a;background:#5a1d21;color:#ffd9d9;font:inherit;cursor:pointer">Retry</button><button type="button" data-save-dismiss style="padding:3px 8px;border-radius:6px;border:1px solid #7a3a3f;background:transparent;color:#e8b4b7;font:inherit;cursor:pointer">Dismiss</button>';b.style.cssText='position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 62px);transform:translateX(-50%);z-index:99999;max-width:min(680px,92vw);display:flex;gap:6px;align-items:center;flex-wrap:wrap;font:13px/1.45 system-ui,sans-serif;color:#ffd9d9;background:#3a1416;border:1px solid #d4404a;border-radius:10px;padding:9px 12px;box-shadow:0 6px 24px rgba(0,0,0,.45)';b.querySelector('[data-save-retry]').onclick=()=>{b.remove();save()};b.querySelector('[data-save-dismiss]').onclick=()=>b.remove();document.body.appendChild(b)}catch(e){}}function save(){try{mineSync()}catch(e){}try{const data=JSON.stringify(S);localStorage.setItem(slotKey(activeSaveSlot),data);if(activeSaveSlot===1)localStorage.setItem('tinyacre-save',data);saveWarnClear()}catch(e){saveWarn()}}
-function freshCampaign(){const x=JSON.parse(JSON.stringify(S_DEFAULTS));x.cls=null;x.hp=30;x.sh=0;x.plots=Array.from({length:N},(_,i)=>({open:i<START,c:-1,at:0,d:0,w:false}));x.mines={};x.mineExp={cave:0,depth:{},resources:{},selected:false,encounter:null,pendingAdvance:false};return x}
-function hydrateCampaign(n){let x=freshCampaign(),raw=readSlot(n);try{const o=JSON.parse(raw||'null');if(o&&o.plots&&o.plots.length===N){if(!o.items){o.items={};Object.keys(o.own||{}).forEach(k=>o.items[k]=1)}o.inv=o.inv||{};if(o.inv.potion){o.inv.pot_hp1=(o.inv.pot_hp1||0)+o.inv.potion;delete o.inv.potion}x={...x,...o,xp:{...x.xp,...o.xp},inv:{...o.inv},items:{...x.items,...o.items},eq:{...x.eq,...o.eq},up:{...x.up,...o.up},buff:{...(o.buff||{})},barn:(o.barn&&o.barn.length>=8?o.barn.concat(Array(Math.max(0,12-o.barn.length)).fill(null)):x.barn),trade:{...x.trade,...(o.trade||{})},cost:{...(o.cost||{})},region:o.region||'meadow',story:{...x.story,...(o.story||{}),skills:{...x.story.skills,...((o.story||{}).skills||{})},quests:{...((o.story||{}).quests||{})},relics:[...(((o.story||{}).relics)||[])]}}}}catch(e){}return x}
+const SAVE_WARN_ID='save-warn';function saveWarnClear(){try{const b=document.getElementById(SAVE_WARN_ID);if(b)b.remove()}catch(e){}}function saveWarn(){try{if(document.getElementById(SAVE_WARN_ID)||!document.body)return;const b=document.createElement('div');b.id=SAVE_WARN_ID;b.setAttribute('role','alert');b.innerHTML='<span><b>\u26a0 Saving failed.</b> Your progress is not being saved (storage may be full, blocked, or the data too large).</span><button type="button" data-save-retry style="margin-left:8px;padding:3px 10px;border-radius:6px;border:1px solid #d4404a;background:#5a1d21;color:#ffd9d9;font:inherit;cursor:pointer">Retry</button><button type="button" data-save-dismiss style="padding:3px 8px;border-radius:6px;border:1px solid #7a3a3f;background:transparent;color:#e8b4b7;font:inherit;cursor:pointer">Dismiss</button>';b.style.cssText='position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 62px);transform:translateX(-50%);z-index:99999;max-width:min(680px,92vw);display:flex;gap:6px;align-items:center;flex-wrap:wrap;font:13px/1.45 system-ui,sans-serif;color:#ffd9d9;background:#3a1416;border:1px solid #d4404a;border-radius:10px;padding:9px 12px;box-shadow:0 6px 24px rgba(0,0,0,.45)';b.querySelector('[data-save-retry]').onclick=()=>{b.remove();saveNow()};b.querySelector('[data-save-dismiss]').onclick=()=>b.remove();document.body.appendChild(b)}catch(e){}}const SAVE_VERSION=1;let _saveT=null;function saveNow(){if(_saveT){clearTimeout(_saveT);_saveT=null}try{mineSync()}catch(e){}try{S.saveVersion=SAVE_VERSION;const data=JSON.stringify(S);localStorage.setItem(slotKey(activeSaveSlot),data);if(activeSaveSlot===1)localStorage.setItem('tinyacre-save',data);saveWarnClear()}catch(e){saveWarn()}}function save(){if(!_saveT)_saveT=setTimeout(saveNow,150)}window.addEventListener('pagehide',()=>{if(_saveT)saveNow()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&_saveT)saveNow()});
+const SAVE_FILE_APP='tinyacre-save-file',SAVE_FILE_VERSION=1;function saveFileText(n){const raw=readSlot(n);if(!raw)throw new Error('Save slot '+n+' is empty.');let data;try{data=JSON.parse(raw)}catch(e){throw new Error('Save slot '+n+' is corrupted.')}if(!data||!Array.isArray(data.plots)||data.plots.length!==N)throw new Error('Save slot '+n+' is not a valid adventure.');return JSON.stringify({app:SAVE_FILE_APP,version:SAVE_FILE_VERSION,slot:n,exportedAt:new Date().toISOString(),data})}function exportSaveFile(n){const text=saveFileText(n),blob=new Blob([text],{type:'application/json'}),a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download='tinyacre-slot-'+n+'-'+new Date().toISOString().slice(0,10)+'.json';a.style.display='none';document.body.appendChild(a);a.click();setTimeout(()=>{try{URL.revokeObjectURL(url);a.remove()}catch(e){}},1500);return text.length}function importSaveFile(text,n){if(!Number.isInteger(n)||n<1||n>SAVE_SLOT_COUNT)throw new Error('Invalid save slot.');let obj;try{obj=JSON.parse(text)}catch(e){throw new Error('This file is not valid JSON.')}const data=obj&&obj.data&&Array.isArray(obj.data.plots)?obj.data:(obj&&Array.isArray(obj.plots)?obj:null);if(!data||!Array.isArray(data.plots)||data.plots.length!==N)throw new Error('This file is not a Tiny Acre save (no 12 plots).');if(!data.cls||!CLS[data.cls])throw new Error('This save has an unknown hero class.');const json=JSON.stringify(data);localStorage.setItem(slotKey(n),json);if(n===1)localStorage.setItem('tinyacre-save',json);return data}function freshCampaign(){const x=JSON.parse(JSON.stringify(S_DEFAULTS));x.cls=null;x.hp=30;x.sh=0;x.plots=Array.from({length:N},(_,i)=>({open:i<START,c:-1,at:0,d:0,w:false}));x.mines={};x.mineExp={cave:0,depth:{},resources:{},selected:false,encounter:null,pendingAdvance:false};return x}
+function migrateSave(o){const v=Number(o.saveVersion)||0;if(v<1){if(!o.items){o.items={};Object.keys(o.own||{}).forEach(k=>o.items[k]=1)}o.inv=o.inv||{};if(o.inv.potion){o.inv.pot_hp1=(o.inv.pot_hp1||0)+o.inv.potion;delete o.inv.potion}o.saveVersion=1}return o}
+function hydrateCampaign(n){let x=freshCampaign(),raw=readSlot(n);try{const o=JSON.parse(raw||'null');if(o&&o.plots&&o.plots.length===N){migrateSave(o);x={...x,...o,xp:{...x.xp,...o.xp},inv:{...o.inv},items:{...x.items,...o.items},eq:{...x.eq,...o.eq},up:{...x.up,...o.up},buff:{...(o.buff||{})},barn:(o.barn&&o.barn.length>=8?o.barn.concat(Array(Math.max(0,12-o.barn.length)).fill(null)):x.barn),trade:{...x.trade,...(o.trade||{})},cost:{...(o.cost||{})},region:o.region||'meadow',story:{...x.story,...(o.story||{}),skills:{...x.story.skills,...((o.story||{}).skills||{})},quests:{...((o.story||{}).quests||{})},relics:[...(((o.story||{}).relics)||[])]}}}}catch(e){}return x}
 function activateCampaignSlot(n){
   const safe=(label,fn)=>{try{if(typeof fn==='function')fn()}catch(err){console.error('[RPG slot load] '+label,err)}};
-  safe('save current slot',save);
+  safe('save current slot',saveNow);
   activeSaveSlot=Math.max(1,Math.min(SAVE_SLOT_COUNT,Number(n)||1));
   try{localStorage.setItem('tinyacre-active-slot',String(activeSaveSlot))}catch(e){}
   S=hydrateCampaign(activeSaveSlot);hasSave=!!readSlot(activeSaveSlot);
@@ -2254,14 +2255,17 @@ Object.assign(VIEWS,{
     const top=52+Math.random()*24;b.style.top=top+'%';b.style.animationDelay=(-Math.random()*1.2)+'s';b.setAttribute('aria-label','Catch '+f.n);b.title=f.n;
     b.innerHTML=fIcon(f,'fish-art');
     const s={f,id:b.dataset.i,x:dir>0?-sz-16:w+16,v:dir*(54+f.l*7+Math.random()*28),el:b,dir,baseTop:top,phase:Math.random()*Math.PI*2,sz,amp:1.8+Math.random()*2.4};
-    lk.appendChild(b);school.push(s);
+    lk.appendChild(b);school.push(s);startFishMotion();
   };
   /* Separate animation layer gives fish a smooth swimming bob while the existing game loop handles horizontal travel. */
+  let fishRaf=0;
+  function startFishMotion(){if(!fishRaf&&school.length&&!document.hidden)fishRaf=requestAnimationFrame(fishMotion)}
   function fishMotion(t){
-    if(school.length){for(const f of school){if(f.el&&f.el.isConnected){f.el.style.top=(f.baseTop+Math.sin(t*.0023+f.phase)*f.amp+Math.sin(t*.0041+f.phase)*.7)+'%';f.el.style.setProperty('--rpg-swim-tilt',(Math.sin(t*.002+f.phase)*2)+'deg');}}}
-    requestAnimationFrame(fishMotion);
+    if(!school.length||document.hidden){fishRaf=0;return}
+    for(const f of school){if(f.el&&f.el.isConnected){f.el.style.top=(f.baseTop+Math.sin(t*.0023+f.phase)*f.amp+Math.sin(t*.0041+f.phase)*.7)+'%';f.el.style.setProperty('--rpg-swim-tilt',(Math.sin(t*.002+f.phase)*2)+'deg');}}
+    fishRaf=requestAnimationFrame(fishMotion);
   }
-  requestAnimationFrame(fishMotion);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)startFishMotion()});
 
   const digChance=()=>Math.min(.4,.07+.004*L('mine')+.02*S.up.lantern);
   window.__mineDig=function(){
@@ -5323,12 +5327,13 @@ render();window.__v4Ready=true;
    document.getElementById('rpg-slot-screen')?.remove();
    const screen=document.createElement('div');screen.id='rpg-slot-screen';
    const panel=document.createElement('div');panel.id='rpg-slot-panel';
+    let pendingImportSlot=0;
    const cards=Array.from({length:SAVE_SLOT_COUNT},(_,i)=>{
      const n=i+1,raw=readSlot(n);let data=null,saved=false,stamp='A fresh world is waiting';
      try{data=JSON.parse(raw||'null');saved=!!(data&&data.plots&&data.plots.length===N);if(saved)stamp=(data.cls&&CLS[data.cls]?'Hero: '+CLS[data.cls].n+' · ':'')+'Saved adventure';}catch(e){}
-     return `<article class="rpg-slot-card ${saved?'':'rpg-slot-empty'}"><div class="rpg-slot-emblem">${saved?'🛡️':'＋'}</div><strong>Save Slot ${n}</strong><small class="rpg-slot-status">${stamp}</small>${saved?`<button type="button" data-action="continue" data-slot="${n}">▶ Continue</button><button type="button" class="secondary" data-action="new" data-slot="${n}">Start New Game</button>`:`<button type="button" data-action="new" data-slot="${n}">＋ Create Adventure</button>`}</article>`;
+     return `<article class="rpg-slot-card ${saved?'':'rpg-slot-empty'}"><div class="rpg-slot-emblem">${saved?'🛡️':'＋'}</div><strong>Save Slot ${n}</strong><small class="rpg-slot-status">${stamp}</small>${saved?`<button type="button" data-action="continue" data-slot="${n}">▶ Continue</button><button type="button" class="secondary" data-action="new" data-slot="${n}">Start New Game</button><button type="button" class="secondary" data-action="export" data-slot="${n}" style="min-height:32px;font-size:12px;padding:5px 8px">Export</button><button type="button" class="secondary" data-action="import" data-slot="${n}" style="min-height:32px;font-size:12px;padding:5px 8px">Import</button>`:`<button type="button" data-action="new" data-slot="${n}">＋ Create Adventure</button><button type="button" class="secondary" data-action="import" data-slot="${n}" style="min-height:32px;font-size:12px;padding:5px 8px">Import</button>`}</article>`;
    }).join('');
-   panel.innerHTML=`<h2>Choose Your Adventure</h2><p>Pick one of your five worlds. Your progress is saved separately in each slot, so every adventure stays safe and independent.</p><div class="rpg-slot-grid">${cards}</div><button type="button" id="rpg-slot-back">← Back to title screen</button>`;
+   panel.innerHTML=`<h2>Choose Your Adventure</h2><p>Pick one of your five worlds. Your progress is saved separately in each slot, so every adventure stays safe and independent.</p><div class="rpg-slot-grid">${cards}</div><input type="file" id="rpg-slot-file" accept="application/json,.json" hidden style="display:none"><button type="button" id="rpg-slot-back">← Back to title screen</button>`;
    screen.appendChild(panel);document.body.appendChild(screen);
 
    // Bind directly to each button; this avoids delegated-click conflicts with the game's global handlers.
@@ -5338,7 +5343,9 @@ render();window.__v4Ready=true;
        const n=Number(btn.dataset.slot),action=btn.dataset.action;
        try{
          if(!Number.isInteger(n)||n<1||n>SAVE_SLOT_COUNT)throw new Error('Invalid save slot');
-         if(action==='continue'){
+           if(action==='export'){exportSaveFile(n);return;}
+          if(action==='import'){pendingImportSlot=n;const fi=panel.querySelector('#rpg-slot-file');if(fi)fi.click();return;}
+        if(action==='continue'){
            activateCampaignSlot(n);
            screen.remove();
            intro.hidden=true;
@@ -5360,7 +5367,9 @@ render();window.__v4Ready=true;
        }catch(err){showError(err);}
      });
    });
-   panel.querySelector('#rpg-slot-back').addEventListener('click',e=>{e.preventDefault();e.stopPropagation();screen.remove();});
+   const slotFile=panel.querySelector('#rpg-slot-file');
+    if(slotFile)slotFile.addEventListener('change',()=>{const f=slotFile.files&&slotFile.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const n=pendingImportSlot;if(!n)throw new Error('Pick a save slot first.');if(readSlot(n)&&!window.confirm('Replace the saved progress in Slot '+n+' with this file?'))return;importSaveFile(String(rd.result),n);screen.remove();openSlots();}catch(err){showError(err);}finally{slotFile.value='';}};rd.onerror=()=>{showError(new Error('Could not read the file.'));slotFile.value='';};rd.readAsText(f);});
+    panel.querySelector('#rpg-slot-back').addEventListener('click',e=>{e.preventDefault();e.stopPropagation();screen.remove();});
  }
  // One capture handler only; do not stop propagation globally after opening the picker.
  play.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();try{openSlots()}catch(err){showError(err)}},true);
@@ -7023,9 +7032,11 @@ svg.ore-art:not(.ic):not(.art){width:44px;height:44px;flex:none}
  let AT=null;          // running attack animation {t0}
  let DY=null;          // running death animation  {el,k,t0,seq,done}
  const ease=x=>x*x*(3-2*x);
- let last=0;
+ let last=0,_raf=0;
+ function startTick(){if(!_raf&&(AT||DY)&&!document.hidden)_raf=requestAnimationFrame(tick)}
  function tick(now){
-   requestAnimationFrame(tick);
+   if((!AT&&!DY)||document.hidden){_raf=0;return}
+   _raf=requestAnimationFrame(tick);
    if(now-last<16)return;last=now;
    if(AT){
      const el=document.querySelector('#eo .gsp');
@@ -7045,7 +7056,7 @@ svg.ore-art:not(.ic):not(.art){width:44px;height:44px;flex:none}
      if(t>span+HOLD+FADE)endDeath();
    }
  }
- requestAnimationFrame(tick);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)startTick()});
 
   /* Shared render gate used by the four enemy death-animation controllers below. */
   window.__RPG_DEATH_RENDER_GUARD=window.__RPG_DEATH_RENDER_GUARD||function(previousRender,isActive,onLeave,afterRender){
@@ -7077,7 +7088,7 @@ svg.ore-art:not(.ic):not(.art){width:44px;height:44px;flex:none}
  /* ----- events ----- */
  const _ea=enemyAttack;
  enemyAttack=function(){const f=fight,r=_ea.apply(this,arguments);
-   if(f&&fight===f&&!f.dead&&f.hp>0&&styleFor(f.n))AT={t0:performance.now()};return r};
+   if(f&&fight===f&&!f.dead&&f.hp>0&&styleFor(f.n)){AT={t0:performance.now()};startTick()}return r};
  const _fd=foeDown;
  foeDown=function(){
    const f=fight,s=document.querySelector('#eo .gsp'),r=_fd.apply(this,arguments);
@@ -7085,7 +7096,7 @@ svg.ore-art:not(.ic):not(.art){width:44px;height:44px;flex:none}
      document.querySelectorAll('.v4ghost').forEach(x=>x.remove());   // the old white 'puff' clone would double the sprite; the coin burst stays
      if(r){
        const k=s.dataset.k,B=s.firstElementChild.cloneNode(false);B.style.opacity=0;s.appendChild(B);
-       AT=null;DY={el:s,k,B,t0:performance.now(),seq:ATLAS[k].anims.death,ms:ATLAS[k].deathMs};
+       AT=null;DY={el:s,k,B,t0:performance.now(),seq:ATLAS[k].anims.death,ms:ATLAS[k].deathMs};startTick();
        const hb=document.getElementById('ehp'),tx=document.getElementById('etxt'),ef=document.getElementById('ef');   // enemy bars show it is dead
        if(hb)hb.style.width='0%';if(ef)ef.style.width='0%';if(tx)tx.textContent=tx.textContent.replace(/\d+(\s*\/\s*\d+)/,'0$1');
      }
@@ -7522,12 +7533,14 @@ window.__RPG_GOBLIN_ATTACK_FRAMES={"goblin":{"frames":["data:image/webp;base64,U
   startFight=function(){if(deathState)finishDeath(false);detach();return previousStartFight.apply(this,arguments)};
   document.addEventListener('click',e=>{if(deathState&&e.target&&e.target.closest&&e.target.closest('#stg'))finishDeath(true)},true);
   const pane=document.getElementById('pane');
-  if(pane){const observer=new MutationObserver(()=>attach());observer.observe(pane,{childList:true,subtree:true});}
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',attach,{once:true});else requestAnimationFrame(attach);
+  if(pane){const observer=new MutationObserver(()=>{attach();startTick();});observer.observe(pane,{childList:true,subtree:true});}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{attach();startTick();},{once:true});else requestAnimationFrame(()=>{attach();startTick();});
+  let _raf=0;
+  function startTick(){if(!_raf&&activeWrap&&activeWrap.isConnected&&S.tab==='fight'&&!document.hidden)_raf=requestAnimationFrame(tick);}
   function tick(now){
-    requestAnimationFrame(tick);
+    if(!activeWrap||!activeWrap.isConnected||S.tab!=='fight'||document.hidden){_raf=0;return;}
+    _raf=requestAnimationFrame(tick);
     if(now-lastTick<16)return;lastTick=now;
-    if(!activeWrap||!activeWrap.isConnected||S.tab!=='fight')return;
     if(mode==='attack'){
       if(!atkState){setMode('move');return;}
       const t=now-atkState.start;
@@ -7552,7 +7565,7 @@ window.__RPG_GOBLIN_ATTACK_FRAMES={"goblin":{"frames":["data:image/webp;base64,U
     const duration=FRAME_MS[activeKind]||110,index=Math.floor(Math.max(0,now-cycleAt)/duration)%decoded.length;
     showFrame(index);
   }
-  requestAnimationFrame(tick);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)startTick()});
   window.__RPGGoblinCombatAnimation={frames:FRAME_COUNTS,kindFor,attack:Object.keys(ATTACK_DATA),hurt:Object.keys(HURT_DATA),death:Object.keys(DEATH_DATA),embedded:true};
 })();
 </script>

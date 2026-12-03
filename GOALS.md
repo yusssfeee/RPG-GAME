@@ -80,7 +80,9 @@ Status marks: `[ ]` not started, `[~]` in progress, `[x]` done, `[-]` dropped by
 **Tasks:**
 - [x] Show a visible warning when `localStorage.setItem` fails.
   - 2026-12-02: `save()` now calls `saveWarn()` on failure and `saveWarnClear()` on success. A fixed banner `#save-warn` (role=alert, below the header) says the progress is not being saved and offers Retry/Dismiss; Retry calls `save()` again. Save format, slot keys and the double write of slot 1 are untouched (patch `tools/patches/g4_save_warning.py`; `src/` rebuilt and verified byte-identical). New test `save.failure-warning` blocks `Storage.setItem`, asserts the banner, then asserts Retry clears it and the slot is written. MEASURED: the new case passes in 6.5 s; full suite 31/31.
-- [ ] Add export and import of a save file.
+- [x] Add export and import of a save file.
+  - 2026-12-02: `saveFileText(n)` builds a JSON file `{app:'tinyacre-save-file',version:1,slot:n,exportedAt,data}` around the unchanged slot JSON; `exportSaveFile(n)` downloads it as `tinyacre-slot-N-YYYY-MM-DD.json`; `importSaveFile(text,n)` validates (JSON, 12 plots, known class) and writes the slot (and the legacy slot-1 key). The campaign slot screen has **Export** on every saved slot and **Import** on all five slots (Import replaces the slot only after a confirm). Channel: `#rpg-slot-file` (hidden `<input type=file>`). Patch: `tools/patches/g4_save_export_import.py`; `src/` rebuilt and verified byte-identical.
+  - New test `save.export-import`: 5 Import buttons + Export on the saved slot, round trip slot 1 → 3 is byte-identical, and non-JSON / too-few-plots / bad-slot files are refused. MEASURED: passes in 6.2 s.
 - [ ] Coalesce bursts of `save()` into one write.
 - [ ] A `saveVersion` field only together with a migration for old saves, plus a fixture of an old save in `tests/` that must load.
 - [ ] The double write of slot 1: **ask the owner first**.

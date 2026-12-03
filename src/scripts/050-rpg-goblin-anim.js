@@ -36,9 +36,11 @@
  let AT=null;          // running attack animation {t0}
  let DY=null;          // running death animation  {el,k,t0,seq,done}
  const ease=x=>x*x*(3-2*x);
- let last=0;
+ let last=0,_raf=0;
+ function startTick(){if(!_raf&&(AT||DY)&&!document.hidden)_raf=requestAnimationFrame(tick)}
  function tick(now){
-   requestAnimationFrame(tick);
+   if((!AT&&!DY)||document.hidden){_raf=0;return}
+   _raf=requestAnimationFrame(tick);
    if(now-last<16)return;last=now;
    if(AT){
      const el=document.querySelector('#eo .gsp');
@@ -58,7 +60,7 @@
      if(t>span+HOLD+FADE)endDeath();
    }
  }
- requestAnimationFrame(tick);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)startTick()});
 
   /* Shared render gate used by the four enemy death-animation controllers below. */
   window.__RPG_DEATH_RENDER_GUARD=window.__RPG_DEATH_RENDER_GUARD||function(previousRender,isActive,onLeave,afterRender){
@@ -90,7 +92,7 @@
  /* ----- events ----- */
  const _ea=enemyAttack;
  enemyAttack=function(){const f=fight,r=_ea.apply(this,arguments);
-   if(f&&fight===f&&!f.dead&&f.hp>0&&styleFor(f.n))AT={t0:performance.now()};return r};
+   if(f&&fight===f&&!f.dead&&f.hp>0&&styleFor(f.n)){AT={t0:performance.now()};startTick()}return r};
  const _fd=foeDown;
  foeDown=function(){
    const f=fight,s=document.querySelector('#eo .gsp'),r=_fd.apply(this,arguments);
@@ -98,7 +100,7 @@
      document.querySelectorAll('.v4ghost').forEach(x=>x.remove());   // the old white 'puff' clone would double the sprite; the coin burst stays
      if(r){
        const k=s.dataset.k,B=s.firstElementChild.cloneNode(false);B.style.opacity=0;s.appendChild(B);
-       AT=null;DY={el:s,k,B,t0:performance.now(),seq:ATLAS[k].anims.death,ms:ATLAS[k].deathMs};
+       AT=null;DY={el:s,k,B,t0:performance.now(),seq:ATLAS[k].anims.death,ms:ATLAS[k].deathMs};startTick();
        const hb=document.getElementById('ehp'),tx=document.getElementById('etxt'),ef=document.getElementById('ef');   // enemy bars show it is dead
        if(hb)hb.style.width='0%';if(ef)ef.style.width='0%';if(tx)tx.textContent=tx.textContent.replace(/\d+(\s*\/\s*\d+)/,'0$1');
      }

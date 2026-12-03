@@ -45,12 +45,13 @@
    document.getElementById('rpg-slot-screen')?.remove();
    const screen=document.createElement('div');screen.id='rpg-slot-screen';
    const panel=document.createElement('div');panel.id='rpg-slot-panel';
+    let pendingImportSlot=0;
    const cards=Array.from({length:SAVE_SLOT_COUNT},(_,i)=>{
      const n=i+1,raw=readSlot(n);let data=null,saved=false,stamp='A fresh world is waiting';
      try{data=JSON.parse(raw||'null');saved=!!(data&&data.plots&&data.plots.length===N);if(saved)stamp=(data.cls&&CLS[data.cls]?'Hero: '+CLS[data.cls].n+' · ':'')+'Saved adventure';}catch(e){}
-     return `<article class="rpg-slot-card ${saved?'':'rpg-slot-empty'}"><div class="rpg-slot-emblem">${saved?'🛡️':'＋'}</div><strong>Save Slot ${n}</strong><small class="rpg-slot-status">${stamp}</small>${saved?`<button type="button" data-action="continue" data-slot="${n}">▶ Continue</button><button type="button" class="secondary" data-action="new" data-slot="${n}">Start New Game</button>`:`<button type="button" data-action="new" data-slot="${n}">＋ Create Adventure</button>`}</article>`;
+     return `<article class="rpg-slot-card ${saved?'':'rpg-slot-empty'}"><div class="rpg-slot-emblem">${saved?'🛡️':'＋'}</div><strong>Save Slot ${n}</strong><small class="rpg-slot-status">${stamp}</small>${saved?`<button type="button" data-action="continue" data-slot="${n}">▶ Continue</button><button type="button" class="secondary" data-action="new" data-slot="${n}">Start New Game</button><button type="button" class="secondary" data-action="export" data-slot="${n}" style="min-height:32px;font-size:12px;padding:5px 8px">Export</button><button type="button" class="secondary" data-action="import" data-slot="${n}" style="min-height:32px;font-size:12px;padding:5px 8px">Import</button>`:`<button type="button" data-action="new" data-slot="${n}">＋ Create Adventure</button><button type="button" class="secondary" data-action="import" data-slot="${n}" style="min-height:32px;font-size:12px;padding:5px 8px">Import</button>`}</article>`;
    }).join('');
-   panel.innerHTML=`<h2>Choose Your Adventure</h2><p>Pick one of your five worlds. Your progress is saved separately in each slot, so every adventure stays safe and independent.</p><div class="rpg-slot-grid">${cards}</div><button type="button" id="rpg-slot-back">← Back to title screen</button>`;
+   panel.innerHTML=`<h2>Choose Your Adventure</h2><p>Pick one of your five worlds. Your progress is saved separately in each slot, so every adventure stays safe and independent.</p><div class="rpg-slot-grid">${cards}</div><input type="file" id="rpg-slot-file" accept="application/json,.json" hidden style="display:none"><button type="button" id="rpg-slot-back">← Back to title screen</button>`;
    screen.appendChild(panel);document.body.appendChild(screen);
 
    // Bind directly to each button; this avoids delegated-click conflicts with the game's global handlers.
@@ -60,7 +61,9 @@
        const n=Number(btn.dataset.slot),action=btn.dataset.action;
        try{
          if(!Number.isInteger(n)||n<1||n>SAVE_SLOT_COUNT)throw new Error('Invalid save slot');
-         if(action==='continue'){
+           if(action==='export'){exportSaveFile(n);return;}
+          if(action==='import'){pendingImportSlot=n;const fi=panel.querySelector('#rpg-slot-file');if(fi)fi.click();return;}
+        if(action==='continue'){
            activateCampaignSlot(n);
            screen.remove();
            intro.hidden=true;
@@ -82,7 +85,9 @@
        }catch(err){showError(err);}
      });
    });
-   panel.querySelector('#rpg-slot-back').addEventListener('click',e=>{e.preventDefault();e.stopPropagation();screen.remove();});
+   const slotFile=panel.querySelector('#rpg-slot-file');
+    if(slotFile)slotFile.addEventListener('change',()=>{const f=slotFile.files&&slotFile.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const n=pendingImportSlot;if(!n)throw new Error('Pick a save slot first.');if(readSlot(n)&&!window.confirm('Replace the saved progress in Slot '+n+' with this file?'))return;importSaveFile(String(rd.result),n);screen.remove();openSlots();}catch(err){showError(err);}finally{slotFile.value='';}};rd.onerror=()=>{showError(new Error('Could not read the file.'));slotFile.value='';};rd.readAsText(f);});
+    panel.querySelector('#rpg-slot-back').addEventListener('click',e=>{e.preventDefault();e.stopPropagation();screen.remove();});
  }
  // One capture handler only; do not stop propagation globally after opening the picker.
  play.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();try{openSlots()}catch(err){showError(err)}},true);
