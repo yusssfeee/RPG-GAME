@@ -182,31 +182,30 @@
     }
     return true;
   }
-  const previousFoeDown=foeDown;
-  foeDown=function(){
+  window.__RPG_HOOKS.add('foeDown','060-goblin-combat',function(next){
     const foe=fight,kind=kindFor(foe),willDie=!!(kind&&activeFoe===foe&&activeWrap&&activeWrap.isConnected&&foe&&foe.hp<=0&&!foe.dead);
     if(willDie)beginDeath(foe); // Arm the render lock before the core advances or clears the encounter.
-    const result=previousFoeDown.apply(this,arguments);
+    const result=next();
     if(willDie&&!result)finishDeath(false);
     return result;
-  };
+  });
   const previousStrike=strike;
   strike=function(){
     const foe=fight,before=foe?foe.hp:Infinity,result=previousStrike.apply(this,arguments);
     if(foe&&kindFor(foe)&&activeFoe===foe&&fight===foe&&foe.hp<before&&foe.hp>0&&!foe.dead)startHurt();
     return result;
   };
-  enemyAttack=function(heavy){
+  window.__RPG_HOOKS.add('enemyAttack','060-goblin-combat',function(next,heavy){
     const foe=fight,kind=kindFor(foe);
     if(kind&&ATTACK_DATA[kind]&&atkImg&&atkDecoded.length&&decoded.length===FRAME_COUNTS[kind]&&foe&&foe.hp>0&&!foe.dead&&activeFoe===foe&&activeWrap&&activeWrap.isConnected){
       if(atkState&&!atkState.fired){
-        if(atkState.armed){atkState.fired=true;return previousEnemyAttack.apply(this,arguments);} // anticipated animation: land the hit exactly now
+        if(atkState.armed){atkState.fired=true;return next(heavy);} // anticipated animation: land the hit exactly now
         return;
       }
       startAttack(foe,arguments,!!heavy);return;
     }
-    return previousEnemyAttack.apply(this,arguments);
-  };
+    return next(heavy);
+  });
   /* Regular Goblin: start the attack animation shortly BEFORE the attack lands so the blow connects on the hit frame. */
   function armAttack(untilSec){
     const cfg=ATTACK_DATA[activeKind];if(!cfg||!atkDecoded.length||deathState)return;
@@ -232,7 +231,7 @@
   const previousRender=render;
   render=window.__RPG_DEATH_RENDER_GUARD(previousRender,()=>!!deathState,()=>finishDeath(false),()=>requestAnimationFrame(attach));
   const previousStartFight=startFight;
-  startFight=function(){if(deathState)finishDeath(false);detach();return previousStartFight.apply(this,arguments)};
+  window.__RPG_HOOKS.add('startFight','060-goblin-combat',function(next){if(deathState)finishDeath(false);detach();return next()});
   document.addEventListener('click',e=>{if(deathState&&e.target&&e.target.closest&&e.target.closest('#stg'))finishDeath(true)},true);
   const pane=document.getElementById('pane');
   if(pane){const observer=new MutationObserver(()=>{attach();startTick();});observer.observe(pane,{childList:true,subtree:true});}

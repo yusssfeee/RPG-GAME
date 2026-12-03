@@ -11,8 +11,8 @@
      return [...map.values()].slice(0,8);
    };
    const redraw=()=>{const el=document.querySelector('#battle-loot-feed');if(!el)return;const rows=aggregate();el.querySelector('.bl-list')?.remove();const empty=el.querySelector('.bl-empty');if(rows.length){if(empty)empty.remove();const d=document.createElement('div');d.className='bl-list';d.innerHTML=rows.map(x=>'<div class="bl-item '+(x.gear?'gear':'')+' '+(x.rare?'rare':'')+'">'+x.icon+'<span><strong>'+x.name+' ×'+x.qty+'</strong><small>'+x.kind+'</small></span></div>').join('');el.appendChild(d)}else if(!empty){const d=document.createElement('div');d.className='bl-empty';d.textContent='No loot yet.';el.appendChild(d)}};
-   const oldStart=startFight;startFight=function(f){oldStart(f);setTimeout(redraw,0)};
-   const oldDown=foeDown;foeDown=function(){const r=oldDown.apply(this,arguments);setTimeout(redraw,0);return r};
+   window.__RPG_HOOKS.add('startFight','020-mine-ui',function(next,f){next(f);setTimeout(redraw,0)});
+   window.__RPG_HOOKS.add('foeDown','020-mine-ui',function(next){const r=next();setTimeout(redraw,0);return r});
    const oldFightView2=VIEWS.fight;VIEWS.fight=function(){let html=oldFightView2.apply(this,arguments);if(S.dg&&!fight){const gate='<svg class="rpg-gate-art" viewBox="0 0 120 130" width="116" height="126"><defs><linearGradient id="gateGlow" x2="0" y2="1"><stop stop-color="#8ee8ff"/><stop offset="1" stop-color="#6049a6"/></linearGradient></defs><path d="M12 126V55Q12 8 60 8T108 55v71Z" fill="#171a35" stroke="#d4b777" stroke-width="5"/><path d="M25 126V57Q25 22 60 22T95 57v69Z" fill="url(#gateGlow)" opacity=".8"/><path d="M60 29v90M35 72h50" stroke="#fff2c6" stroke-width="3" opacity=".65"/><circle cx="60" cy="62" r="9" fill="#fff2c6"/></svg>';html=html.replace(/(<div class="obj [^"]*" id="eo">)[\s\S]*?(<\/div>)/,'$1'+gate+'$2')}return html};
  }
  // Sequential, selectable cave expedition. Each cave has its own saved depth.
@@ -75,7 +75,7 @@
   save();if(!soft)render();if(a==='cave'){setTimeout(()=>{const target=minePane.querySelector('.rpg-mine-scene');if(target)target.scrollIntoView({behavior:'smooth',block:'start'});},90)}
  },true);
  let mineExpeditionEnemy=null;
- const _mineExpDown=foeDown;foeDown=function(){const was=mineFightPending&&fight&&fight.hp<=0;const result=_mineExpDown.apply(this,arguments);if(was&&!fight){mineFightPending=false;mineExpeditionEnemy=null;S.tab='mine';advance();say('The tunnel is clear. A new resource vein appears ahead.');save();render()}return result};
+ window.__RPG_HOOKS.add('foeDown','020-mine-expedition',function(next){const was=mineFightPending&&fight&&fight.hp<=0;const result=next();if(was&&!fight){mineFightPending=false;mineExpeditionEnemy=null;S.tab='mine';advance();say('The tunnel is clear. A new resource vein appears ahead.');save();render()}return result});
  const _mineExpFlee=flee;flee=function(){const was=mineFightPending,foe=mineExpeditionEnemy;const result=_mineExpFlee.apply(this,arguments);if(was&&!fight){mineFightPending=false;mineEncounter=foe?{...foe}:null;mineExpeditionEnemy=null;S.tab='mine';say('You retreat to the creature encounter. The cleared depth is unchanged.');save();render()}return result};
  const _mineExpPlayerDown=playerDown;playerDown=function(){const was=mineFightPending,foe=mineExpeditionEnemy;const result=_mineExpPlayerDown.apply(this,arguments);if(was&&!fight){mineFightPending=false;mineEncounter=foe?{...foe}:null;mineExpeditionEnemy=null;S.tab='mine';say('You recover at the cave entrance. The creature and depth remain unchanged.');save();render()}return result};
  // Persist the complete V7 expedition through the game's existing localStorage save.

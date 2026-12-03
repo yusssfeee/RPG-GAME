@@ -87,14 +87,11 @@
  }
  const previousRender=render;
  render=window.__RPG_DEATH_RENDER_GUARD(previousRender,()=>!!deathState,()=>{clearTimeout(deathState.endTimer);deathState=null;detach()},()=>requestAnimationFrame(attach));
- const previousStartFight=startFight;
- startFight=function(){if(deathState){clearTimeout(deathState.endTimer);deathState=null}detach();const result=previousStartFight.apply(this,arguments);requestAnimationFrame(attach);return result};
- const previousEnemyAttack=enemyAttack;
- enemyAttack=function(){const foe=fight;if(isSpear(foe)&&!foe.dead&&foe.hp>0&&!attackArmed)setMode('attack',true);const result=previousEnemyAttack.apply(this,arguments);if(isSpear(foe))attackArmed=false;return result};
+ window.__RPG_HOOKS.add('startFight','078-spear',function(next){if(deathState){clearTimeout(deathState.endTimer);deathState=null}detach();const result=next();requestAnimationFrame(attach);return result});
+ window.__RPG_HOOKS.add('enemyAttack','078-spear',function(next){const foe=fight;if(isSpear(foe)&&!foe.dead&&foe.hp>0&&!attackArmed)setMode('attack',true);const result=next();if(isSpear(foe))attackArmed=false;return result});
  const previousCombatTick=combatTick;
  combatTick=function(dt){const foe=fight;if(isSpear(foe)&&!foe.dead&&foe.hp>0&&!deathState){const untilImpact=tele>0?tele:ecd;if(untilImpact>0&&untilImpact<=ATTACK_WINDUP_S+Math.max(0,dt)&&!attackArmed){attackArmed=true;setMode('attack',true)}}return previousCombatTick.apply(this,arguments)};
- const previousFoeDown=foeDown;
- foeDown=function(){const foe=fight,spear=isSpear(foe)&&activeFoe===foe&&foe&&foe.hp<=0&&!foe.dead;const armed=spear?beginDeath(foe):false;const result=previousFoeDown.apply(this,arguments);if(armed&&!result){clearTimeout(deathState&&deathState.endTimer);deathState=null;detach()}return result};
+ window.__RPG_HOOKS.add('foeDown','078-spear',function(next){const foe=fight,spear=isSpear(foe)&&activeFoe===foe&&foe&&foe.hp<=0&&!foe.dead;const armed=spear?beginDeath(foe):false;const result=next();if(armed&&!result){clearTimeout(deathState&&deathState.endTimer);deathState=null;detach()}return result});
  const pane=document.getElementById('pane');if(pane){const observer=new MutationObserver(attach);observer.observe(pane,{childList:true,subtree:true})}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',attach,{once:true});else requestAnimationFrame(attach);
  window.__RPGGoblinSpearAnimation={preload,embedded:true,idleFrames:DATA.meta.idleFrames,attackFrames:DATA.attackFrames.length,deathFrames:DATA.deathFrames.length,attackWindupMs:Math.round(ATTACK_WINDUP_S*1000),deathDurationMs:DEATH_END_AT};

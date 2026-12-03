@@ -13,12 +13,11 @@
       (rows.length?'<div class="bl-list">'+rows.map(x=>'<div class="bl-item '+(x.gear?'gear':'')+' '+(x.rare?'rare':'')+'">'+x.icon+'<span><strong>'+x.name+(x.qty>1?' ×'+x.qty:'')+'</strong><small>'+x.kind+'</small></span></div>').join('')+'</div>':'<div class="bl-empty">No loot yet. Defeat a creature to reveal its drops here.</div>')+'</section>';
   };
   const push=(entry)=>{feed.unshift(entry);while(feed.length>8)feed.pop()};
-  const oldDown=foeDown;
-  foeDown=function(){
+  window.__RPG_HOOKS.add('foeDown','018-battle-loot',function(next){
     const f=fight;
-    if(!f||f.dead||f.hp>0)return oldDown.apply(this,arguments);
+    if(!f||f.dead||f.hp>0)return next();
     const beforeInv={...S.inv},beforeItems={...S.items};
-    const result=oldDown.apply(this,arguments);
+    const result=next();
     if(!result)return result;
     const gearChance=f.fin?.42:f.b?.30:f.elite?.12:.055;
     if(Math.random()<gearChance){
@@ -44,11 +43,10 @@
     if(latest.length){try{tone(520,.12,'triangle',.035,220);tone(780,.16,'sine',.025,0,.09)}catch(e){}}
     save();
     return result;
-  };
+  });
 
-  const oldStart=startFight;
-  startFight=function(f){
-    oldStart(f);
+  window.__RPG_HOOKS.add('startFight','018-battle-audio',function(next,f){
+    next(f);
     if(!f)return;
     const n=String(f.n||'').toLowerCase();
     let base=150,shape='sawtooth',bend=-70;
@@ -59,21 +57,20 @@
     else if(/dragon|infernal|orc|wyrm/.test(n)){base=115;shape='sawtooth';bend=-55}
     tone(base,.32,shape,.035,bend);
     tone(base*1.48,.24,'triangle',.018,-base*.5,.08);
-  };
+  });
   const oldStrike=strike;
   strike=function(mult,heavy){
     if(fight){tone(heavy?260:390,heavy?.22:.11,'sawtooth',heavy?.035:.022,heavy?-190:-240);tone(heavy?90:150,.12,'sine',.018,-70,.035)}
     return oldStrike.apply(this,arguments);
   };
-  const oldEnemyAttack=enemyAttack;
-  enemyAttack=function(heavy){
+  window.__RPG_HOOKS.add('enemyAttack','018-battle-audio',function(next,heavy){
     if(fight){
       const n=String(fight.n||'').toLowerCase();
       const f=/dragon|infernal|imp/.test(n)?105:/wolf|spider|bat/.test(n)?310:/ghost|lich/.test(n)?620:/golem|titan|troll/.test(n)?75:185;
       tone(f,heavy?.36:.19,'sawtooth',heavy?.045:.026,heavy?-f*.65:-f*.45);
     }
-    return oldEnemyAttack.apply(this,arguments);
-  };
+    return next(heavy);
+  });
   const oldView=VIEWS.fight;
   VIEWS.fight=function(){return oldView.apply(this,arguments)+panel()};
   window.BattleLootV6={getRecent:()=>feed.slice()};

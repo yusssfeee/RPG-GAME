@@ -111,16 +111,13 @@
  }
  const previousRender=render;
  render=window.__RPG_DEATH_RENDER_GUARD(previousRender,()=>!!deathState,()=>finishDeath(false),()=>requestAnimationFrame(attach));
- const previousStartFight=startFight;
- startFight=function(){if(deathState)finishDeath(false);detach();const result=previousStartFight.apply(this,arguments);requestAnimationFrame(attach);return result};
+ window.__RPG_HOOKS.add('startFight','074-shaman',function(next){if(deathState)finishDeath(false);detach();const result=next();requestAnimationFrame(attach);return result});
  const previousStrike=strike;
  strike=function(){const foe=fight,before=foe&&foe.hp;const result=previousStrike.apply(this,arguments);if(isShaman(foe)&&fight===foe&&!foe.dead&&foe.hp<before)setMode('hurt',false);return result};
- const previousEnemyAttack=enemyAttack;
- enemyAttack=function(){const foe=fight;if(isShaman(foe)&&!foe.dead&&foe.hp>0&&!attackArmed)setMode('attack',true);const result=previousEnemyAttack.apply(this,arguments);if(isShaman(foe))attackArmed=false;return result};
+ window.__RPG_HOOKS.add('enemyAttack','074-shaman',function(next){const foe=fight;if(isShaman(foe)&&!foe.dead&&foe.hp>0&&!attackArmed)setMode('attack',true);const result=next();if(isShaman(foe))attackArmed=false;return result});
  const previousCombatTick=combatTick;
  combatTick=function(dt){const foe=fight;if(isShaman(foe)&&!foe.dead&&foe.hp>0&&!deathState){const untilImpact=tele>0?tele:ecd;if(untilImpact>0&&untilImpact<=ATTACK_WINDUP_S+Math.max(0,dt)&&!attackArmed){attackArmed=true;setMode('attack',true)}}return previousCombatTick.apply(this,arguments)};
- const previousFoeDown=foeDown;
- foeDown=function(){const foe=fight,shaman=isShaman(foe)&&activeFoe===foe;const result=previousFoeDown.apply(this,arguments);if(shaman&&result)beginDeath(foe);return result};
+ window.__RPG_HOOKS.add('foeDown','074-shaman',function(next){const foe=fight,shaman=isShaman(foe)&&activeFoe===foe;const result=next();if(shaman&&result)beginDeath(foe);return result});
  document.addEventListener('click',e=>{if(deathState&&e.target&&e.target.closest&&e.target.closest('#stg'))finishDeath(true)},true);
  const pane=document.getElementById('pane');if(pane){const observer=new MutationObserver(attach);observer.observe(pane,{childList:true,subtree:true})}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',attach,{once:true});else requestAnimationFrame(attach);

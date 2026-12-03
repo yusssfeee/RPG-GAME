@@ -1,1 +1,2 @@
 
+window.__RPG_HOOKS=window.__RPG_HOOKS||(function(){const reg=Object.create(null);function register(name,base){if(!reg[name])reg[name]={name,base,hooks:[]};return reg[name]}function add(name,label,fn){const e=reg[name]||register(name,window[name]);e.hooks.push({label,fn});const top=e.hooks.length-1;const d=function(){const ctx=this,args=arguments;let i=top;function next(){if(i>=0)return e.hooks[i--].fn.apply(ctx,[next].concat(Array.prototype.slice.call(args)));return e.base.apply(ctx,args)}return next()};d.__hooks=e;window[name]=d;return d}return{register,add,reg}})();

@@ -87,15 +87,12 @@
    if(!st||!READY[st.k])return h;     // not loaded (or blocked): keep the original goblin art, never an empty spot
    return h.replace(/(<div class="obj[^"]*" id="eo">)<svg[\s\S]*?<\/svg>(<\/div>)/,(m,a,b)=>a+html(st)+b);
  };
- const _sf=startFight;
- startFight=function(){AT=null;DY=null;return _sf.apply(this,arguments)};
+ window.__RPG_HOOKS.add('startFight','050-atlas-goblin',function(next){AT=null;DY=null;return next()});
  /* ----- events ----- */
- const _ea=enemyAttack;
- enemyAttack=function(){const f=fight,r=_ea.apply(this,arguments);
-   if(f&&fight===f&&!f.dead&&f.hp>0&&styleFor(f.n)){AT={t0:performance.now()};startTick()}return r};
- const _fd=foeDown;
- foeDown=function(){
-   const f=fight,s=document.querySelector('#eo .gsp'),r=_fd.apply(this,arguments);
+ window.__RPG_HOOKS.add('enemyAttack','050-atlas-goblin',function(next){const f=fight,r=next();
+   if(f&&fight===f&&!f.dead&&f.hp>0&&styleFor(f.n)){AT={t0:performance.now()};startTick()}return r});
+ window.__RPG_HOOKS.add('foeDown','050-atlas-goblin',function(next){
+   const f=fight,s=document.querySelector('#eo .gsp'),r=next();
    if(f&&s&&styleFor(f.n)){
      document.querySelectorAll('.v4ghost').forEach(x=>x.remove());   // the old white 'puff' clone would double the sprite; the coin burst stays
      if(r){
@@ -105,6 +102,6 @@
        if(hb)hb.style.width='0%';if(ef)ef.style.width='0%';if(tx)tx.textContent=tx.textContent.replace(/\d+(\s*\/\s*\d+)/,'0$1');
      }
    }
-   return r};
+   return r});
 window.__goblinAnim={ATLAS,styleFor};
 })();

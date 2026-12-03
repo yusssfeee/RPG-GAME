@@ -36,10 +36,9 @@
  ensure();
 
  /* Separate class mastery XP is earned only by defeating enemies with the currently selected class. */
- const oldFoeDown=foeDown;
- foeDown=function(){
+ window.__RPG_HOOKS.add('foeDown','084-class-mastery',function(next){
   const f=fight,ck=currentClass();
-  const result=oldFoeDown.apply(this,arguments);
+  const result=next();
   if(result&&f){
    ensure();
    const before=lvl(Number(S.classXP[ck])||0);
@@ -50,7 +49,7 @@
    save();
   }
   return result;
- };
+ });
 
  /* Gate the existing class signature ability; no ability is usable before Class Level 3. */
  const ABILITY_LEVEL=3;

@@ -587,6 +587,7 @@ window.__RPG_SEED_ICON_ASSETS={"wheat":"data:image/png;base64,iVBORw0KGgoAAAANSU
 window.__RPG_SEED_ICON_BY_CROP={"Radish":"beetroot","Wheat":"wheat","Herbs":"lettuce","Pumpkin":"melon","Tomato":"tomato","Melon":"melon","Hay":"wheat","Clover":"lettuce","Corn":"corn","Potato":"potato","Turnip":"beetroot","Cabbage":"lettuce","Garlic":"onion","Strawberry":"strawberry","Rice":"rice","Grapes":"pepper","Apple":"tomato"};
 </script>
 <script>
+window.__RPG_HOOKS=window.__RPG_HOOKS||(function(){const reg=Object.create(null);function register(name,base){if(!reg[name])reg[name]={name,base,hooks:[]};return reg[name]}function add(name,label,fn){const e=reg[name]||register(name,window[name]);e.hooks.push({label,fn});const top=e.hooks.length-1;const d=function(){const ctx=this,args=arguments;let i=top;function next(){if(i>=0)return e.hooks[i--].fn.apply(ctx,[next].concat(Array.prototype.slice.call(args)));return e.base.apply(ctx,args)}return next()};d.__hooks=e;window[name]=d;return d}return{register,add,reg}})();
 /* ---------- art: anime style, ink outlines, cel highlights ---------- */
 const OL='<g stroke="#241a35" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">';
 const fishP=c=>`<ellipse cx="28" cy="32" rx="20" ry="13" fill="${c}"/><path d="M46 32l14-12v24z" fill="${c}"/><ellipse cx="24" cy="26" rx="10" ry="4" fill="#fff" opacity=".35" stroke="none"/><circle cx="17" cy="29" r="3.2" fill="#fff"/><circle cx="16" cy="29" r="1.6" fill="#111" stroke="none"/><path d="M27 20c5 5 5 19 0 24" stroke="#0004" stroke-width="2" fill="none"/>`;
@@ -1928,7 +1929,7 @@ function challengeBoss(id){const b=CH_BOSSES.find(x=>x.n===id);if(!b)return fals
 const _chExplore=explore;
 explore=function(){const r=CH_REGIONS.find(x=>x.id===S.region)||CH_REGIONS[0];if(!chUnlocked(r)){S.region='meadow';return _chExplore()}const roll=Math.random();if(roll<.12){const c=earn(rnd(10,22)+L('combat')*7,'combat');S.coins+=c;addXp('combat',3);say('You found a travel cache: '+c+' coins.');SFX.coin();return}if(roll<.19){S.hp=maxHp();S.sh=maxSh();say('You find a safe camp and recover.');SFX.eat();return}const pool=FOES.filter(f=>!f.b&&r.foes.includes(f.n)&&f.l<=L('combat')+1);const f=pool[Math.floor(Math.random()*pool.length)]||FOES.find(x=>x.n==='Slime');const scale=1+Math.max(0,L('combat')-f.l)*.07;startFight(mkFoe(f.n,scale,'f'));say(r.n+': a '+f.n+' blocks your path!');SFX.bite()};
 const _chFoeDown=foeDown;
-foeDown=function(){const f=fight;const wasBoss=!!(f&&f.b);const name=f&&f.n;const result=_chFoeDown();if(f){const st=chStory();st.kills++;if(wasBoss){st.bosses++;st.bossesByName=st.bossesByName||{};st.bossesByName[name]=(st.bossesByName[name]||0)+1;const b=CH_BOSSES.find(x=>x.n===name);if(b&&!st.relics.includes(name)){st.relics.push(name);st.points++;toast('Relic awakened: <b>'+name+'</b> · +1 skill point','reward')}}CH_QUESTS.forEach(q=>{if(chQuestState(q)==='open'&&chQuestValue(q)>=q.goal){st.quests[q.id]='ready';toast('Quest ready: <b>'+q.n+'</b>','reward')}});save()}return result};
+window.__RPG_HOOKS.add('foeDown','011-story',function(next){const f=fight;const wasBoss=!!(f&&f.b);const name=f&&f.n;const result=next();if(f){const st=chStory();st.kills++;if(wasBoss){st.bosses++;st.bossesByName=st.bossesByName||{};st.bossesByName[name]=(st.bossesByName[name]||0)+1;const b=CH_BOSSES.find(x=>x.n===name);if(b&&!st.relics.includes(name)){st.relics.push(name);st.points++;toast('Relic awakened: <b>'+name+'</b> · +1 skill point','reward')}}CH_QUESTS.forEach(q=>{if(chQuestState(q)==='open'&&chQuestValue(q)>=q.goal){st.quests[q.id]='ready';toast('Quest ready: <b>'+q.n+'</b>','reward')}});save()}return result});
 const _chTapPlot=tapPlot;
 tapPlot=function(i){const p=S.plots[i];const ready=p&&p.open&&p.c>=0&&prog(p)>=1;const before=chStory().harvests;const result=_chTapPlot(i);if(ready&&chStory().harvests===before){chStory().harvests++;CH_QUESTS.forEach(q=>{if(chQuestState(q)==='open'&&chQuestValue(q)>=q.goal){chStory().quests[q.id]='ready';toast('Quest ready: <b>'+q.n+'</b>','reward')}})}return result};
 // A small, balanced talent layer supplements existing gear/levels without replacing them.
@@ -2203,13 +2204,12 @@ Object.assign(VIEWS,{
     }
     return result;
   };
-  const oldFoeDown=foeDown;
-  foeDown=function(){
+  window.__RPG_HOOKS.add('foeDown','013-mine-ambush',function(next){
     const mineReturn=mineAmbushActive;
-    const result=oldFoeDown.apply(this,arguments);
+    const result=next();
     if(mineReturn&&!fight){mineAmbushActive=false;S.tab='mine';say('The tunnel is clear. Back to mining — floor '+mineAmbushFloor+'.');save();render();}
     return result;
-  };
+  });
   const oldPlayerDown=playerDown;
   playerDown=function(){
     const mineReturn=mineAmbushActive;const result=oldPlayerDown.apply(this,arguments);
@@ -3782,8 +3782,8 @@ V4.chipsKey='';
   if(tele>0&&!ptele){try{SFX.tele()}catch(_){}}
   ptele=tele>0;if(s)s.classList.toggle('v4tele',tele>0);
  }}
-{const _ea=enemyAttack;enemyAttack=function(h){const f=fight,hp0=f?f.hp:0;_ea.apply(this,arguments);if(fight&&fight===f&&f.ab==='drain'&&f.hp>hp0){V4.vfx('drain','foe');try{SFX.drain()}catch(_){}}}}
-{const _fd=foeDown;foeDown=function(){
+{window.__RPG_HOOKS.add('enemyAttack','016-v4-drain',function(next,h){const f=fight,hp0=f?f.hp:0;next(h);if(fight&&fight===f&&f.ab==='drain'&&f.hp>hp0){V4.vfx('drain','foe');try{SFX.drain()}catch(_){}}})}
+{window.__RPG_HOOKS.add('foeDown','016-v4-loot',function(next){
   const e=$('eo');
   if(e&&fight&&fight.hp<=0&&!fight.dead){
     const r=e.getBoundingClientRect();
@@ -3794,8 +3794,8 @@ V4.chipsKey='';
     }
     for(let i=0;i<14;i++){const c=document.createElement('i');c.className='v4coin';c.style.left=(r.left+r.width/2)+'px';c.style.top=(r.top+r.height/2)+'px';c.style.setProperty('--dx',(Math.random()*220-110)+'px');c.style.setProperty('--dy',(Math.random()*-140-20)+'px');document.body.appendChild(c);setTimeout(()=>c.remove(),950)}
   }
-  return _fd.apply(this,arguments);
-}}
+  return next();
+})}
 {const _r5=render;render=function(){const r=_r5.apply(this,arguments);$('pane').classList.toggle('v4fighting',S.tab==='fight'&&!!fight);V4.chipsKey='';if(S.tab==='fight'&&fight)upd();return r}}
 V4.fightOverlay=()=>{
   const ci=(CB[S.cls]||{}).ico||'hero_face',cn=CLS[S.cls]?CLS[S.cls].n:'Adventurer';
@@ -4808,12 +4808,11 @@ render();window.__v4Ready=true;
       (rows.length?'<div class="bl-list">'+rows.map(x=>'<div class="bl-item '+(x.gear?'gear':'')+' '+(x.rare?'rare':'')+'">'+x.icon+'<span><strong>'+x.name+(x.qty>1?' ×'+x.qty:'')+'</strong><small>'+x.kind+'</small></span></div>').join('')+'</div>':'<div class="bl-empty">No loot yet. Defeat a creature to reveal its drops here.</div>')+'</section>';
   };
   const push=(entry)=>{feed.unshift(entry);while(feed.length>8)feed.pop()};
-  const oldDown=foeDown;
-  foeDown=function(){
+  window.__RPG_HOOKS.add('foeDown','018-battle-loot',function(next){
     const f=fight;
-    if(!f||f.dead||f.hp>0)return oldDown.apply(this,arguments);
+    if(!f||f.dead||f.hp>0)return next();
     const beforeInv={...S.inv},beforeItems={...S.items};
-    const result=oldDown.apply(this,arguments);
+    const result=next();
     if(!result)return result;
     const gearChance=f.fin?.42:f.b?.30:f.elite?.12:.055;
     if(Math.random()<gearChance){
@@ -4839,11 +4838,10 @@ render();window.__v4Ready=true;
     if(latest.length){try{tone(520,.12,'triangle',.035,220);tone(780,.16,'sine',.025,0,.09)}catch(e){}}
     save();
     return result;
-  };
+  });
 
-  const oldStart=startFight;
-  startFight=function(f){
-    oldStart(f);
+  window.__RPG_HOOKS.add('startFight','018-battle-audio',function(next,f){
+    next(f);
     if(!f)return;
     const n=String(f.n||'').toLowerCase();
     let base=150,shape='sawtooth',bend=-70;
@@ -4854,21 +4852,20 @@ render();window.__v4Ready=true;
     else if(/dragon|infernal|orc|wyrm/.test(n)){base=115;shape='sawtooth';bend=-55}
     tone(base,.32,shape,.035,bend);
     tone(base*1.48,.24,'triangle',.018,-base*.5,.08);
-  };
+  });
   const oldStrike=strike;
   strike=function(mult,heavy){
     if(fight){tone(heavy?260:390,heavy?.22:.11,'sawtooth',heavy?.035:.022,heavy?-190:-240);tone(heavy?90:150,.12,'sine',.018,-70,.035)}
     return oldStrike.apply(this,arguments);
   };
-  const oldEnemyAttack=enemyAttack;
-  enemyAttack=function(heavy){
+  window.__RPG_HOOKS.add('enemyAttack','018-battle-audio',function(next,heavy){
     if(fight){
       const n=String(fight.n||'').toLowerCase();
       const f=/dragon|infernal|imp/.test(n)?105:/wolf|spider|bat/.test(n)?310:/ghost|lich/.test(n)?620:/golem|titan|troll/.test(n)?75:185;
       tone(f,heavy?.36:.19,'sawtooth',heavy?.045:.026,heavy?-f*.65:-f*.45);
     }
-    return oldEnemyAttack.apply(this,arguments);
-  };
+    return next(heavy);
+  });
   const oldView=VIEWS.fight;
   VIEWS.fight=function(){return oldView.apply(this,arguments)+panel()};
   window.BattleLootV6={getRecent:()=>feed.slice()};
@@ -4909,8 +4906,8 @@ render();window.__v4Ready=true;
      return [...map.values()].slice(0,8);
    };
    const redraw=()=>{const el=document.querySelector('#battle-loot-feed');if(!el)return;const rows=aggregate();el.querySelector('.bl-list')?.remove();const empty=el.querySelector('.bl-empty');if(rows.length){if(empty)empty.remove();const d=document.createElement('div');d.className='bl-list';d.innerHTML=rows.map(x=>'<div class="bl-item '+(x.gear?'gear':'')+' '+(x.rare?'rare':'')+'">'+x.icon+'<span><strong>'+x.name+' ×'+x.qty+'</strong><small>'+x.kind+'</small></span></div>').join('');el.appendChild(d)}else if(!empty){const d=document.createElement('div');d.className='bl-empty';d.textContent='No loot yet.';el.appendChild(d)}};
-   const oldStart=startFight;startFight=function(f){oldStart(f);setTimeout(redraw,0)};
-   const oldDown=foeDown;foeDown=function(){const r=oldDown.apply(this,arguments);setTimeout(redraw,0);return r};
+   window.__RPG_HOOKS.add('startFight','020-mine-ui',function(next,f){next(f);setTimeout(redraw,0)});
+   window.__RPG_HOOKS.add('foeDown','020-mine-ui',function(next){const r=next();setTimeout(redraw,0);return r});
    const oldFightView2=VIEWS.fight;VIEWS.fight=function(){let html=oldFightView2.apply(this,arguments);if(S.dg&&!fight){const gate='<svg class="rpg-gate-art" viewBox="0 0 120 130" width="116" height="126"><defs><linearGradient id="gateGlow" x2="0" y2="1"><stop stop-color="#8ee8ff"/><stop offset="1" stop-color="#6049a6"/></linearGradient></defs><path d="M12 126V55Q12 8 60 8T108 55v71Z" fill="#171a35" stroke="#d4b777" stroke-width="5"/><path d="M25 126V57Q25 22 60 22T95 57v69Z" fill="url(#gateGlow)" opacity=".8"/><path d="M60 29v90M35 72h50" stroke="#fff2c6" stroke-width="3" opacity=".65"/><circle cx="60" cy="62" r="9" fill="#fff2c6"/></svg>';html=html.replace(/(<div class="obj [^"]*" id="eo">)[\s\S]*?(<\/div>)/,'$1'+gate+'$2')}return html};
  }
  // Sequential, selectable cave expedition. Each cave has its own saved depth.
@@ -4973,7 +4970,7 @@ render();window.__v4Ready=true;
   save();if(!soft)render();if(a==='cave'){setTimeout(()=>{const target=minePane.querySelector('.rpg-mine-scene');if(target)target.scrollIntoView({behavior:'smooth',block:'start'});},90)}
  },true);
  let mineExpeditionEnemy=null;
- const _mineExpDown=foeDown;foeDown=function(){const was=mineFightPending&&fight&&fight.hp<=0;const result=_mineExpDown.apply(this,arguments);if(was&&!fight){mineFightPending=false;mineExpeditionEnemy=null;S.tab='mine';advance();say('The tunnel is clear. A new resource vein appears ahead.');save();render()}return result};
+ window.__RPG_HOOKS.add('foeDown','020-mine-expedition',function(next){const was=mineFightPending&&fight&&fight.hp<=0;const result=next();if(was&&!fight){mineFightPending=false;mineExpeditionEnemy=null;S.tab='mine';advance();say('The tunnel is clear. A new resource vein appears ahead.');save();render()}return result});
  const _mineExpFlee=flee;flee=function(){const was=mineFightPending,foe=mineExpeditionEnemy;const result=_mineExpFlee.apply(this,arguments);if(was&&!fight){mineFightPending=false;mineEncounter=foe?{...foe}:null;mineExpeditionEnemy=null;S.tab='mine';say('You retreat to the creature encounter. The cleared depth is unchanged.');save();render()}return result};
  const _mineExpPlayerDown=playerDown;playerDown=function(){const was=mineFightPending,foe=mineExpeditionEnemy;const result=_mineExpPlayerDown.apply(this,arguments);if(was&&!fight){mineFightPending=false;mineEncounter=foe?{...foe}:null;mineExpeditionEnemy=null;S.tab='mine';say('You recover at the cave entrance. The creature and depth remain unchanged.');save();render()}return result};
  // Persist the complete V7 expedition through the game's existing localStorage save.
@@ -7089,15 +7086,12 @@ svg.ore-art:not(.ic):not(.art){width:44px;height:44px;flex:none}
    if(!st||!READY[st.k])return h;     // not loaded (or blocked): keep the original goblin art, never an empty spot
    return h.replace(/(<div class="obj[^"]*" id="eo">)<svg[\s\S]*?<\/svg>(<\/div>)/,(m,a,b)=>a+html(st)+b);
  };
- const _sf=startFight;
- startFight=function(){AT=null;DY=null;return _sf.apply(this,arguments)};
+ window.__RPG_HOOKS.add('startFight','050-atlas-goblin',function(next){AT=null;DY=null;return next()});
  /* ----- events ----- */
- const _ea=enemyAttack;
- enemyAttack=function(){const f=fight,r=_ea.apply(this,arguments);
-   if(f&&fight===f&&!f.dead&&f.hp>0&&styleFor(f.n)){AT={t0:performance.now()};startTick()}return r};
- const _fd=foeDown;
- foeDown=function(){
-   const f=fight,s=document.querySelector('#eo .gsp'),r=_fd.apply(this,arguments);
+ window.__RPG_HOOKS.add('enemyAttack','050-atlas-goblin',function(next){const f=fight,r=next();
+   if(f&&fight===f&&!f.dead&&f.hp>0&&styleFor(f.n)){AT={t0:performance.now()};startTick()}return r});
+ window.__RPG_HOOKS.add('foeDown','050-atlas-goblin',function(next){
+   const f=fight,s=document.querySelector('#eo .gsp'),r=next();
    if(f&&s&&styleFor(f.n)){
      document.querySelectorAll('.v4ghost').forEach(x=>x.remove());   // the old white 'puff' clone would double the sprite; the coin burst stays
      if(r){
@@ -7107,7 +7101,7 @@ svg.ore-art:not(.ic):not(.art){width:44px;height:44px;flex:none}
        if(hb)hb.style.width='0%';if(ef)ef.style.width='0%';if(tx)tx.textContent=tx.textContent.replace(/\d+(\s*\/\s*\d+)/,'0$1');
      }
    }
-   return r};
+   return r});
 window.__goblinAnim={ATLAS,styleFor};
 })();
 </script>
@@ -7487,31 +7481,30 @@ window.__RPG_GOBLIN_ATTACK_FRAMES={"goblin":{"frames":["data:image/webp;base64,U
     }
     return true;
   }
-  const previousFoeDown=foeDown;
-  foeDown=function(){
+  window.__RPG_HOOKS.add('foeDown','060-goblin-combat',function(next){
     const foe=fight,kind=kindFor(foe),willDie=!!(kind&&activeFoe===foe&&activeWrap&&activeWrap.isConnected&&foe&&foe.hp<=0&&!foe.dead);
     if(willDie)beginDeath(foe); // Arm the render lock before the core advances or clears the encounter.
-    const result=previousFoeDown.apply(this,arguments);
+    const result=next();
     if(willDie&&!result)finishDeath(false);
     return result;
-  };
+  });
   const previousStrike=strike;
   strike=function(){
     const foe=fight,before=foe?foe.hp:Infinity,result=previousStrike.apply(this,arguments);
     if(foe&&kindFor(foe)&&activeFoe===foe&&fight===foe&&foe.hp<before&&foe.hp>0&&!foe.dead)startHurt();
     return result;
   };
-  enemyAttack=function(heavy){
+  window.__RPG_HOOKS.add('enemyAttack','060-goblin-combat',function(next,heavy){
     const foe=fight,kind=kindFor(foe);
     if(kind&&ATTACK_DATA[kind]&&atkImg&&atkDecoded.length&&decoded.length===FRAME_COUNTS[kind]&&foe&&foe.hp>0&&!foe.dead&&activeFoe===foe&&activeWrap&&activeWrap.isConnected){
       if(atkState&&!atkState.fired){
-        if(atkState.armed){atkState.fired=true;return previousEnemyAttack.apply(this,arguments);} // anticipated animation: land the hit exactly now
+        if(atkState.armed){atkState.fired=true;return next(heavy);} // anticipated animation: land the hit exactly now
         return;
       }
       startAttack(foe,arguments,!!heavy);return;
     }
-    return previousEnemyAttack.apply(this,arguments);
-  };
+    return next(heavy);
+  });
   /* Regular Goblin: start the attack animation shortly BEFORE the attack lands so the blow connects on the hit frame. */
   function armAttack(untilSec){
     const cfg=ATTACK_DATA[activeKind];if(!cfg||!atkDecoded.length||deathState)return;
@@ -7537,7 +7530,7 @@ window.__RPG_GOBLIN_ATTACK_FRAMES={"goblin":{"frames":["data:image/webp;base64,U
   const previousRender=render;
   render=window.__RPG_DEATH_RENDER_GUARD(previousRender,()=>!!deathState,()=>finishDeath(false),()=>requestAnimationFrame(attach));
   const previousStartFight=startFight;
-  startFight=function(){if(deathState)finishDeath(false);detach();return previousStartFight.apply(this,arguments)};
+  window.__RPG_HOOKS.add('startFight','060-goblin-combat',function(next){if(deathState)finishDeath(false);detach();return next()});
   document.addEventListener('click',e=>{if(deathState&&e.target&&e.target.closest&&e.target.closest('#stg'))finishDeath(true)},true);
   const pane=document.getElementById('pane');
   if(pane){const observer=new MutationObserver(()=>{attach();startTick();});observer.observe(pane,{childList:true,subtree:true});}
@@ -8079,16 +8072,13 @@ window.__RPG_GOBLIN_SHAMAN_WEBP = Object.freeze({
  }
  const previousRender=render;
  render=window.__RPG_DEATH_RENDER_GUARD(previousRender,()=>!!deathState,()=>finishDeath(false),()=>requestAnimationFrame(attach));
- const previousStartFight=startFight;
- startFight=function(){if(deathState)finishDeath(false);detach();const result=previousStartFight.apply(this,arguments);requestAnimationFrame(attach);return result};
+ window.__RPG_HOOKS.add('startFight','074-shaman',function(next){if(deathState)finishDeath(false);detach();const result=next();requestAnimationFrame(attach);return result});
  const previousStrike=strike;
  strike=function(){const foe=fight,before=foe&&foe.hp;const result=previousStrike.apply(this,arguments);if(isShaman(foe)&&fight===foe&&!foe.dead&&foe.hp<before)setMode('hurt',false);return result};
- const previousEnemyAttack=enemyAttack;
- enemyAttack=function(){const foe=fight;if(isShaman(foe)&&!foe.dead&&foe.hp>0&&!attackArmed)setMode('attack',true);const result=previousEnemyAttack.apply(this,arguments);if(isShaman(foe))attackArmed=false;return result};
+ window.__RPG_HOOKS.add('enemyAttack','074-shaman',function(next){const foe=fight;if(isShaman(foe)&&!foe.dead&&foe.hp>0&&!attackArmed)setMode('attack',true);const result=next();if(isShaman(foe))attackArmed=false;return result});
  const previousCombatTick=combatTick;
  combatTick=function(dt){const foe=fight;if(isShaman(foe)&&!foe.dead&&foe.hp>0&&!deathState){const untilImpact=tele>0?tele:ecd;if(untilImpact>0&&untilImpact<=ATTACK_WINDUP_S+Math.max(0,dt)&&!attackArmed){attackArmed=true;setMode('attack',true)}}return previousCombatTick.apply(this,arguments)};
- const previousFoeDown=foeDown;
- foeDown=function(){const foe=fight,shaman=isShaman(foe)&&activeFoe===foe;const result=previousFoeDown.apply(this,arguments);if(shaman&&result)beginDeath(foe);return result};
+ window.__RPG_HOOKS.add('foeDown','074-shaman',function(next){const foe=fight,shaman=isShaman(foe)&&activeFoe===foe;const result=next();if(shaman&&result)beginDeath(foe);return result});
  document.addEventListener('click',e=>{if(deathState&&e.target&&e.target.closest&&e.target.closest('#stg'))finishDeath(true)},true);
  const pane=document.getElementById('pane');if(pane){const observer=new MutationObserver(attach);observer.observe(pane,{childList:true,subtree:true})}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',attach,{once:true});else requestAnimationFrame(attach);
@@ -8228,14 +8218,11 @@ window.__RPG_GOBLIN_SPEAR_DATA=Object.freeze({"variant":"idle_20_forward","idleF
  }
  const previousRender=render;
  render=window.__RPG_DEATH_RENDER_GUARD(previousRender,()=>!!deathState,()=>{clearTimeout(deathState.endTimer);deathState=null;detach()},()=>requestAnimationFrame(attach));
- const previousStartFight=startFight;
- startFight=function(){if(deathState){clearTimeout(deathState.endTimer);deathState=null}detach();const result=previousStartFight.apply(this,arguments);requestAnimationFrame(attach);return result};
- const previousEnemyAttack=enemyAttack;
- enemyAttack=function(){const foe=fight;if(isSpear(foe)&&!foe.dead&&foe.hp>0&&!attackArmed)setMode('attack',true);const result=previousEnemyAttack.apply(this,arguments);if(isSpear(foe))attackArmed=false;return result};
+ window.__RPG_HOOKS.add('startFight','078-spear',function(next){if(deathState){clearTimeout(deathState.endTimer);deathState=null}detach();const result=next();requestAnimationFrame(attach);return result});
+ window.__RPG_HOOKS.add('enemyAttack','078-spear',function(next){const foe=fight;if(isSpear(foe)&&!foe.dead&&foe.hp>0&&!attackArmed)setMode('attack',true);const result=next();if(isSpear(foe))attackArmed=false;return result});
  const previousCombatTick=combatTick;
  combatTick=function(dt){const foe=fight;if(isSpear(foe)&&!foe.dead&&foe.hp>0&&!deathState){const untilImpact=tele>0?tele:ecd;if(untilImpact>0&&untilImpact<=ATTACK_WINDUP_S+Math.max(0,dt)&&!attackArmed){attackArmed=true;setMode('attack',true)}}return previousCombatTick.apply(this,arguments)};
- const previousFoeDown=foeDown;
- foeDown=function(){const foe=fight,spear=isSpear(foe)&&activeFoe===foe&&foe&&foe.hp<=0&&!foe.dead;const armed=spear?beginDeath(foe):false;const result=previousFoeDown.apply(this,arguments);if(armed&&!result){clearTimeout(deathState&&deathState.endTimer);deathState=null;detach()}return result};
+ window.__RPG_HOOKS.add('foeDown','078-spear',function(next){const foe=fight,spear=isSpear(foe)&&activeFoe===foe&&foe&&foe.hp<=0&&!foe.dead;const armed=spear?beginDeath(foe):false;const result=next();if(armed&&!result){clearTimeout(deathState&&deathState.endTimer);deathState=null;detach()}return result});
  const pane=document.getElementById('pane');if(pane){const observer=new MutationObserver(attach);observer.observe(pane,{childList:true,subtree:true})}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',attach,{once:true});else requestAnimationFrame(attach);
  window.__RPGGoblinSpearAnimation={preload,embedded:true,idleFrames:DATA.meta.idleFrames,attackFrames:DATA.attackFrames.length,deathFrames:DATA.deathFrames.length,attackWindupMs:Math.round(ATTACK_WINDUP_S*1000),deathDurationMs:DEATH_END_AT};
@@ -8601,10 +8588,9 @@ window.CAB=CAB;
  ensure();
 
  /* Separate class mastery XP is earned only by defeating enemies with the currently selected class. */
- const oldFoeDown=foeDown;
- foeDown=function(){
+ window.__RPG_HOOKS.add('foeDown','084-class-mastery',function(next){
   const f=fight,ck=currentClass();
-  const result=oldFoeDown.apply(this,arguments);
+  const result=next();
   if(result&&f){
    ensure();
    const before=lvl(Number(S.classXP[ck])||0);
@@ -8615,7 +8601,7 @@ window.CAB=CAB;
    save();
   }
   return result;
- };
+ });
 
  /* Gate the existing class signature ability; no ability is usable before Class Level 3. */
  const ABILITY_LEVEL=3;

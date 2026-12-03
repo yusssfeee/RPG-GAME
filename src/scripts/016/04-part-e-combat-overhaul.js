@@ -156,8 +156,8 @@ V4.chipsKey='';
   if(tele>0&&!ptele){try{SFX.tele()}catch(_){}}
   ptele=tele>0;if(s)s.classList.toggle('v4tele',tele>0);
  }}
-{const _ea=enemyAttack;enemyAttack=function(h){const f=fight,hp0=f?f.hp:0;_ea.apply(this,arguments);if(fight&&fight===f&&f.ab==='drain'&&f.hp>hp0){V4.vfx('drain','foe');try{SFX.drain()}catch(_){}}}}
-{const _fd=foeDown;foeDown=function(){
+{window.__RPG_HOOKS.add('enemyAttack','016-v4-drain',function(next,h){const f=fight,hp0=f?f.hp:0;next(h);if(fight&&fight===f&&f.ab==='drain'&&f.hp>hp0){V4.vfx('drain','foe');try{SFX.drain()}catch(_){}}})}
+{window.__RPG_HOOKS.add('foeDown','016-v4-loot',function(next){
   const e=$('eo');
   if(e&&fight&&fight.hp<=0&&!fight.dead){
     const r=e.getBoundingClientRect();
@@ -168,8 +168,8 @@ V4.chipsKey='';
     }
     for(let i=0;i<14;i++){const c=document.createElement('i');c.className='v4coin';c.style.left=(r.left+r.width/2)+'px';c.style.top=(r.top+r.height/2)+'px';c.style.setProperty('--dx',(Math.random()*220-110)+'px');c.style.setProperty('--dy',(Math.random()*-140-20)+'px');document.body.appendChild(c);setTimeout(()=>c.remove(),950)}
   }
-  return _fd.apply(this,arguments);
-}}
+  return next();
+})}
 {const _r5=render;render=function(){const r=_r5.apply(this,arguments);$('pane').classList.toggle('v4fighting',S.tab==='fight'&&!!fight);V4.chipsKey='';if(S.tab==='fight'&&fight)upd();return r}}
 V4.fightOverlay=()=>{
   const ci=(CB[S.cls]||{}).ico||'hero_face',cn=CLS[S.cls]?CLS[S.cls].n:'Adventurer';

@@ -176,13 +176,12 @@
     }
     return result;
   };
-  const oldFoeDown=foeDown;
-  foeDown=function(){
+  window.__RPG_HOOKS.add('foeDown','013-mine-ambush',function(next){
     const mineReturn=mineAmbushActive;
-    const result=oldFoeDown.apply(this,arguments);
+    const result=next();
     if(mineReturn&&!fight){mineAmbushActive=false;S.tab='mine';say('The tunnel is clear. Back to mining — floor '+mineAmbushFloor+'.');save();render();}
     return result;
-  };
+  });
   const oldPlayerDown=playerDown;
   playerDown=function(){
     const mineReturn=mineAmbushActive;const result=oldPlayerDown.apply(this,arguments);
