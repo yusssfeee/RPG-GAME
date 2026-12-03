@@ -64,4 +64,69 @@ module.exports = () => [
       H.assert(g.errors.length === 0, 'page errors: ' + g.errors[0]);
       await g.ctx.close();
     } },
+  { name: 'sanctuary.scene.selects-animals-and-protects-locked-or-full-zones', run: async t => {
+      const seed = await H.makeSave(t.browser, t.game,
+        'delete S.sanctuaries;S.barn=[{t:0,at:Date.now(),d:9999,f:60,m:50},null,null,null,null,null,null,null,null,null,null,null];');
+      const g = await H.openGame(t.browser, t.game, { seed });
+      await g.page.evaluate(() => { document.getElementById('intro').hidden = true; S.tab = 'barn'; render(); });
+      H.assert(await g.page.locator('#sanctuary-scene').count() === 1, 'Barn should render a sanctuary scene');
+      H.assert(await g.page.locator('[data-sanctuary="meadow"]').count() === 1, 'Sunny Meadow zone tab is missing');
+      const animal = g.page.locator('[data-animal-id]').first();
+      H.assert(await animal.count() === 1, 'migrated animal should be clickable in the scene');
+      await animal.click();
+      const selected = await g.page.evaluate(() => S.sanctuaries.selected);
+      H.assert(selected && selected.zone === 'meadow' && selected.slot === 0, 'scene click should select the exact animal');
+      await g.page.locator('[data-sanctuary="grove"]').click({ force: true });
+      H.assert(await g.page.evaluate(() => S.sanctuaries.active) === 'meadow', 'locked zone tab changed the active zone');
+      const full = await g.page.evaluate(() => {
+        const zone = S.sanctuaries.zones.meadow;
+        zone.animals = Array.from({ length: window.RPGSanctuaries.capacity('meadow') }, (_, slot) => ({ t: 0, at: Date.now(), d: 9999, f: 60, m: 50, slot }));
+        S.coins = 9999; render();
+        return { coins: S.coins, count: zone.animals.length };
+      });
+      await g.page.evaluate(() => window.RPGSanctuaries.buy(0));
+      const after = await g.page.evaluate(() => ({ coins: S.coins, count: S.sanctuaries.zones.meadow.animals.length }));
+      H.assert(after.coins === full.coins && after.count === full.count, 'full sanctuary purchase changed coins or animal count');
+      H.assert(g.errors.length === 0, 'page errors: ' + g.errors[0]);
+      await g.ctx.close();
+    } },
+  { name: 'sanctuary.production.applies-zone-rewards-and-safe-breeding', run: async t => {
+      const g = await H.openGame(t.browser, t.game);
+      const facts = await g.page.evaluate(() => {
+        const prism = ANI.findIndex(animal => animal.id === 'prism_drake');
+        const chicken = ANI.findIndex(animal => animal.id === 'chicken');
+        const originalRandom = Math.random;
+        Math.random = () => 0;
+        S.up.brush = 0; S.up.bin = 0; S.xp.barn = 0; S.inv = { clover: 2 };
+        S.sanctuaries = { active: 'crystal', zones: {
+          meadow: { animals: [] },
+          grove: { animals: [] },
+          crystal: { animals: [{ t: prism, at: 0, d: 1, f: 60, m: 50, slot: 0 }] },
+          ember: { animals: [] }
+        } };
+        const collected = window.RPGSanctuaries.collect('crystal', 0);
+        const crystalOutput = S.inv.crystal || 0;
+        const crystalBonus = ['moon_dust', 'starlight_essence'].every(id => (S.inv[id] || 0) >= 1);
+        S.sanctuaries.active = 'meadow';
+        S.sanctuaries.zones.meadow.animals = [
+          { t: chicken, at: Date.now(), d: 9999, f: 60, m: 50, slot: 0 },
+          { t: chicken, at: Date.now(), d: 9999, f: 60, m: 50, slot: 1 }
+        ];
+        const bred = window.RPGSanctuaries.breed('meadow');
+        const afterBreed = { count: S.sanctuaries.zones.meadow.animals.length, clover: S.inv.clover, baby: S.sanctuaries.zones.meadow.animals[2]?.baby };
+        S.sanctuaries.zones.meadow.animals = Array.from({ length: window.RPGSanctuaries.capacity('meadow') }, (_, slot) => ({ t: chicken, at: Date.now(), d: 9999, f: 60, m: 50, slot }));
+        const beforeFull = { count: S.sanctuaries.zones.meadow.animals.length, clover: S.inv.clover };
+        const blocked = window.RPGSanctuaries.breed('meadow');
+        Math.random = originalRandom;
+        return { collected, crystalOutput, crystalBonus, bred, afterBreed, beforeFull, blocked, afterFull: { count: S.sanctuaries.zones.meadow.animals.length, clover: S.inv.clover } };
+      });
+      H.assert(facts.collected, 'ready sanctuary animal was not collected');
+      H.assert(facts.crystalOutput === 4, 'Crystal Hollow should multiply a double harvest of 2 into 3 and add its Crystal Shard bonus');
+      H.assert(facts.crystalBonus, 'Crystal Hollow should add its rare bonus drops independently');
+      H.assert(facts.bred, 'same-species adults with space and clover should breed');
+      H.assert(facts.afterBreed.count === 3 && facts.afterBreed.clover === 0 && facts.afterBreed.baby === true, 'breeding did not add one baby and spend exactly two clover');
+      H.assert(!facts.blocked && facts.afterFull.count === facts.beforeFull.count && facts.afterFull.clover === facts.beforeFull.clover, 'full sanctuary breeding changed animals or resources');
+      H.assert(g.errors.length === 0, 'page errors: ' + g.errors[0]);
+      await g.ctx.close();
+    } },
 ];

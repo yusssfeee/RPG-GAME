@@ -21,6 +21,17 @@ Exit code is 1 if any case fails. Lower `--jobs` if the machine is slow (timings
 | `ghost.<kind>.gap<ms>` (Goblin, Goblin Archer at 2500 and 300 ms; Shaman, Spear, Chief, King, Alchemist, Slime) | PR #7 — a ghost of the previous foe's death frame stayed visible on the next goblin |
 | `save.reload-after-fight` | A fight followed by a reload (pagehide autosave, then hydrate) boots cleanly |
 
+## Animal sanctuaries laboratory
+
+These cases run only on the isolated `codex/animal-sanctuaries-lab` branch. They cover the additive sanctuary save format and the experimental Barn presentation.
+
+| Case | Behaviour protected |
+|---|---|
+| `sanctuary.migration.preserves-legacy-animals` | All occupied legacy barn slots move once to Sunny Meadow without losing care/timer fields. |
+| `sanctuary.zones.lock-by-husbandry-level-and-register-drops` | Husbandry levels unlock Grove (8), Crystal (16), and Emberwild (25); each bonus item is registered. |
+| `sanctuary.scene.selects-animals-and-protects-locked-or-full-zones` | Scene animals are selectable; locked zones and full-zone purchases cannot change state or coins. |
+| `sanctuary.production.applies-zone-rewards-and-safe-breeding` | Zone multipliers and rare drops add to normal rewards; breeding spends two Clover only after capacity and compatible-adult checks. |
+
 ## Validation of the tests themselves (run on the builds before each fix)
 | Build | boot.class-gear | kill.burn | kill.click | ghost Goblin/Archer | ghost other kinds |
 |---|---|---|---|---|---|
