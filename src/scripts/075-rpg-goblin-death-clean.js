@@ -15,5 +15,5 @@
       if(st.opacity && parseFloat(st.opacity) < 1 && !el.classList.contains('gws-hidden')) st.opacity='1';
     });
   }
-  setInterval(clean, 90);
+  /* 90ms polling removed: v4ghost is now prevented at source for all Goblins. */
 })();
