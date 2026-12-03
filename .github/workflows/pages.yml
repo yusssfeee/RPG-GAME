@@ -33,7 +33,7 @@ jobs:
         run: |
           mkdir -p dist/assets
           cp -r src/assets/embedded dist/assets/embedded
-          python tools/build.py . dist/index.html --external-assets --assets-prefix assets/embedded/
+          python tools/build.py . dist/index.html --external-assets --assets-prefix=assets/embedded/
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
