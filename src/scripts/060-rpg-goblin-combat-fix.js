@@ -235,12 +235,14 @@
   startFight=function(){if(deathState)finishDeath(false);detach();return previousStartFight.apply(this,arguments)};
   document.addEventListener('click',e=>{if(deathState&&e.target&&e.target.closest&&e.target.closest('#stg'))finishDeath(true)},true);
   const pane=document.getElementById('pane');
-  if(pane){const observer=new MutationObserver(()=>attach());observer.observe(pane,{childList:true,subtree:true});}
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',attach,{once:true});else requestAnimationFrame(attach);
+  if(pane){const observer=new MutationObserver(()=>{attach();startTick();});observer.observe(pane,{childList:true,subtree:true});}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{attach();startTick();},{once:true});else requestAnimationFrame(()=>{attach();startTick();});
+  let _raf=0;
+  function startTick(){if(!_raf&&activeWrap&&activeWrap.isConnected&&S.tab==='fight'&&!document.hidden)_raf=requestAnimationFrame(tick);}
   function tick(now){
-    requestAnimationFrame(tick);
+    if(!activeWrap||!activeWrap.isConnected||S.tab!=='fight'||document.hidden){_raf=0;return;}
+    _raf=requestAnimationFrame(tick);
     if(now-lastTick<16)return;lastTick=now;
-    if(!activeWrap||!activeWrap.isConnected||S.tab!=='fight')return;
     if(mode==='attack'){
       if(!atkState){setMode('move');return;}
       const t=now-atkState.start;
@@ -265,6 +267,6 @@
     const duration=FRAME_MS[activeKind]||110,index=Math.floor(Math.max(0,now-cycleAt)/duration)%decoded.length;
     showFrame(index);
   }
-  requestAnimationFrame(tick);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)startTick()});
   window.__RPGGoblinCombatAnimation={frames:FRAME_COUNTS,kindFor,attack:Object.keys(ATTACK_DATA),hurt:Object.keys(HURT_DATA),death:Object.keys(DEATH_DATA),embedded:true};
 })();

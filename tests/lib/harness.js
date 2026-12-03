@@ -50,7 +50,7 @@ async function enterGame(page, slot = 1) {
 // Returns a localStorage map ready to be used as opts.seed. activeSlot is 1.
 async function makeSave(browser, gameFile, mutate) {
   const { ctx, page } = await openGame(browser, gameFile);
-  await page.evaluate(src => { new Function(src)(); activeSaveSlot = 1; save(); }, mutate);
+  await page.evaluate(src => { new Function(src)(); activeSaveSlot = 1; (typeof saveNow === 'function' ? saveNow : save)(); }, mutate);
   const map = await page.evaluate(() => { const o = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); o[k] = localStorage.getItem(k); } return o; });
   await ctx.close();
   map['tinyacre-active-slot'] = '1';
