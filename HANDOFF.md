@@ -95,8 +95,10 @@ Merged fixes on `main`: PR #5 (`5338430`, item fallback) · PR #6 (`986574f`, bu
 - [x] **3.2** `window.__RPG_DEATH_RENDER_GUARD` now shares the render hold across the atlas, standard Goblin, Shaman, and Spear death controllers. Per-controller death cleanup and animation drawing remain local. Added `death-hold.shared-render-guard`; 21/21 regression cases passed locally.
 - [x] **3.3** Converted `foeDown` (9 active hooks), `startFight` (6 hooks), and `enemyAttack` (6 hooks) into explicit ordered hook lists via `window.__RPG_HOOKS`, with `tests/cases/trace.js` (`trace.combat-hooks`) verifying checkpoints and hook counts.
 - [x] Verified and removed dead `013` mining-ambush layers (`tapTile` / `mineAmbushActive`, superseded by `020-mine-expedition-v7.js`).
-- [ ] `013-rpg-game-enhancements.js` (52 KB, no banners) is still unsplit.
-- [x] Keep this file current (updated 2026-12-03; 35/35 tests pass on `main`).
+- [x] `013-rpg-game-enhancements.js` split into 5 fragment files in `src/scripts/013/` (`91e9a6b`).
+- [x] Excluded all Goblin variants from `v4ghost` (`74e60cb`), removed redundant 90ms polling in `075` (`877be23`), added `ghost.no-v4ghost-on-goblin-death` (`8265dea`).
+- [x] Removed farm weather system (`c188a49`, `RecalcStyleDuration` 28.85 ms → 1.01 ms) and guarded `fishMotion` rAF loop to fish tab (`d2f8422`).
+- [x] Keep this file current (updated 2026-12-03; 36/36 tests pass on `main`).
 
 ## 7a. Phase 4 — Performance plan (added 2026-11-27)
 **Goal:** the game must open fast and stay smooth, especially on phones, without changing gameplay or save compatibility. Work in the priority order below. **Each item ends with the normal routine** (`sync_src.py`, `--check`, `node run.js`, see section 9). Report only what you measured.
