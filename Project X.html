@@ -2192,44 +2192,10 @@ Object.assign(VIEWS,{
       const vein=ore&&Math.random()<.14+.004*L('mine');const hv=vein?hp*3:hp;return {c:kind,hp:hv,max:hv,rarity,vein};
     });
   };
-  /* Keep all existing reward/XP/drop math in collect(); only the encounter return is wrapped below. */
-  let mineAmbushActive=false,mineAmbushFloor=1;
-  const oldTapTile=tapTile;
-  tapTile=function(i){
-    const tabBefore=S.tab,hadFight=!!fight;
-    const result=oldTapTile(i);
-    if(tabBefore==='mine'&&!hadFight&&fight&&S.tab==='fight'){
-      mineAmbushActive=true;mineAmbushFloor=S.mf;
-      say('Ambush! Defeat the creature; your mining floor will be waiting when the fight ends.');
-    }
-    return result;
-  };
-  window.__RPG_HOOKS.add('foeDown','013-mine-ambush',function(next){
-    const mineReturn=mineAmbushActive;
-    const result=next();
-    if(mineReturn&&!fight){mineAmbushActive=false;S.tab='mine';say('The tunnel is clear. Back to mining — floor '+mineAmbushFloor+'.');save();render();}
-    return result;
-  });
-  const oldPlayerDown=playerDown;
-  playerDown=function(){
-    const mineReturn=mineAmbushActive;const result=oldPlayerDown.apply(this,arguments);
-    if(mineReturn){mineAmbushActive=false;S.tab='mine';say('You recover and return to the mine. The floor is unchanged.');save();render();}
-    return result;
-  };
-  const oldFlee=flee;
-  flee=function(){
-    const mineReturn=mineAmbushActive;const result=oldFlee.apply(this,arguments);
-    if(mineReturn&&!fight){mineAmbushActive=false;S.tab='mine';say('You escaped the ambush and returned to the same mining floor.');save();render();}
-    return result;
-  };
-
   /* Replace the old road glyph with a clickable adventure panorama, preserving all dungeon flows. */
   const oldFightView=VIEWS.fight;
   VIEWS.fight=function(){
-    if(fight){
-      const html=oldFightView();
-      return mineAmbushActive?'<div class="rpg-ambush-note">⚔ MINING AMBUSH · Victory, defeat or retreat returns you to your current cave floor.</div>'+html:html;
-    }
+    if(fight)return oldFightView();
     if(S.dg)return oldFightView();
     const list=DG.filter(d=>L('combat')>=d.l).map(d=>'<button class="rec rpg-dungeon-row" data-a="dgin" data-i="'+d.id+'">'+mon((FOES.find(f=>f.n===d.final)||FOES[0]).a,'ic')+'<div><b>'+d.n+'</b><small>Recommended combat level '+d.l+'+. '+DGR.length+' rooms, elite foes, a boss and a treasure chest.</small><small>Cleared ×'+(S.clears[d.id]||0)+'</small></div><span class="tag">Enter</span></button>').join('');
     return skillBar('combat')+'<div class="stage s-road rpg-road-stage" id="stg">'+bg('road')+'<div class="rpg-road-shade"></div><div class="rpg-road-badge">✦ EXPLORE · FIGHT · GROW ✦</div><div class="rpg-road-content"><div class="rpg-road-kicker">The world is calling</div><h2>Beyond the Old Road</h2><p>Follow the winding trail through wild valleys, forgotten ruins and dangerous places. Every step can reveal treasure — or a monster.</p><button class="btn" data-a="explore">Begin the journey ↗</button></div></div><div class="ttl">Choose a dungeon</div>'+(list?'<div class="col">'+list+'</div>':'<p class="h">Wander the road to grow stronger. Dungeons unlock as your Combat level rises.</p>')+hud(false);

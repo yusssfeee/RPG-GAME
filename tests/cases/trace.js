@@ -61,7 +61,7 @@ module.exports = () => [
         startFight: (window.__RPG_HOOKS && window.__RPG_HOOKS.reg.startFight) ? window.__RPG_HOOKS.reg.startFight.hooks.map(h => h.label) : [],
         enemyAttack: (window.__RPG_HOOKS && window.__RPG_HOOKS.reg.enemyAttack) ? window.__RPG_HOOKS.reg.enemyAttack.hooks.map(h => h.label) : [],
       }));
-      H.assert(hooks.foeDown.length === 10, 'expected 10 foeDown hooks, got ' + hooks.foeDown.length + ': ' + hooks.foeDown.join(','));
+      H.assert(hooks.foeDown.length === 9, 'expected 9 foeDown hooks, got ' + hooks.foeDown.length + ': ' + hooks.foeDown.join(','));
       H.assert(hooks.startFight.length === 6, 'expected 6 startFight hooks, got ' + hooks.startFight.length);
       H.assert(hooks.enemyAttack.length === 6, 'expected 6 enemyAttack hooks, got ' + hooks.enemyAttack.length);
       H.assert(g.errors.length === 0, 'page errors: ' + g.errors[0]);
