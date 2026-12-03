@@ -44,9 +44,14 @@ module.exports = () => [
       const g = await H.openGame(t.browser, t.game, { seed });
       await g.page.click('#play');
       await g.page.waitForSelector('#rpg-slot-screen', { timeout: 5000 });
+      const hiddenInitially = await g.page.evaluate(() =>
+        [...document.querySelectorAll('[data-action="export"],[data-action="import"]')].every(el => el.offsetParent === null)
+      );
+      H.assert(hiddenInitially, 'Export/Import buttons should be hidden until the settings gear is clicked');
+      await g.page.click('#rpg-slot-tools-btn');
       const ui = await g.page.evaluate(() => ({
-        imports: document.querySelectorAll('[data-action="import"]').length,
-        exports: document.querySelectorAll('[data-action="export"]').length,
+        imports: [...document.querySelectorAll('[data-action="import"]')].filter(el => el.offsetParent !== null).length,
+        exports: [...document.querySelectorAll('[data-action="export"]')].filter(el => el.offsetParent !== null).length,
       }));
       H.assert(ui.imports === 5, 'expected an Import button on each of the 5 save slots, found ' + ui.imports);
       H.assert(ui.exports >= 1, 'no Export button on the saved slot');

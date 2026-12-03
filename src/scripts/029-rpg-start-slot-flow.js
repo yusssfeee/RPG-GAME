@@ -7,6 +7,9 @@
  style.textContent=`
  #rpg-slot-screen{position:fixed;inset:0;z-index:99999;background:radial-gradient(ellipse at 50% 8%,#355a78ed 0%,#14283bee 42%,#050d18fa 100%);display:flex;align-items:center;justify-content:center;padding:clamp(12px,3vw,28px);overflow:auto;color:#f7f2e7;pointer-events:auto}
  #rpg-slot-panel{width:min(960px,97vw);max-height:96vh;overflow:auto;padding:clamp(18px,3vw,34px);border:1px solid #d4ae6e;border-radius:24px;background:linear-gradient(150deg,#1d3449f7,#0b1726fa 72%);box-shadow:0 28px 100px #000d,inset 0 1px #ffffff20;text-align:center;position:relative;pointer-events:auto}
+ #rpg-slot-tools-btn{position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:10px;border:1px solid #d4ae6e88;background:#102234;color:#f7f2e7;font-size:18px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s,border-color .15s}
+ #rpg-slot-tools-btn:hover,#rpg-slot-screen.show-tools #rpg-slot-tools-btn{background:#1d3954;border-color:#d4af37}
+ #rpg-slot-screen:not(.show-tools) [data-action="export"],#rpg-slot-screen:not(.show-tools) [data-action="import"]{display:none}
  #rpg-slot-panel h2{font:900 clamp(25px,4vw,36px) Georgia,serif;color:#ffe2a6;margin:0 0 9px}
  #rpg-slot-panel p{color:#c8d8e6;margin:0 auto 24px;max-width:560px;line-height:1.55;font-size:14px}
  .rpg-slot-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
@@ -51,8 +54,10 @@
      try{data=JSON.parse(raw||'null');saved=!!(data&&data.plots&&data.plots.length===N);if(saved)stamp=(data.cls&&CLS[data.cls]?'Hero: '+CLS[data.cls].n+' · ':'')+'Saved adventure';}catch(e){}
      return `<article class="rpg-slot-card ${saved?'':'rpg-slot-empty'}"><div class="rpg-slot-emblem">${saved?'🛡️':'＋'}</div><strong>Save Slot ${n}</strong><small class="rpg-slot-status">${stamp}</small>${saved?`<button type="button" data-action="continue" data-slot="${n}">▶ Continue</button><button type="button" class="secondary" data-action="new" data-slot="${n}">Start New Game</button><button type="button" class="secondary" data-action="export" data-slot="${n}" style="min-height:32px;font-size:12px;padding:5px 8px">Export</button><button type="button" class="secondary" data-action="import" data-slot="${n}" style="min-height:32px;font-size:12px;padding:5px 8px">Import</button>`:`<button type="button" data-action="new" data-slot="${n}">＋ Create Adventure</button><button type="button" class="secondary" data-action="import" data-slot="${n}" style="min-height:32px;font-size:12px;padding:5px 8px">Import</button>`}</article>`;
    }).join('');
-   panel.innerHTML=`<h2>Choose Your Adventure</h2><p>Pick one of your five worlds. Your progress is saved separately in each slot, so every adventure stays safe and independent.</p><div class="rpg-slot-grid">${cards}</div><input type="file" id="rpg-slot-file" accept="application/json,.json" hidden style="display:none"><button type="button" id="rpg-slot-back">← Back to title screen</button>`;
+   panel.innerHTML=`<button type="button" id="rpg-slot-tools-btn" title="Save Backup (Import / Export)" aria-expanded="false">⚙️</button><h2>Choose Your Adventure</h2><p>Pick one of your five worlds. Your progress is saved separately in each slot, so every adventure stays safe and independent.</p><div class="rpg-slot-grid">${cards}</div><input type="file" id="rpg-slot-file" accept="application/json,.json" hidden style="display:none"><button type="button" id="rpg-slot-back">← Back to title screen</button>`;
    screen.appendChild(panel);document.body.appendChild(screen);
+   const toolsBtn=panel.querySelector('#rpg-slot-tools-btn');
+   if(toolsBtn)toolsBtn.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();const on=screen.classList.toggle('show-tools');toolsBtn.setAttribute('aria-expanded',on?'true':'false');});
 
    // Bind directly to each button; this avoids delegated-click conflicts with the game's global handlers.
    panel.querySelectorAll('[data-action]').forEach(btn=>{
