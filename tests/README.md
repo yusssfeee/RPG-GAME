@@ -31,6 +31,7 @@ These cases run only on the isolated `codex/animal-sanctuaries-lab` branch. They
 | `sanctuary.zones.lock-by-husbandry-level-and-register-drops` | Husbandry levels unlock Grove (8), Crystal (16), and Emberwild (25); each bonus item is registered. |
 | `sanctuary.scene.selects-animals-and-protects-locked-or-full-zones` | Scene animals are selectable; locked zones and full-zone purchases cannot change state or coins. |
 | `sanctuary.production.applies-zone-rewards-and-safe-breeding` | Zone multipliers and rare drops add to normal rewards; breeding spends two Clover only after capacity and compatible-adult checks. |
+| `sanctuary.review.uses-canonical-state-and-design-progression` | Migration moves rather than clones data; Meadow capacity follows Extra Stall, the published species/level gates hold, and the legacy care adapter reaches canonical sanctuary animals. |
 
 ## Validation of the tests themselves (run on the builds before each fix)
 | Build | boot.class-gear | kill.burn | kill.click | ghost Goblin/Archer | ghost other kinds |

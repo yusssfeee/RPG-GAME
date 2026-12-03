@@ -7,9 +7,9 @@
 
 - **Branch:** `codex/animal-sanctuaries-lab` in the separate `animal-sanctuaries-lab` worktree. This branch is intentionally isolated from `main`; it must not be merged or replace the canonical game without the owner's review.
 - **Source:** `Project X.html` remains the sole canonical source inside this laboratory branch.
-- **System:** legacy occupied `S.barn` entries migrate once into `S.sanctuaries.zones.meadow.animals`, preserving their timestamps, care values, and stable slots. The experimental Barn screen presents four clickable scenes: Sunny Meadow (level 1), Moonlit Grove (8), Crystal Hollow (16), and Emberwild Enclosure (25).
+- **System:** legacy occupied `S.barn` entries migrate once into `S.sanctuaries.zones.meadow.animals`, preserving their timestamps, care values, and stable slots. `S.barn` is then a non-persisted compatibility adapter onto Sunny Meadow, not a copied live state. The experimental Barn screen presents Sunny Meadow (level 1), Whispering Grove (8), Crystal Hollow (16), and Ember Wilds (28). Meadow begins with four positions and grows to 12 through Extra Stall.
 - **Gameplay:** zones have independent capacities; purchases, care, collection, rare zone bonuses, and same-species breeding occur inside the active zone. Breeding requires two adult matches, an empty position, and two Clover; capacity is checked before any resource is spent.
-- **Verification:** `node tests/run.js --only sanctuary. --jobs 1` passed 4/4 on 2026-12-03, using the existing local Playwright installation referenced through `PLAYWRIGHT_PATH`. Run the full suite before a pull request or merge.
+- **Verification:** `node tests/run.js --only sanctuary. --jobs 1` passed 5/5 on 2026-12-03, using the existing local Playwright installation referenced through `PLAYWRIGHT_PATH`. Run the full suite before a pull request or merge.
 
 ## 0. Read this first
 1. Read `AGENTS.md`. Then read this file. Then check the current branch head before changing anything.

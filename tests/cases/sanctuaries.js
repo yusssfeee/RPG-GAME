@@ -15,7 +15,7 @@ const LEGACY_ANIMALS = [
 
 module.exports = () => [
   { name: 'sanctuary.migration.preserves-legacy-animals', run: async t => {
-      const source = 'delete S.sanctuaries;S.barn=' + JSON.stringify(LEGACY_ANIMALS) + ';';
+      const source = 'S.sanctuaries=null;Object.defineProperty(S,"barn",{value:' + JSON.stringify(LEGACY_ANIMALS) + ',writable:true,configurable:true,enumerable:true});';
       const seed = await H.makeSave(t.browser, t.game, source);
       const g = await H.openGame(t.browser, t.game, { seed });
       const state = await g.page.evaluate(() => ({ sanctuaries: S.sanctuaries, api: !!window.RPGSanctuaries }));
@@ -66,7 +66,7 @@ module.exports = () => [
     } },
   { name: 'sanctuary.scene.selects-animals-and-protects-locked-or-full-zones', run: async t => {
       const seed = await H.makeSave(t.browser, t.game,
-        'delete S.sanctuaries;S.barn=[{t:0,at:Date.now(),d:9999,f:60,m:50},null,null,null,null,null,null,null,null,null,null,null];');
+        'S.sanctuaries=null;Object.defineProperty(S,"barn",{value:[{t:0,at:Date.now(),d:9999,f:60,m:50},null,null,null,null,null,null,null,null,null,null,null],writable:true,configurable:true,enumerable:true});');
       const g = await H.openGame(t.browser, t.game, { seed });
       await g.page.evaluate(() => { document.getElementById('intro').hidden = true; S.tab = 'barn'; render(); });
       H.assert(await g.page.locator('#sanctuary-scene').count() === 1, 'Barn should render a sanctuary scene');
@@ -126,6 +126,47 @@ module.exports = () => [
       H.assert(facts.bred, 'same-species adults with space and clover should breed');
       H.assert(facts.afterBreed.count === 3 && facts.afterBreed.clover === 0 && facts.afterBreed.baby === true, 'breeding did not add one baby and spend exactly two clover');
       H.assert(!facts.blocked && facts.afterFull.count === facts.beforeFull.count && facts.afterFull.clover === facts.beforeFull.clover, 'full sanctuary breeding changed animals or resources');
+      H.assert(g.errors.length === 0, 'page errors: ' + g.errors[0]);
+      await g.ctx.close();
+    } },
+  { name: 'sanctuary.review.uses-canonical-state-and-design-progression', run: async t => {
+      const g = await H.openGame(t.browser, t.game);
+      const facts = await g.page.evaluate(() => {
+        const legacy = { barn: [{ t: 0, at: 12, d: 20, f: 61, m: 52 }], sanctuaries: null };
+        const migrated = window.RPGSanctuaries.migrate(legacy);
+        S.sk.stalls = 0;
+        const initialCapacity = window.RPGSanctuaries.capacity('meadow');
+        S.sk.stalls = 8;
+        const maximumCapacity = window.RPGSanctuaries.capacity('meadow');
+        S.xp.barn = 6250; // Husbandry level 26: above 25, below 28.
+        const emberAt26 = window.RPGSanctuaries.isUnlocked('ember');
+        S.xp.barn = 7290; // Husbandry level 28.
+        const emberAt28 = window.RPGSanctuaries.isUnlocked('ember');
+        const meadow = window.RPGSanctuaries.zone('meadow');
+        meadow.animals = [{ t: 0, at: 12, d: 20, f: 61, m: 52, slot: 0 }];
+        S.barn[0].m = 77;
+        S.barn[1] = { t: 1, at: 13, d: 21, f: 62, m: 53 };
+        const grove = window.RPGSanctuaries.zone('grove');
+        const groveAt = Date.now();
+        grove.animals = [{ t: 9, at: groveAt, d: 100, f: 0, m: 50, slot: 0 }];
+        document.getElementById('intro').hidden = true;
+        window.RPGSanctuaries.tick();
+        return {
+          migratedCount: migrated.zones.meadow.animals.length,
+          legacyBarnCount: legacy.barn.filter(Boolean).length,
+          initialCapacity, maximumCapacity, emberAt26, emberAt28,
+          meadow: SANCTUARY_ZONES.meadow.species, grove: SANCTUARY_ZONES.grove.species,
+          adaptedMood: meadow.animals[0].m, adaptedInsert: meadow.animals[1]?.slot,
+          grovePausedBy: grove.animals[0].at - groveAt, groveMood: grove.animals[0].m
+        };
+      });
+      H.assert(facts.migratedCount === 1 && facts.legacyBarnCount === 0, 'migration should move, not clone, legacy barn records');
+      H.assert(facts.initialCapacity === 4 && facts.maximumCapacity === 12, 'Sunny Meadow capacity should follow Extra Stall upgrades from 4 to 12');
+      H.assert(!facts.emberAt26 && facts.emberAt28, 'Ember Wilds should unlock at Husbandry level 28');
+      H.assert(facts.meadow.join(',') === 'chicken,sheep,duck,cow', 'Sunny Meadow should contain its documented baseline species');
+      H.assert(facts.grove.includes('goat') && facts.grove.includes('llama') && facts.grove.includes('bee'), 'Whispering Grove should contain the documented advanced mundane species');
+      H.assert(facts.adaptedMood === 77 && facts.adaptedInsert === 1, 'legacy care adapter should update canonical Meadow animals instead of a copy');
+      H.assert(facts.grovePausedBy === 1000 && facts.groveMood < 50, 'non-Meadow sanctuary animals should receive the same hunger progression');
       H.assert(g.errors.length === 0, 'page errors: ' + g.errors[0]);
       await g.ctx.close();
     } },
