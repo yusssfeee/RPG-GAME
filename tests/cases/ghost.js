@@ -18,7 +18,24 @@ function ghostCase(kind, rounds, gap) {
     H.assert(g.errors.length === 0, 'page errors: ' + g.errors[0]);
     await g.ctx.close(); } };
 }
+const GOBLIN_VARIANTS = ['Goblin', 'Goblin Archer', 'Goblin Shaman', 'Goblin Spear', 'Goblin Chief', 'Goblin King', 'Goblin Alchemist'];
+function noV4GhostOnGoblinDeath() {
+  return { name: 'ghost.no-v4ghost-on-goblin-death', run: async t => {
+    const seed = await H.classSave(t.browser, t.game, 'mage');
+    const g = await H.openGame(t.browser, t.game, { seed }); await H.enterGame(g.page);
+    for (const kind of GOBLIN_VARIANTS) {
+      await H.startFoe(g.page, kind, 0, true);
+      await H.killByClick(g.page);
+      await g.page.waitForTimeout(150);
+      const ghosts = await g.page.evaluate(() => document.querySelectorAll('.v4ghost').length);
+      H.assert(ghosts === 0, kind + ' spawned .v4ghost (' + ghosts + ') on death');
+      await g.page.waitForTimeout(2100);
+    }
+    H.assert(g.errors.length === 0, 'page errors: ' + g.errors[0]);
+    await g.ctx.close(); } };
+}
 module.exports = ({ full }) => [
   ...MUST.flatMap(k => [ghostCase(k, 3, 2500), ghostCase(k, 3, 300)]),
   ...OTHERS.map(k => ghostCase(k, full ? 4 : 2, 2000)),
+  noV4GhostOnGoblinDeath(),
 ];
