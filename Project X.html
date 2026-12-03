@@ -1018,12 +1018,53 @@ if(!S.plots.length)for(let i=0;i<N;i++)S.plots.push({open:i<START,c:-1,at:0,d:0,
 function save(){try{mineSync()}catch(e){}try{const data=JSON.stringify(S);localStorage.setItem(slotKey(activeSaveSlot),data);if(activeSaveSlot===1)localStorage.setItem('tinyacre-save',data)}catch(e){}}
 function freshCampaign(){const x=JSON.parse(JSON.stringify(S_DEFAULTS));x.cls=null;x.hp=30;x.sh=0;x.plots=Array.from({length:N},(_,i)=>({open:i<START,c:-1,at:0,d:0,w:false}));x.mines={};x.mineExp={cave:0,depth:{},resources:{},selected:false,encounter:null,pendingAdvance:false};return x}
 function hydrateCampaign(n){let x=freshCampaign(),raw=readSlot(n);try{const o=JSON.parse(raw||'null');if(o&&o.plots&&o.plots.length===N){if(!o.items){o.items={};Object.keys(o.own||{}).forEach(k=>o.items[k]=1)}o.inv=o.inv||{};if(o.inv.potion){o.inv.pot_hp1=(o.inv.pot_hp1||0)+o.inv.potion;delete o.inv.potion}x={...x,...o,xp:{...x.xp,...o.xp},inv:{...o.inv},items:{...x.items,...o.items},eq:{...x.eq,...o.eq},up:{...x.up,...o.up},buff:{...(o.buff||{})},barn:(o.barn&&o.barn.length>=8?o.barn.concat(Array(Math.max(0,12-o.barn.length)).fill(null)):x.barn),trade:{...x.trade,...(o.trade||{})},cost:{...(o.cost||{})},region:o.region||'meadow',story:{...x.story,...(o.story||{}),skills:{...x.story.skills,...((o.story||{}).skills||{})},quests:{...((o.story||{}).quests||{})},relics:[...(((o.story||{}).relics)||[])]}}}}catch(e){}return x}
+/* Animal sanctuaries are additive: legacy barn entries move here once, then remain
+   the source of truth for the side-lab experience.  The old barn is intentionally
+   retained for now so the base game's existing screens stay untouched. */
+const SANCTUARY_ZONES={
+  meadow:{id:'meadow',name:'Sunny Meadow',unlockLevel:1,baseCapacity:12},
+  grove:{id:'grove',name:'Moonlit Grove',unlockLevel:8,baseCapacity:6},
+  crystal:{id:'crystal',name:'Crystal Hollow',unlockLevel:16,baseCapacity:6},
+  ember:{id:'ember',name:'Emberwild Enclosure',unlockLevel:25,baseCapacity:6}
+};
+function sanctuaryLevel(){return Math.max(...SK.map(k=>L(k)))}
+function sanctuaryZone(id){return SANCTUARY_ZONES[id]||SANCTUARY_ZONES.meadow}
+function sanctuaryCapacity(id){const z=sanctuaryZone(id);return z.baseCapacity}
+function sanctuaryUnlocked(id){return sanctuaryLevel()>=sanctuaryZone(id).unlockLevel}
+function sanctuaryAnimal(animal,slot){return {...animal,slot:Number.isInteger(animal.slot)?animal.slot:slot}}
+function migrateSanctuaries(state){
+  if(!state)return null;
+  const existing=state.sanctuaries;
+  if(existing&&existing.zones){
+    Object.keys(SANCTUARY_ZONES).forEach(id=>{
+      const zone=existing.zones[id]||(existing.zones[id]={animals:[]});
+      zone.animals=Array.isArray(zone.animals)?zone.animals.map((animal,index)=>sanctuaryAnimal(animal,index)):[];
+    });
+    existing.active=SANCTUARY_ZONES[existing.active]?existing.active:'meadow';
+    return existing;
+  }
+  const meadow=(Array.isArray(state.barn)?state.barn:[]).reduce((animals,animal,slot)=>{
+    if(animal)animals.push(sanctuaryAnimal(animal,slot));
+    return animals;
+  },[]);
+  state.sanctuaries={active:'meadow',zones:Object.fromEntries(Object.keys(SANCTUARY_ZONES).map(id=>[id,{animals:id==='meadow'?meadow:[]}]))};
+  return state.sanctuaries;
+}
+window.RPGSanctuaries={
+  migrate:()=>migrateSanctuaries(S),
+  zone:id=>migrateSanctuaries(S).zones[sanctuaryZone(id).id],
+  animals:id=>migrateSanctuaries(S).zones[sanctuaryZone(id).id].animals,
+  capacity:sanctuaryCapacity,
+  isUnlocked:sanctuaryUnlocked,
+  find:(id,slot)=>migrateSanctuaries(S).zones[sanctuaryZone(id).id].animals.find(animal=>animal.slot===slot)||null
+};
+migrateSanctuaries(S);
 function activateCampaignSlot(n){
   const safe=(label,fn)=>{try{if(typeof fn==='function')fn()}catch(err){console.error('[RPG slot load] '+label,err)}};
   safe('save current slot',save);
   activeSaveSlot=Math.max(1,Math.min(SAVE_SLOT_COUNT,Number(n)||1));
   try{localStorage.setItem('tinyacre-active-slot',String(activeSaveSlot))}catch(e){}
-  S=hydrateCampaign(activeSaveSlot);hasSave=!!readSlot(activeSaveSlot);
+  S=hydrateCampaign(activeSaveSlot);migrateSanctuaries(S);hasSave=!!readSlot(activeSaveSlot);
   // Always enter through the stable Farm screen; saved tab names can refer to removed/renamed views.
   S.tab='farm';
   fight=null;cd=0;ecd=0;eatk=0;tele=0;mom=0;focus=false;guardT=0;slowT=0;dot={t:0,dps:0,k:''};dotAcc=0;
@@ -1037,7 +1078,7 @@ function activateCampaignSlot(n){
   safe('main render',render);
   safe('HUD refresh',upd);
 }
-function beginFreshCampaign(){S=freshCampaign();fight=null;cd=0;ecd=0;eatk=0;tele=0;mom=0;focus=false;guardT=0;slowT=0;dot={t:0,dps:0,k:''};dotAcc=0;school.forEach(x=>x.el&&x.el.remove());school=[];combo=0;lastC=0;mgrid=null;if(window.__resetMineExpedition)window.__resetMineExpedition();if(typeof mineLoad==='function')mineLoad();if(typeof newTree==='function')newTree();S.hp=maxHp();S.sh=maxSh();hasSave=true;eraseArm=false;save();$('intro').hidden=true;render();upd();say('A new adventure begins! Your selected slot has been reset.')}
+function beginFreshCampaign(){S=freshCampaign();migrateSanctuaries(S);fight=null;cd=0;ecd=0;eatk=0;tele=0;mom=0;focus=false;guardT=0;slowT=0;dot={t:0,dps:0,k:''};dotAcc=0;school.forEach(x=>x.el&&x.el.remove());school=[];combo=0;lastC=0;mgrid=null;if(window.__resetMineExpedition)window.__resetMineExpedition();if(typeof mineLoad==='function')mineLoad();if(typeof newTree==='function')newTree();S.hp=maxHp();S.sh=maxSh();hasSave=true;eraseArm=false;save();$('intro').hidden=true;render();upd();say('A new adventure begins! Your selected slot has been reset.')}
 const $=id=>document.getElementById(id);
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const lvl=x=>1+Math.floor(Math.sqrt(x/10));
