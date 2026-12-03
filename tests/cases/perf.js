@@ -14,7 +14,7 @@
 // see a second animation on the same element. Counting animations is exact and load-independent.
 // NOT covered: a JS requestAnimationFrame loop (not a CSS animation), other tabs, other machines.
 const H = require('../lib/harness');
-const EXPECTED = { wxSheen: 1, v4ripe: 12 };
+const EXPECTED = { v4ripe: 12 };
 const TRANSIENT = ['v4in']; // 2 short entrance animations; may still be running on a loaded machine
 const WAIT_MS = 15000;
 

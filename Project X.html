@@ -3949,22 +3949,7 @@ V4.WS=WS;
 /* ================= part G · living farm and barn ================= */
 const stg2=document.createElement('style');
 stg2.textContent=`
- .v4wx{display:flex;align-items:center;gap:9px;border:1px solid #6d9c83;border-radius:13px;padding:8px 11px;margin:5px 0 9px;font-size:12px;background:linear-gradient(110deg,#143b35,#173047 72%,#101d2a);position:relative;overflow:hidden;box-shadow:inset 0 0 0 1px #d8ffe31a,0 3px 12px #0003;min-height:48px}
-.v4wx:before{content:'';position:absolute;inset:0;pointer-events:none;opacity:.32;background:radial-gradient(circle at 8% 50%,#fff8,transparent 27%),linear-gradient(90deg,transparent,#b8ffe311,transparent);background-size:100% 100%,200% 100%;animation:wxSheen 6s linear infinite}
-.v4wx .g{font-size:25px;line-height:1;filter:drop-shadow(0 2px 3px #0005);z-index:1}.v4wx div{position:relative;z-index:1}.v4wx b{font-size:13px;color:#f8f1d6}.v4wx small{margin-left:auto;color:#ffe19a;font-weight:800;white-space:nowrap;position:relative;z-index:1}
-.v4wx.k-clear{border-color:#e7c56d;background:linear-gradient(110deg,#554119,#31523e 75%,#1b3440)}
-.v4wx.k-drizzle{border-color:#78c7e9;background:linear-gradient(110deg,#1e536b,#235b5a 75%,#17334a)}
-.v4wx.k-mist{border-color:#a6c9cb;background:linear-gradient(110deg,#354e60,#345b58 75%,#1b3445)}
-.v4wx.k-breeze{border-color:#8fd49b;background:linear-gradient(110deg,#21543e,#285a55 75%,#17374a)}
-@keyframes wxSheen{0%{background-position:0 0,160% 0}100%{background-position:0 0,-160% 0}}
 #grid{position:relative;overflow:hidden}
-#grid.wx-drizzle:after{content:'';position:absolute;inset:0;z-index:5;pointer-events:none;border-radius:12px;background:repeating-linear-gradient(108deg,transparent 0 22px,#c7edff44 22px 23px),linear-gradient(180deg,#3f9ac21b,#c2eaff05);background-size:100% 100%;animation:wxDrizzle .9s linear infinite}
-@keyframes wxDrizzle{to{background-position:-22px 20px}}
-#grid.wx-clear:before{content:'';position:absolute;inset:0;z-index:5;pointer-events:none;border-radius:12px;background:radial-gradient(circle at 88% -6%,#ffe99b55,transparent 48%)}
-#grid.wx-mist:before{content:'';position:absolute;inset:0;z-index:5;pointer-events:none;border-radius:12px;background:linear-gradient(110deg,transparent,#d9f5e31e,transparent);background-size:200% 100%;animation:wxMist 8s ease-in-out infinite alternate}
-@keyframes wxMist{to{background-position:100% 0}}
-#grid.wx-breeze:before{content:'';position:absolute;inset:0;z-index:5;pointer-events:none;border-radius:12px;background:repeating-linear-gradient(0deg,transparent 0 34px,#d7f9cf16 34px 35px);animation:wxWind 5s linear infinite}
-@keyframes wxWind{to{background-position:0 -35px}}
 .v4bar{position:relative;z-index:6;display:flex;gap:7px;margin:2px 0 8px;padding:5px;border:1px solid #d0ae64;border-radius:12px;background:linear-gradient(100deg,#182f26,#253c30);box-shadow:0 3px 9px #0003}
 .v4bar .btn{flex:1;min-width:0;padding:9px 5px;font-size:12px;border-radius:9px;white-space:normal;line-height:1.15}
 @media(max-width:430px){.v4bar{gap:4px;padding:4px}.v4bar .btn{font-size:10px;padding:8px 3px}}
@@ -3987,34 +3972,7 @@ stg2.textContent=`
 document.head.appendChild(stg2);
 const nowMs=()=>Date.now();
 /* ---------- weather ---------- */
-const WXI={
-  clear:['☀️','Clear Skies','Bright light gently speeds crop growth by 8%'],
-  drizzle:['🌦️','Gentle Drizzle','Waters growing crops and gives them a small growth boost'],
-  mist:['🌫️','Fertile Morning Mist','Keeps pests away and supports steady growth'],
-  breeze:['🍃','Warm Garden Breeze','Speeds growth by 5% and reduces crow visits']
-};
-function wxTick(){
-  const t=nowMs();
-  if(!S.wx||!WXI[S.wx.k]||!Number.isFinite(Number(S.wx.t1))||t>Number(S.wx.t1)){
-    const pool=['clear','clear','clear','drizzle','drizzle','mist','mist','breeze'];
-    let k=pool[rnd(0,pool.length-1)];
-    if(S.wx&&WXI[S.wx.k]&&k===S.wx.k)k=pool[(pool.indexOf(k)+3)%pool.length]||'clear';
-    S.wx={k,t0:t,t1:t+(240+rnd(0,180))*1000};
-    if(k==='drizzle'){
-      S.plots.forEach(p=>{
-        if(p.open&&p.c>=0&&prog(p)<1){
-          const remaining=Math.max(0,p.d*1000-(t-p.at));
-          if(!p.w){p.w=true;p.at-=Math.min(remaining*.16,12000)}
-        }
-      });
-    }
-    note('text',WXI[k][0]+' <b>'+WXI[k][1]+'</b>: '+WXI[k][2]+'.',0,k==='drizzle'?'#86d6ff':k==='clear'?'#ffd778':k==='mist'?'#b9d9e6':'#a4edb4');
-    save();
-  }
-  V4.wx=S.wx;
-  const growthMs={clear:85,drizzle:35,mist:62,breeze:52}[S.wx.k]||0;
-  if(growthMs)S.plots.forEach(p=>{if(p.open&&p.c>=0&&prog(p)<1)p.at-=growthMs});
-}/* ---------- crop stage sprites ---------- */
+/* ---------- crop stage sprites ---------- */
 V4.stageIcon=(p,g)=>{
   const ic=CROPS[p.c].ic;if(!ic||!ic.startsWith('spr:'))return g<.5?'sprout':'leaf';
   const key=ic.slice(4),st=g<.34?1:g<.7?2:3,n='g'+st+':'+key;
@@ -4035,8 +3993,8 @@ function pestTick(){
   });
   if(t>V4.nextPest){
     const c=S.plots.filter(p=>p.open&&p.c>=0&&!p.pest&&prog(p)<.9);
-    const wx=S.wx&&S.wx.k,wxRisk=wx==='mist'?.38:wx==='breeze'?.68:1;if(c.length&&Math.random()<scareF()*wxRisk){const p=c[rnd(0,c.length-1)];p.pest=true;p.pestEnd=t+75000;note('text','🐦 <b>Crows</b> are attacking a '+CROPS[p.c].n+' plot! Tap it to shoo them.',0,'#ff8a7a')}
-    V4.nextPest=t+(130+rnd(0,130))*1000*(wx==='mist'?1.9:wx==='breeze'?1.4:1);
+    if(c.length&&Math.random()<scareF()){const p=c[rnd(0,c.length-1)];p.pest=true;p.pestEnd=t+75000;note('text','🐦 <b>Crows</b> are attacking a '+CROPS[p.c].n+' plot! Tap it to shoo them.',0,'#ff8a7a')}
+    V4.nextPest=t+(130+rnd(0,130))*1000;
   }
 }
 function shooCrow(el,i){
@@ -4053,18 +4011,15 @@ function badge(el){let d=el.querySelector('.v4bd');if(!d){d=document.createEleme
 let fkey='';
 function farmSync(){
   const g=$('grid');if(!g||S.tab!=='farm')return;
-  ['clear','drizzle','mist','breeze'].forEach(k=>g.classList.toggle('wx-'+k,!!S.wx&&S.wx.k===k));
   [...g.children].forEach((el,i)=>{const p=S.plots[i];if(!p)return;
     el.classList.toggle('pest',!!(p.open&&p.c>=0&&p.pest));
     const d=badge(el);const h=(p.open&&p.c>=0&&p.pest?icon('bird:dark'):'')+(p.open&&p.c>=0&&p.w&&prog(p)<1?'<span class="hr" style="color:#6ec1ff">💧</span>':'');
     if(d._h!==h){d._h=h;d.innerHTML=h}});
-  const w=$('v4wx');if(w&&S.wx){const left=fmt((S.wx.t1-nowMs())/1000),k=S.wx.k;w.className='v4wx k-'+k;w.innerHTML='<span class="g">'+WXI[k][0]+'</span><div><b>'+WXI[k][1]+'</b><br><span style="color:var(--mute)">'+WXI[k][2]+'</span></div><small>'+left+'</small>'}
   const si=$('v4si'),c=CROPS[S.sel];
   if(si&&c){const gt=Math.round(c.t*Math.max(.2,1-farmGrow()-.08*S.up.can));const key=c.n+L('farm')+S.up.can+S.coins;const html='<div class="row">'+icon(c.ic)+'<div><b>'+c.n+'</b> · needs Farming '+c.l+'<br>Grows in ~'+gt+'s · '+(c.give?'gives '+c.q+' '+nm(c.give):'sells for '+c.sell+' coins')+' · +'+c.xp+' XP · seed '+c.cost+' coins<br><span style="color:var(--mute)">Scarecrows and fences from the Carpenter keep crows away'+(scareF()<1?' (crow risk now '+Math.round(scareF()*100)+'%)':'')+'.</span></div></div>';if(si._k!==html){si._k=html;si.innerHTML=html}}
 }
 {
   const seeds=$('seeds'),grid=$('grid');
-  if(seeds&&!$('v4wx')){const w=document.createElement('div');w.id='v4wx';w.className='v4wx';seeds.parentNode.insertBefore(w,seeds)}
   if(seeds&&!$('v4si')){const d=document.createElement('div');d.id='v4si';seeds.parentNode.insertBefore(d,seeds.nextSibling)}
   const fbar=$('v4fbar');if(fbar&&!fbar.querySelector('[data-q="shoo"]')){fbar.insertAdjacentHTML('beforeend','<button class="btn alt" data-q="shoo">Shoo crows</button>');fbar.addEventListener('click',e=>{if(e.target.closest('[data-q="shoo"]')){let n=0;S.plots.forEach((p,i)=>{if(p.pest){shooCrow($('grid').children[i],i);n++}});if(!n)say('No crows around.')}})}
   const sync=()=>{const on=S.tab==='farm';['v4wx','v4si'].forEach(id=>{const e=$(id);if(e)e.style.display=on?'':'none'})};
@@ -4149,7 +4104,7 @@ function barnSync(){
   const bi=$('v4bi');bi&&bi.addEventListener('click',e=>{const b=e.target.closest('[data-v4b]');if(b)act(b.dataset.v4b)});
 }
 /* ---------- tickers + hooks ---------- */
-setInterval(()=>{if(!$('intro').hidden||document.getElementById('v4cls'))return;wxTick();pestTick();barnTick();farmSync();barnSync();V4.farmSyncShow()},1000);
+setInterval(()=>{if(!$('intro').hidden||document.getElementById('v4cls'))return;pestTick();barnTick();farmSync();barnSync();V4.farmSyncShow()},1000);
 {const _r6=render;render=function(){const r=_r6.apply(this,arguments);farmSync();barnSync();V4.farmSyncShow();return r}}
 
 
