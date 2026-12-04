@@ -846,6 +846,7 @@ const MATS={
  herb:{n:'Healing Herb',ic:'herb',v:4},egg:{n:'Egg',ic:'egg',v:6},feather:{n:'Feather',ic:'feather',v:3},wool:{n:'Wool',ic:'wool',v:18},milk:{n:'Milk',ic:'milk',v:30},honey:{n:'Honey',ic:'honey',v:28}
 };
 MATS.manure={n:'Manure',ic:'manure',v:2};
+[['moon_dust','Moon Dust',48,'#d9d2ff','core'],['starlight_essence','Starlight Essence',95,'#f7edb0','core'],['fire_feather','Fire Feather',80,'#ff784f','feather'],['ancient_essence','Ancient Essence',140,'#b36bff','core']].forEach(m=>MATS[m[0]]={n:m[1],ic:m[4],col:m[3],v:m[2]});
 [['oak','Oak Log',4,'#8a5a2b'],['birch','Birch Log',7,'#e8e0c8'],['pine','Pine Log',10,'#3b7a4a'],['ironwood','Ironwood Log',16,'#8a8a9a'],['elder','Elderwood Log',36,'#b36bff'],['agem','Arcane Gem',90,'#b36bff'],['starstone','Starstone',260,'#ffa530']].forEach(m=>MATS[m[0]]={n:m[1],ic:m[0]==='agem'||m[0]==='starstone'?'core':'club',col:m[3],v:m[2]});
 const W=(id,n,a,col,atk,sp,cr,l,g,r)=>({id,c:'w',n,a,col,atk,sp,cr,l,g,r});
 const A=(id,n,a,col,def,sh,hp,l,g,r,cr)=>({id,c:'a',n,a,col,def,sh,hp,l,g,r,cr:cr||0});
@@ -937,7 +938,13 @@ const ANI=[
  {id:'rabbit',n:'Rabbit',cost:70,t:30,give:['pelt']},
  {id:'goat',n:'Goat',cost:110,t:50,give:['gmilk']},
  {id:'pig',n:'Pig',cost:150,t:55,give:['truffle'],extra:['hide',.25]},
- {id:'llama',n:'Llama',cost:260,t:75,give:['llama'],extra:['wool',.3]}
+ {id:'llama',n:'Llama',cost:260,t:75,give:['llama'],extra:['wool',.3]},
+ {id:'moon_fox',n:'Moon Fox',cost:420,t:65,give:['honey'],extra:['herb',.35],zone:'grove'},
+ {id:'wisp_deer',n:'Wisp Deer',cost:520,t:75,give:['herb'],extra:['moon_dust',.3],zone:'grove'},
+ {id:'prism_drake',n:'Prism Drake',cost:820,t:95,give:['crystal'],extra:['moon_dust',.4],zone:'crystal'},
+ {id:'star_owl',n:'Star Owl',cost:940,t:105,give:['starlight_essence'],extra:['crystal',.3],zone:'crystal'},
+ {id:'phoenix',n:'Phoenix',cost:1450,t:120,give:['fire_feather'],extra:['ancient_essence',.25],zone:'ember'},
+ {id:'ember_ram',n:'Ember Ram',cost:1650,t:130,give:['ancient_essence'],extra:['fire_feather',.4],zone:'ember'}
 ];
 Object.assign(ANIART,{
  duck:SH+'<ellipse cx="52" cy="64" rx="28" ry="20" fill="#ffe45c"/><circle cx="34" cy="42" r="15" fill="#ffe45c"/><path d="M20 44q-12 2-12 6 10 4 14 0z" fill="#ff9a2a"/><path d="M74 60q14-6 10-16-10 4-12 14z" fill="#f2d040"/>'+eye(34,38,3.6),
@@ -1020,12 +1027,61 @@ const SAVE_WARN_ID='save-warn';function saveWarnClear(){try{const b=document.get
 const SAVE_FILE_APP='tinyacre-save-file',SAVE_FILE_VERSION=1;function saveFileText(n){const raw=readSlot(n);if(!raw)throw new Error('Save slot '+n+' is empty.');let data;try{data=JSON.parse(raw)}catch(e){throw new Error('Save slot '+n+' is corrupted.')}if(!data||!Array.isArray(data.plots)||data.plots.length!==N)throw new Error('Save slot '+n+' is not a valid adventure.');return JSON.stringify({app:SAVE_FILE_APP,version:SAVE_FILE_VERSION,slot:n,exportedAt:new Date().toISOString(),data})}function exportSaveFile(n){const text=saveFileText(n),blob=new Blob([text],{type:'application/json'}),a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download='tinyacre-slot-'+n+'-'+new Date().toISOString().slice(0,10)+'.json';a.style.display='none';document.body.appendChild(a);a.click();setTimeout(()=>{try{URL.revokeObjectURL(url);a.remove()}catch(e){}},1500);return text.length}function importSaveFile(text,n){if(!Number.isInteger(n)||n<1||n>SAVE_SLOT_COUNT)throw new Error('Invalid save slot.');let obj;try{obj=JSON.parse(text)}catch(e){throw new Error('This file is not valid JSON.')}const data=obj&&obj.data&&Array.isArray(obj.data.plots)?obj.data:(obj&&Array.isArray(obj.plots)?obj:null);if(!data||!Array.isArray(data.plots)||data.plots.length!==N)throw new Error('This file is not a Tiny Acre save (no 12 plots).');if(!data.cls||!CLS[data.cls])throw new Error('This save has an unknown hero class.');const json=JSON.stringify(data);localStorage.setItem(slotKey(n),json);if(n===1)localStorage.setItem('tinyacre-save',json);return data}function freshCampaign(){const x=JSON.parse(JSON.stringify(S_DEFAULTS));x.cls=null;x.hp=30;x.sh=0;x.plots=Array.from({length:N},(_,i)=>({open:i<START,c:-1,at:0,d:0,w:false}));x.mines={};x.mineExp={cave:0,depth:{},resources:{},selected:false,encounter:null,pendingAdvance:false};return x}
 function migrateSave(o){const v=Number(o.saveVersion)||0;if(v<1){if(!o.items){o.items={};Object.keys(o.own||{}).forEach(k=>o.items[k]=1)}o.inv=o.inv||{};if(o.inv.potion){o.inv.pot_hp1=(o.inv.pot_hp1||0)+o.inv.potion;delete o.inv.potion}o.saveVersion=1}return o}
 function hydrateCampaign(n){let x=freshCampaign(),raw=readSlot(n);try{const o=JSON.parse(raw||'null');if(o&&o.plots&&o.plots.length===N){migrateSave(o);x={...x,...o,xp:{...x.xp,...o.xp},inv:{...o.inv},items:{...x.items,...o.items},eq:{...x.eq,...o.eq},up:{...x.up,...o.up},buff:{...(o.buff||{})},barn:(o.barn&&o.barn.length>=8?o.barn.concat(Array(Math.max(0,12-o.barn.length)).fill(null)):x.barn),trade:{...x.trade,...(o.trade||{})},cost:{...(o.cost||{})},region:o.region||'meadow',story:{...x.story,...(o.story||{}),skills:{...x.story.skills,...((o.story||{}).skills||{})},quests:{...((o.story||{}).quests||{})},relics:[...(((o.story||{}).relics)||[])]}}}}catch(e){}return x}
+/* Animal sanctuaries are additive: legacy barn entries move here once, then remain
+   the source of truth for the side-lab experience.  The old barn is intentionally
+   retained for now so the base game's existing screens stay untouched. */
+const SANCTUARY_ZONES={
+  meadow:{id:'meadow',name:'Sunny Meadow',unlockLevel:1,baseCapacity:4,species:['chicken','sheep','duck','cow'],multiplier:1,bonusDrops:[],positions:[{x:18,y:68},{x:38,y:54},{x:58,y:70},{x:78,y:48},{x:25,y:35},{x:50,y:35},{x:73,y:78},{x:86,y:68},{x:12,y:45},{x:46,y:82},{x:65,y:26},{x:88,y:30}]},
+  grove:{id:'grove',name:'Whispering Grove',unlockLevel:8,baseCapacity:6,species:['goat','rabbit','bee','pig','llama','moon_fox','wisp_deer'],multiplier:1.25,bonusDrops:[{id:'honey',chance:.2},{id:'herb',chance:.2}],positions:[{x:20,y:72},{x:46,y:50},{x:72,y:68},{x:30,y:32},{x:62,y:28},{x:84,y:42}]},
+  crystal:{id:'crystal',name:'Crystal Hollow',unlockLevel:16,baseCapacity:6,species:['prism_drake','star_owl'],multiplier:1.5,bonusDrops:[{id:'crystal',chance:.25},{id:'moon_dust',chance:.18},{id:'starlight_essence',chance:.1}],positions:[{x:16,y:66},{x:41,y:40},{x:68,y:70},{x:82,y:36},{x:30,y:25},{x:56,y:28}]},
+  ember:{id:'ember',name:'Ember Wilds',unlockLevel:28,baseCapacity:6,species:['phoenix','ember_ram'],multiplier:2,bonusDrops:[{id:'core',chance:.3},{id:'fire_feather',chance:.22},{id:'ancient_essence',chance:.12}],positions:[{x:18,y:72},{x:44,y:48},{x:73,y:68},{x:28,y:28},{x:60,y:26},{x:84,y:40}]}
+};
+function sanctuaryLevel(){return L('barn')}
+function sanctuaryZone(id){return SANCTUARY_ZONES[id]||SANCTUARY_ZONES.meadow}
+function sanctuaryCapacity(id){const z=sanctuaryZone(id);return z.id==='meadow'?Math.min(12,z.baseCapacity+(S.up?.stalls||0)):z.baseCapacity}
+function sanctuaryUnlocked(id){return sanctuaryLevel()>=sanctuaryZone(id).unlockLevel}
+function sanctuaryAnimal(animal,slot){return {...animal,slot:Number.isInteger(animal.slot)?animal.slot:slot}}
+function migrateSanctuaries(state){
+  if(!state)return null;
+  const existing=state.sanctuaries;
+  if(existing&&existing.zones){
+    Object.keys(SANCTUARY_ZONES).forEach(id=>{
+      const zone=existing.zones[id]||(existing.zones[id]={animals:[]});
+      zone.animals=Array.isArray(zone.animals)?zone.animals.map((animal,index)=>sanctuaryAnimal(animal,index)):[];
+    });
+    existing.active=SANCTUARY_ZONES[existing.active]?existing.active:'meadow';if(typeof existing.built!=='boolean')existing.built=Object.keys(SANCTUARY_ZONES).some(id=>existing.zones[id].animals.length>0);
+    return existing;
+  }
+  const meadow=(Array.isArray(state.barn)?state.barn:[]).reduce((animals,animal,slot)=>{
+    if(animal)animals.push(sanctuaryAnimal(animal,slot));
+    return animals;
+  },[]);
+  state.sanctuaries={active:'meadow',built:meadow.length>0,zones:Object.fromEntries(Object.keys(SANCTUARY_ZONES).map(id=>[id,{animals:id==='meadow'?meadow:[]}]))};
+  state.barn=[];
+  return state.sanctuaries;
+}
+function sanctuaryBarnAdapter(state){
+  if(!state||!state.sanctuaries||Object.getOwnPropertyDescriptor(state,'barn')?.get)return;
+  const slots=()=>{const zone=state.sanctuaries.zones.meadow,view=Array(12).fill(null);zone.animals.forEach(animal=>{if(Number.isInteger(animal.slot)&&animal.slot<12)view[animal.slot]=animal});return view};
+  const place=(slot,animal)=>{const zone=state.sanctuaries.zones.meadow,at=zone.animals.findIndex(entry=>entry.slot===slot);if(animal){animal.slot=slot;if(at>=0)zone.animals[at]=animal;else zone.animals.push(animal)}else if(at>=0)zone.animals.splice(at,1)};
+  const proxy=new Proxy(Array(12).fill(null),{get(target,key){if(key==='length')return 12;if(key===Symbol.iterator)return slots()[Symbol.iterator].bind(slots());if(['forEach','map','filter','findIndex','find','reduce','some','every'].includes(key))return slots()[key].bind(slots());if(/^\d+$/.test(String(key)))return slots()[Number(key)];return Reflect.get(target,key)},set(target,key,value){if(/^\d+$/.test(String(key))){place(Number(key),value);return true}return Reflect.set(target,key,value)}});
+  delete state.barn;Object.defineProperty(state,'barn',{configurable:true,enumerable:false,get:()=>proxy,set:value=>{if(Array.isArray(value)){state.sanctuaries.zones.meadow.animals=[];value.forEach((animal,slot)=>{if(animal)place(slot,animal)})}}});
+}
+window.RPGSanctuaries={
+  migrate:(state=S)=>migrateSanctuaries(state),
+  zone:id=>migrateSanctuaries(S).zones[sanctuaryZone(id).id],
+  animals:id=>migrateSanctuaries(S).zones[sanctuaryZone(id).id].animals,
+  capacity:sanctuaryCapacity,
+  isUnlocked:sanctuaryUnlocked,
+  find:(id,slot)=>migrateSanctuaries(S).zones[sanctuaryZone(id).id].animals.find(animal=>animal.slot===slot)||null
+};
+migrateSanctuaries(S);sanctuaryBarnAdapter(S);
 function activateCampaignSlot(n){
   const safe=(label,fn)=>{try{if(typeof fn==='function')fn()}catch(err){console.error('[RPG slot load] '+label,err)}};
   safe('save current slot',saveNow);
   activeSaveSlot=Math.max(1,Math.min(SAVE_SLOT_COUNT,Number(n)||1));
   try{localStorage.setItem('tinyacre-active-slot',String(activeSaveSlot))}catch(e){}
-  S=hydrateCampaign(activeSaveSlot);hasSave=!!readSlot(activeSaveSlot);
+  S=hydrateCampaign(activeSaveSlot);migrateSanctuaries(S);sanctuaryBarnAdapter(S);hasSave=!!readSlot(activeSaveSlot);
   // Always enter through the stable Farm screen; saved tab names can refer to removed/renamed views.
   S.tab='farm';
   fight=null;cd=0;ecd=0;eatk=0;tele=0;mom=0;focus=false;guardT=0;slowT=0;dot={t:0,dps:0,k:''};dotAcc=0;
@@ -1039,7 +1095,7 @@ function activateCampaignSlot(n){
   safe('main render',render);
   safe('HUD refresh',upd);
 }
-function beginFreshCampaign(){S=freshCampaign();fight=null;cd=0;ecd=0;eatk=0;tele=0;mom=0;focus=false;guardT=0;slowT=0;dot={t:0,dps:0,k:''};dotAcc=0;school.forEach(x=>x.el&&x.el.remove());school=[];combo=0;lastC=0;mgrid=null;if(window.__resetMineExpedition)window.__resetMineExpedition();if(typeof mineLoad==='function')mineLoad();if(typeof newTree==='function')newTree();S.hp=maxHp();S.sh=maxSh();hasSave=true;eraseArm=false;save();$('intro').hidden=true;render();upd();say('A new adventure begins! Your selected slot has been reset.')}
+function beginFreshCampaign(){S=freshCampaign();migrateSanctuaries(S);sanctuaryBarnAdapter(S);fight=null;cd=0;ecd=0;eatk=0;tele=0;mom=0;focus=false;guardT=0;slowT=0;dot={t:0,dps:0,k:''};dotAcc=0;school.forEach(x=>x.el&&x.el.remove());school=[];combo=0;lastC=0;mgrid=null;if(window.__resetMineExpedition)window.__resetMineExpedition();if(typeof mineLoad==='function')mineLoad();if(typeof newTree==='function')newTree();S.hp=maxHp();S.sh=maxSh();hasSave=true;eraseArm=false;save();$('intro').hidden=true;render();upd();say('A new adventure begins! Your selected slot has been reset.')}
 const $=id=>document.getElementById(id);
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const lvl=x=>1+Math.floor(Math.sqrt(x/10));
@@ -1775,7 +1831,7 @@ tapStall=function(i){if(i>=cap()){say('Buy an Extra Stall in the Upgrades tab to
  else if(aProg(bst(p))>=1){const a=ANI[p.t],q=Math.random()<.004*L('barn')+.06*S.up.brush+(p.m>=60?.1:0)?2:1;let s='Collected';a.give.forEach(id=>{S.inv[id]=inv(id)+q;s+=' '+q+' '+nm(id)});if(a.extra&&Math.random()<a.extra[1]){S.inv[a.extra[0]]=inv(a.extra[0])+1;s+=' and a '+nm(a.extra[0])}if(Math.random()<Math.min(1,.5+.08*S.up.bin)){S.inv.manure=inv('manure')+q;s+=' and '+q+' manure'}if(q>1)toast('Double harvest!'+(p.m>=60?' (happy animal)':''),'bonus');addXp('barn',3+ANI.indexOf(a)*2);say(s+'.');SFX.harvest();p.at=Date.now();p.d=aDur(a);p.m=Math.max(0,p.m-10)}
  else if(S.bmode==='feed')feedA(bst(p));else petA(bst(p));
  save();render()};
-setInterval(()=>{S.barn.forEach(p=>{if(!p)return;bst(p);if(aProg(p)>=1)return;if(p.f>0)p.f=Math.max(0,p.f-.5);else{p.at+=1000;p.m=Math.max(0,p.m-.4)}})},1000);
+setInterval(()=>{if(!$('intro').hidden)return;S.barn.forEach(p=>{if(!p)return;bst(p);if(aProg(p)>=1)return;if(p.f>0)p.f=Math.max(0,p.f-.5);else{p.at+=1000;p.m=Math.max(0,p.m-.4)}})},1000);
 const _st=stall;stall=function(x,k,lab,show,ripe,g){const i=bEls.indexOf(x),p=i>=0&&k.startsWith('A:')?S.barn[i]:null;if(p){bst(p);lab+=p.f<=0&&!ripe?' Hungry':' '+'♥'.repeat(1+Math.floor(p.m/34))}_st(x,k,lab,show,ripe,g)};
 function drawBx(){const b=$('bx');if(!b)return;b.innerHTML='<div class="btns"><button class="btn '+(S.bmode==='pet'?'':'alt')+'" data-x="bmode" data-i="pet">Pet</button><button class="btn '+(S.bmode==='feed'?'':'alt')+'" data-x="bmode" data-i="feed">Feed</button></div>'+(S.bmode==='feed'?'<div class="col">'+FEEDS.map(f=>'<button class="rec'+(S.bfeed===f[0]?' on':'')+'" data-x="bfeed" data-i="'+f[0]+'"><div><b>'+f[1]+' ×'+inv(f[0])+'</b><small>Food +'+f[2]+(f[3]?', mood +'+f[3]:'')+'</small></div></button>').join('')+'</div>':'')+'<p class="h">Pick an animal and tap a stall to buy it. Hungry animals stop working. Petting makes them faster and happier, and happy animals (♥♥♥) double their harvest more often. Grow Hay, Clover and Corn in the Farm tab.</p>'}
 const _r=render;render=function(){_r();if(S.tab==='barn')drawBx()};
@@ -2026,6 +2082,77 @@ Object.assign(VIEWS,{
   if(fishTab && typeof icon==='function') fishTab.innerHTML=icon('fish','#8fb3c9')+'Fish';
   if(typeof render==='function') render();
   window.__tinyAcreAIArtReady=true;
+})();
+</script>
+<style id="sanctuary-lab-style">
+#sanctuary-scene{position:relative;min-height:290px;overflow:hidden;border:3px solid #241a35;border-radius:16px;background:linear-gradient(160deg,#8bcf72 0 48%,#5cab58 49% 100%);box-shadow:inset 0 0 0 3px #ffffff22}#sanctuary-scene.grove{background:linear-gradient(160deg,#3d5b65 0 48%,#25453d 49% 100%)}#sanctuary-scene.crystal{background:linear-gradient(160deg,#485a91 0 48%,#2d356d 49% 100%)}#sanctuary-scene.ember{background:linear-gradient(160deg,#8b4937 0 48%,#542d2d 49% 100%)}
+.sanctuary-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:7px 0}.sanctuary-tabs button{flex:1;min-width:115px}.sanctuary-animal{position:absolute;translate:-50% -50%;border:2px solid #241a35;border-radius:14px;background:#fff1;padding:5px;cursor:pointer;transition:transform .18s ease,filter .18s ease;animation:sanctuary-wander 3.8s ease-in-out infinite alternate}.sanctuary-animal:hover,.sanctuary-animal.on{transform:scale(1.11);filter:drop-shadow(0 0 6px #fff6);outline:2px solid #ffe98a}.sanctuary-animal .ic{width:48px;height:48px}.sanctuary-animal small{display:block;color:#fff;text-shadow:1px 1px #241a35;font-weight:bold}.sanctuary-empty{position:absolute;translate:-50% -50%;width:25px;height:25px;border-radius:50%;border:2px dashed #fff8;background:#0002}.sanctuary-buy{min-width:112px}@keyframes sanctuary-wander{to{margin-top:-5px;margin-left:4px}}@media(max-width:520px){#sanctuary-scene{min-height:245px}.sanctuary-animal .ic{width:38px;height:38px}.sanctuary-tabs button{min-width:90px;font-size:10px}}
+</style>
+<script id="sanctuary-lab-ui">
+/* Isolated visual layer for the sanctuary laboratory. The base Barn grid remains in
+   the file for compatibility, but is hidden whenever this experimental view renders. */
+(function(){
+  const host=document.createElement('div');host.id='sanctuary-host';
+  $('bgrid').insertAdjacentElement('afterend',host);
+  const api=window.RPGSanctuaries;
+  const zoneFor=id=>SANCTUARY_ZONES[id]||SANCTUARY_ZONES.meadow;
+  const activeZone=()=>{const s=api.migrate();return {...s.zones[s.active],id:s.active}};
+  const animalAt=(zone,slot)=>zone.animals.find(animal=>animal.slot===slot)||null;
+  const openSlot=zone=>{for(let slot=0;slot<api.capacity(zone.id);slot++)if(!animalAt(zone,slot))return slot;return -1};
+  function selectSanctuary(zone,slot){const animal=animalAt(zone,slot);if(!animal)return false;api.migrate().selected={zone:zone.id,slot};return true}
+  function buySanctuaryAnimal(index){
+    const zone=activeZone(),animal=ANI[index];
+    if(!api.isUnlocked(zone.id)){say('This sanctuary is still locked.');SFX.err();return false}
+    if(!animal||!zoneFor(zone.id).species.includes(animal.id)){say('Choose an animal native to this sanctuary.');SFX.err();return false}
+    const slot=openSlot(zone);if(slot<0){say(zoneFor(zone.id).name+' is full.');SFX.err();return false}
+    if(S.coins<animal.cost){say('A '+animal.n+' costs '+animal.cost+' coins.');SFX.err();return false}
+    S.coins-=animal.cost;zone.animals.push({t:index,at:Date.now(),d:aDur(animal),f:60,m:50,slot});selectSanctuary(zone,slot);SFX.coin();save();render();return true;
+  }
+  function collectSanctuaryAnimal(id,slot){
+    const zone=api.migrate().zones[zoneFor(id).id],animal=animalAt(zone,slot);if(!animal||aProg(bst(animal))<1)return false;
+    const species=ANI[animal.t],meta=zoneFor(id),base=Math.random()<.004*L('barn')+.06*S.up.brush+(animal.m>=60?.1:0)?2:1,q=Math.max(1,Math.floor(base*meta.multiplier));
+    species.give.forEach(itemId=>S.inv[itemId]=inv(itemId)+q);
+    if(species.extra&&Math.random()<species.extra[1])S.inv[species.extra[0]]=inv(species.extra[0])+1;
+    meta.bonusDrops.forEach(drop=>{if(Math.random()<drop.chance)S.inv[drop.id]=inv(drop.id)+1});
+    if(Math.random()<Math.min(1,.5+.08*S.up.bin))S.inv.manure=inv('manure')+q;
+    addXp('barn',3+Math.max(0,ANI.indexOf(species))*2);animal.at=Date.now();animal.d=aDur(species);animal.m=Math.max(0,(animal.m||50)-10);SFX.harvest();save();render();return true;
+  }
+  function breedSanctuaryAnimals(id){
+    const zone=api.migrate().zones[zoneFor(id).id],slot=openSlot({...zone,id});
+    if(!api.isUnlocked(id)||slot<0)return false;
+    const parents=zone.animals.filter(animal=>!animal.baby).find((animal,index,animals)=>animals.slice(index+1).some(other=>other.t===animal.t));
+    if(!parents||inv('clover')<2)return false;
+    const species=ANI[parents.t];S.inv.clover-=2;zone.animals.push({t:parents.t,at:Date.now(),d:aDur(species),f:60,m:50,baby:true,slot});say('A baby '+species.n+' joins '+zoneFor(id).name+'!');SFX.coin();save();render();return true;
+  }
+  function tickSanctuaries(){
+    if(!$('intro').hidden)return;
+    const zones=api.migrate().zones;
+    Object.keys(zones).filter(id=>id!=='meadow').forEach(id=>zones[id].animals.forEach(animal=>{
+      bst(animal);if(aProg(animal)>=1)return;
+      if(animal.f>0)animal.f=Math.max(0,animal.f-.5);else{animal.at+=1000;animal.m=Math.max(0,animal.m-.4)};
+    }));
+  }
+  function renderSanctuaryScene(){
+    const s=api.migrate(),id=s.active,meta=zoneFor(id),zone=s.zones[id],selected=s.selected||{};
+    $('bgrid').hidden=true;
+    const oldTabs=$('bsk').querySelector('.sanctuary-tabs');if(oldTabs)oldTabs.remove();
+    $('bsk').insertAdjacentHTML('beforeend','<div class="sanctuary-tabs">'+Object.values(SANCTUARY_ZONES).map(z=>'<button class="btn '+(z.id===id?'':'alt')+'" data-sanctuary="'+z.id+'" '+(api.isUnlocked(z.id)?'':'aria-disabled="true"')+'>'+z.name+(api.isUnlocked(z.id)?'':' · Lv '+z.unlockLevel)+'</button>').join('')+'</div>');
+    host.innerHTML='<div id="sanctuary-scene" class="'+id+'" aria-label="'+meta.name+' sanctuary">'+meta.positions.slice(0,api.capacity(id)).map((pos,slot)=>{const p=animalAt(zone,slot);if(!p)return '<span class="sanctuary-empty" style="left:'+pos.x+'%;top:'+pos.y+'%" aria-hidden="true"></span>';const a=ANI[p.t]||ANI[0],ready=aProg(p)>=1,chosen=selected.zone===id&&selected.slot===slot;return '<button class="sanctuary-animal '+(chosen?'on':'')+'" data-animal-id="'+id+'-'+slot+'" data-slot="'+slot+'" style="left:'+pos.x+'%;top:'+pos.y+'%" aria-label="'+a.n+'">'+mon(ANIART[a.id]||ANIART.chicken,'ic')+'<small>'+a.n+(ready?' · Collect':'')+'</small></button>'}).join('')+'</div><div class="btns"><button class="btn alt" data-sanctuary-breed>Breed matching adults · 2 Clover</button></div>';
+    const full=openSlot(zone)<0;
+    $('aseeds').innerHTML=meta.species.map(animalId=>{const index=ANI.findIndex(a=>a.id===animalId),a=ANI[index];return '<button class="seed sanctuary-buy" data-sanctuary-buy="'+index+'" '+(full?'disabled':'')+'>'+mon(ANIART[a.id]||ANIART.chicken,'ic')+'<div>'+a.n+'</div><span>'+a.cost+' coins</span></button>'}).join('');
+  }
+  const baseRender=render;render=function(){baseRender();if(S.tab==='barn')renderSanctuaryScene()};
+  $('barn').addEventListener('click',event=>{
+    const tab=event.target.closest('[data-sanctuary]');
+    if(tab){const id=tab.dataset.sanctuary;if(!api.isUnlocked(id)){say(zoneFor(id).name+' unlocks at Husbandry level '+zoneFor(id).unlockLevel+'.');SFX.err();return}api.migrate().active=id;api.migrate().selected=null;save();render();return}
+    const buy=event.target.closest('[data-sanctuary-buy]');if(buy){buySanctuaryAnimal(Number(buy.dataset.sanctuaryBuy));return}
+    if(event.target.closest('[data-sanctuary-breed]')){if(!breedSanctuaryAnimals(api.migrate().active)){say('Breeding needs two matching adults, two Clover, and an empty sanctuary position.');SFX.err()}return}
+    const button=event.target.closest('[data-animal-id]');if(!button)return;
+    const zone=activeZone(),slot=Number(button.dataset.slot);if(!selectSanctuary(zone,slot))return;
+    const animal=animalAt(zone,slot);if(aProg(animal)>=1)collectSanctuaryAnimal(zone.id,slot);else{if(S.bmode==='feed')feedA(bst(animal));else petA(bst(animal));save();render()}
+  });
+  api.select=selectSanctuary;api.buy=buySanctuaryAnimal;api.collect=collectSanctuaryAnimal;api.breed=breedSanctuaryAnimals;api.tick=tickSanctuaries;api.activeZone=activeZone;api.render=renderSanctuaryScene;
+  setInterval(tickSanctuaries,1000);
 })();
 </script>
 <script id="rpg-game-enhancements">
@@ -9674,4 +9801,8 @@ window.CAB=CAB;
     return r;
   };
 })();
+</script>
+<script id="sanctuary-lab-render-hook">
+/* Loaded last so the laboratory scene remains the Barn presentation after all legacy extensions. */
+(function(){const legacyRender=render;render=function(){legacyRender();if(S.tab==='barn'&&window.RPGSanctuaries&&window.RPGSanctuaries.render)window.RPGSanctuaries.render()};})();
 </script>
