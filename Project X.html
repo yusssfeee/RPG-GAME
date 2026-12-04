@@ -1040,6 +1040,9 @@ function sanctuaryLevel(){return L('barn')}
 function sanctuaryZone(id){return SANCTUARY_ZONES[id]||SANCTUARY_ZONES.meadow}
 function sanctuaryCapacity(id){const z=sanctuaryZone(id);return z.id==='meadow'?Math.min(12,z.baseCapacity+(S.up?.stalls||0)):z.baseCapacity}
 function sanctuaryUnlocked(id){return sanctuaryLevel()>=sanctuaryZone(id).unlockLevel}
+/* Building the first barn: materials, coins and a Farming level. Checked as a whole before anything is spent. */
+const SANCTUARY_BUILD={coins:800,farmLevel:5,wood:{oak:200}};
+function sanctuaryBuildStatus(){const b=SANCTUARY_BUILD,rows=[{id:'farm',label:'Farming level',have:L('farm'),need:b.farmLevel},{id:'coins',label:'Coins',have:S.coins,need:b.coins}].concat(Object.keys(b.wood).map(id=>({id,label:(MATS[id]&&MATS[id].n)||id,have:inv(id),need:b.wood[id]})));return{built:!!migrateSanctuaries(S).built,ok:rows.every(r=>r.have>=r.need),rows}}
 function sanctuaryAnimal(animal,slot){return {...animal,slot:Number.isInteger(animal.slot)?animal.slot:slot}}
 function migrateSanctuaries(state){
   if(!state)return null;
@@ -1072,6 +1075,8 @@ window.RPGSanctuaries={
   zone:id=>migrateSanctuaries(S).zones[sanctuaryZone(id).id],
   animals:id=>migrateSanctuaries(S).zones[sanctuaryZone(id).id].animals,
   capacity:sanctuaryCapacity,
+  buildCost:SANCTUARY_BUILD,
+  buildStatus:sanctuaryBuildStatus,
   isUnlocked:sanctuaryUnlocked,
   find:(id,slot)=>migrateSanctuaries(S).zones[sanctuaryZone(id).id].animals.find(animal=>animal.slot===slot)||null
 };
@@ -2087,6 +2092,7 @@ Object.assign(VIEWS,{
 <style id="sanctuary-lab-style">
 #sanctuary-scene{position:relative;min-height:290px;overflow:hidden;border:3px solid #241a35;border-radius:16px;background:linear-gradient(160deg,#8bcf72 0 48%,#5cab58 49% 100%);box-shadow:inset 0 0 0 3px #ffffff22}#sanctuary-scene.grove{background:linear-gradient(160deg,#3d5b65 0 48%,#25453d 49% 100%)}#sanctuary-scene.crystal{background:linear-gradient(160deg,#485a91 0 48%,#2d356d 49% 100%)}#sanctuary-scene.ember{background:linear-gradient(160deg,#8b4937 0 48%,#542d2d 49% 100%)}
 .sanctuary-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:7px 0}.sanctuary-tabs button{flex:1;min-width:115px}.sanctuary-animal{position:absolute;translate:-50% -50%;border:2px solid #241a35;border-radius:14px;background:#fff1;padding:5px;cursor:pointer;transition:transform .18s ease,filter .18s ease;animation:sanctuary-wander 3.8s ease-in-out infinite alternate}.sanctuary-animal:hover,.sanctuary-animal.on{transform:scale(1.11);filter:drop-shadow(0 0 6px #fff6);outline:2px solid #ffe98a}.sanctuary-animal .ic{width:48px;height:48px}.sanctuary-animal small{display:block;color:#fff;text-shadow:1px 1px #241a35;font-weight:bold}.sanctuary-empty{position:absolute;translate:-50% -50%;width:25px;height:25px;border-radius:50%;border:2px dashed #fff8;background:#0002}.sanctuary-buy{min-width:112px}@keyframes sanctuary-wander{to{margin-top:-5px;margin-left:4px}}@media(max-width:520px){#sanctuary-scene{min-height:245px}.sanctuary-animal .ic{width:38px;height:38px}.sanctuary-tabs button{min-width:90px;font-size:10px}}
+#sanctuary-build{padding:14px;border:3px solid #241a35;border-radius:16px;background:#ffffff0d}#sanctuary-build h3{margin:0 0 6px}#sanctuary-build p{margin:0 0 10px;opacity:.85}#sanctuary-build ul{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px}#sanctuary-build li{display:flex;gap:8px;align-items:center;padding:7px 10px;border-radius:10px;background:#00000026}#sanctuary-build li b{flex:1}#sanctuary-build li.ok span{color:#7be08a}#sanctuary-build li.no span{color:#ff8a7a}#sanctuary-build [aria-disabled="true"]{opacity:.55}
 </style>
 <script id="sanctuary-lab-ui">
 /* Isolated visual layer for the sanctuary laboratory. The base Barn grid remains in
@@ -2102,6 +2108,7 @@ Object.assign(VIEWS,{
   function selectSanctuary(zone,slot){const animal=animalAt(zone,slot);if(!animal)return false;api.migrate().selected={zone:zone.id,slot};return true}
   function buySanctuaryAnimal(index){
     const zone=activeZone(),animal=ANI[index];
+    if(!S.sanctuaries.built){say('Build the barn first.');SFX.err();return false}
     if(!api.isUnlocked(zone.id)){say('This sanctuary is still locked.');SFX.err();return false}
     if(!animal||!zoneFor(zone.id).species.includes(animal.id)){say('Choose an animal native to this sanctuary.');SFX.err();return false}
     const slot=openSlot(zone);if(slot<0){say(zoneFor(zone.id).name+' is full.');SFX.err();return false}
@@ -2119,10 +2126,17 @@ Object.assign(VIEWS,{
   }
   function breedSanctuaryAnimals(id){
     const zone=api.migrate().zones[zoneFor(id).id],slot=openSlot({...zone,id});
-    if(!api.isUnlocked(id)||slot<0)return false;
+    if(!S.sanctuaries.built||!api.isUnlocked(id)||slot<0)return false;
     const parents=zone.animals.filter(animal=>!animal.baby).find((animal,index,animals)=>animals.slice(index+1).some(other=>other.t===animal.t));
     if(!parents||inv('clover')<2)return false;
     const species=ANI[parents.t];S.inv.clover-=2;zone.animals.push({t:parents.t,at:Date.now(),d:aDur(species),f:60,m:50,baby:true,slot});say('A baby '+species.n+' joins '+zoneFor(id).name+'!');SFX.coin();save();render();return true;
+  }
+  function buildSanctuary(){
+    const s=api.migrate();if(s.built)return false;
+    const st=api.buildStatus();
+    if(!st.ok){say('You still need: '+st.rows.filter(r=>r.have<r.need).map(r=>r.label+' '+r.have+'/'+r.need).join(', ')+'.');SFX.err();return false}
+    const b=api.buildCost;S.coins-=b.coins;Object.keys(b.wood).forEach(id=>{S.inv[id]=inv(id)-b.wood[id]});
+    s.built=true;say('You built the barn! Your first animals can move in.');try{SFX.lvl()}catch(e){}save();render();return true;
   }
   function tickSanctuaries(){
     if(!$('intro').hidden)return;
@@ -2136,6 +2150,13 @@ Object.assign(VIEWS,{
     const s=api.migrate(),id=s.active,meta=zoneFor(id),zone=s.zones[id],selected=s.selected||{};
     $('bgrid').hidden=true;
     const oldTabs=$('bsk').querySelector('.sanctuary-tabs');if(oldTabs)oldTabs.remove();
+    const bx=$('bx');
+    if(!s.built){
+      const st=api.buildStatus();
+      host.innerHTML='<div id="sanctuary-build"><h3>Build your barn</h3><p>Raise a barn before animals can move in. Gather the materials and reach the farming level.</p><ul>'+st.rows.map(r=>'<li class="'+(r.have>=r.need?'ok':'no')+'"><span>'+(r.have>=r.need?'\u2713':'\u2717')+'</span><b>'+r.label+'</b><em>'+r.have+' / '+r.need+'</em></li>').join('')+'</ul><button class="btn" data-sanctuary-build '+(st.ok?'':'aria-disabled="true"')+'>Build barn</button></div>';
+      $('aseeds').innerHTML='';if(bx)bx.hidden=true;return;
+    }
+    if(bx)bx.hidden=false;
     $('bsk').insertAdjacentHTML('beforeend','<div class="sanctuary-tabs">'+Object.values(SANCTUARY_ZONES).map(z=>'<button class="btn '+(z.id===id?'':'alt')+'" data-sanctuary="'+z.id+'" '+(api.isUnlocked(z.id)?'':'aria-disabled="true"')+'>'+z.name+(api.isUnlocked(z.id)?'':' · Lv '+z.unlockLevel)+'</button>').join('')+'</div>');
     host.innerHTML='<div id="sanctuary-scene" class="'+id+'" aria-label="'+meta.name+' sanctuary">'+meta.positions.slice(0,api.capacity(id)).map((pos,slot)=>{const p=animalAt(zone,slot);if(!p)return '<span class="sanctuary-empty" style="left:'+pos.x+'%;top:'+pos.y+'%" aria-hidden="true"></span>';const a=ANI[p.t]||ANI[0],ready=aProg(p)>=1,chosen=selected.zone===id&&selected.slot===slot;return '<button class="sanctuary-animal '+(chosen?'on':'')+'" data-animal-id="'+id+'-'+slot+'" data-slot="'+slot+'" style="left:'+pos.x+'%;top:'+pos.y+'%" aria-label="'+a.n+'">'+mon(ANIART[a.id]||ANIART.chicken,'ic')+'<small>'+a.n+(ready?' · Collect':'')+'</small></button>'}).join('')+'</div><div class="btns"><button class="btn alt" data-sanctuary-breed>Breed matching adults · 2 Clover</button></div>';
     const full=openSlot(zone)<0;
@@ -2143,6 +2164,7 @@ Object.assign(VIEWS,{
   }
   const baseRender=render;render=function(){baseRender();if(S.tab==='barn')renderSanctuaryScene()};
   $('barn').addEventListener('click',event=>{
+    if(event.target.closest('[data-sanctuary-build]')){buildSanctuary();return}
     const tab=event.target.closest('[data-sanctuary]');
     if(tab){const id=tab.dataset.sanctuary;if(!api.isUnlocked(id)){say(zoneFor(id).name+' unlocks at Husbandry level '+zoneFor(id).unlockLevel+'.');SFX.err();return}api.migrate().active=id;api.migrate().selected=null;save();render();return}
     const buy=event.target.closest('[data-sanctuary-buy]');if(buy){buySanctuaryAnimal(Number(buy.dataset.sanctuaryBuy));return}
@@ -2151,7 +2173,7 @@ Object.assign(VIEWS,{
     const zone=activeZone(),slot=Number(button.dataset.slot);if(!selectSanctuary(zone,slot))return;
     const animal=animalAt(zone,slot);if(aProg(animal)>=1)collectSanctuaryAnimal(zone.id,slot);else{if(S.bmode==='feed')feedA(bst(animal));else petA(bst(animal));save();render()}
   });
-  api.select=selectSanctuary;api.buy=buySanctuaryAnimal;api.collect=collectSanctuaryAnimal;api.breed=breedSanctuaryAnimals;api.tick=tickSanctuaries;api.activeZone=activeZone;api.render=renderSanctuaryScene;
+  api.select=selectSanctuary;api.build=buildSanctuary;api.buy=buySanctuaryAnimal;api.collect=collectSanctuaryAnimal;api.breed=breedSanctuaryAnimals;api.tick=tickSanctuaries;api.activeZone=activeZone;api.render=renderSanctuaryScene;
   setInterval(tickSanctuaries,1000);
 })();
 </script>
