@@ -94,4 +94,26 @@ module.exports = () => [
       H.assert(b.built === false && b.panel, 'a save with an empty barn should have to build');
       H.assert(g1.errors.length === 0 && g2.errors.length === 0, 'page errors: ' + (g1.errors[0] || g2.errors[0]));
       await g2.ctx.close(); } },
+  { name: 'sanctuary.build.screen-hides-stale-barn-controls-and-explains-needs', run: async t => {
+      const g = await H.openGame(t.browser, t.game);
+      const before = await g.page.evaluate(() => {
+        document.getElementById('intro').hidden = true; S.tab = 'barn'; render();
+        const shown = id => { const e = document.getElementById(id); return !!e && getComputedStyle(e).display !== 'none'; };
+        return { marked: document.getElementById('barn').classList.contains('sanctuary-unbuilt'),
+          collectAll: shown('v4bbar'), hint: shown('v4bi'), panel: document.getElementById('sanctuary-build').innerText };
+      });
+      H.assert(before.marked, 'the barn is not marked as unbuilt');
+      H.assert(!before.collectAll && !before.hint, 'Collect all or the old barn hint is still visible before the barn is built (' + before.collectAll + ', ' + before.hint + ')');
+      H.assert(/Wood tab/.test(before.panel) && /Farm tab/.test(before.panel) && /Trade or Shop/.test(before.panel), 'the panel does not explain where to get each requirement: ' + before.panel.replace(/\s+/g, ' ').slice(0, 200));
+      const after = await g.page.evaluate(() => {
+        S.inv.oak = 200; S.coins = 800; S.xp.farm = 160; render();
+        const ready = document.getElementById('sanctuary-build').innerText;
+        RPGSanctuaries.build();
+        const shown = id => { const e = document.getElementById(id); return !!e && getComputedStyle(e).display !== 'none'; };
+        return { ready, marked: document.getElementById('barn').classList.contains('sanctuary-unbuilt'), collectAll: shown('v4bbar') };
+      });
+      H.assert(!/ tab/.test(after.ready.replace('Build barn', '')), 'hints must disappear once a requirement is met: ' + after.ready.replace(/\s+/g, ' ').slice(0, 200));
+      H.assert(!after.marked && after.collectAll, 'after building, the normal barn controls must come back');
+      H.assert(g.errors.length === 0, 'page errors: ' + g.errors[0]);
+      await g.ctx.close(); } },
 ];
