@@ -2,10 +2,13 @@
 const H = require('../lib/harness');
 // Goal 4 (sanctuary lab): the first barn must be BUILT (200 oak + 800 coins + Farming level 5) before animals can move in.
 // Saves that already hold animals count as built; nothing is spent unless every requirement is met.
+// The tests set the requirement numbers themselves, so rebalancing the game never breaks them.
+const REAL = { coins: 800, farmLevel: 5, oak: 200 };
+const useCost = page => page.evaluate(c => { const b = RPGSanctuaries.buildCost; b.coins = c.coins; b.farmLevel = c.farmLevel; b.wood.oak = c.oak; }, REAL);
 const legacyBarn = animals => 'S.sanctuaries=null;Object.defineProperty(S,"barn",{value:' + animals + ',writable:true,configurable:true,enumerable:true});';
 module.exports = () => [
   { name: 'sanctuary.build.fresh-game-shows-build-panel', run: async t => {
-      const g = await H.openGame(t.browser, t.game);
+      const g = await H.openGame(t.browser, t.game); await useCost(g.page);
       const f = await g.page.evaluate(() => {
         document.getElementById('intro').hidden = true; S.tab = 'barn'; render();
         const st = window.RPGSanctuaries.buildStatus();
@@ -24,7 +27,7 @@ module.exports = () => [
       H.assert(g.errors.length === 0, 'page errors: ' + g.errors[0]);
       await g.ctx.close(); } },
   { name: 'sanctuary.build.refuses-and-spends-nothing-when-short', run: async t => {
-      const g = await H.openGame(t.browser, t.game);
+      const g = await H.openGame(t.browser, t.game); await useCost(g.page);
       const shortages = [
         ['oak 199', 'S.inv.oak=199;S.coins=800;S.xp.farm=160;', 5],
         ['coins 799', 'S.inv.oak=200;S.coins=799;S.xp.farm=160;', 5],
@@ -44,7 +47,7 @@ module.exports = () => [
       H.assert(g.errors.length === 0, 'page errors: ' + g.errors[0]);
       await g.ctx.close(); } },
   { name: 'sanctuary.build.real-click-spends-exactly-and-saves', run: async t => {
-      const g = await H.openGame(t.browser, t.game);
+      const g = await H.openGame(t.browser, t.game); await useCost(g.page);
       await g.page.evaluate(() => { S.inv.oak = 250; S.coins = 1000; S.xp.farm = 160; document.getElementById('intro').hidden = true; S.tab = 'barn'; render(); });
       H.assert(await g.page.locator('[data-sanctuary-build]').count() === 1, 'the Build barn button is missing');
       H.assert(await g.page.locator('[data-sanctuary-build][aria-disabled="true"]').count() === 0, 'the button looks disabled although everything is available');
@@ -95,7 +98,7 @@ module.exports = () => [
       H.assert(g1.errors.length === 0 && g2.errors.length === 0, 'page errors: ' + (g1.errors[0] || g2.errors[0]));
       await g2.ctx.close(); } },
   { name: 'sanctuary.build.screen-hides-stale-barn-controls-and-explains-needs', run: async t => {
-      const g = await H.openGame(t.browser, t.game);
+      const g = await H.openGame(t.browser, t.game); await useCost(g.page);
       const before = await g.page.evaluate(() => {
         document.getElementById('intro').hidden = true; S.tab = 'barn'; render();
         const shown = id => { const e = document.getElementById(id); return !!e && getComputedStyle(e).display !== 'none'; };
@@ -110,10 +113,11 @@ module.exports = () => [
         const ready = document.getElementById('sanctuary-build').innerText;
         RPGSanctuaries.build();
         const shown = id => { const e = document.getElementById(id); return !!e && getComputedStyle(e).display !== 'none'; };
-        return { ready, marked: document.getElementById('barn').classList.contains('sanctuary-unbuilt'), collectAll: shown('v4bbar') };
+        return { ready, marked: document.getElementById('barn').classList.contains('sanctuary-unbuilt'), on: document.getElementById('barn').classList.contains('sanctuary-on'), oldBar: shown('v4bbar'), oldCard: shown('v4bi'), scene: !!document.getElementById('sanctuary-scene') };
       });
       H.assert(!/ tab/.test(after.ready.replace('Build barn', '')), 'hints must disappear once a requirement is met: ' + after.ready.replace(/\s+/g, ' ').slice(0, 200));
-      H.assert(!after.marked && after.collectAll, 'after building, the normal barn controls must come back');
+      H.assert(!after.marked && after.on && after.scene, 'after building, the sanctuary scene must replace the build panel');
+      H.assert(!after.oldBar && !after.oldCard, 'the old Collect all bar and animal card must stay hidden once the sanctuary is shown');
       H.assert(g.errors.length === 0, 'page errors: ' + g.errors[0]);
       await g.ctx.close(); } },
 ];

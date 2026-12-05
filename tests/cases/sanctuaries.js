@@ -73,7 +73,7 @@ module.exports = () => [
       H.assert(await g.page.locator('[data-sanctuary="meadow"]').count() === 1, 'Sunny Meadow zone tab is missing');
       const animal = g.page.locator('[data-animal-id]').first();
       H.assert(await animal.count() === 1, 'migrated animal should be clickable in the scene');
-      await animal.click();
+      await animal.click({ force: true }); // animals sway all the time, so Playwright never sees them as stable; a forced click still lands on the element
       const selected = await g.page.evaluate(() => S.sanctuaries.selected);
       H.assert(selected && selected.zone === 'meadow' && selected.slot === 0, 'scene click should select the exact animal');
       await g.page.locator('[data-sanctuary="grove"]').click({ force: true });
