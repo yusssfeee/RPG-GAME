@@ -2358,16 +2358,17 @@ Object.assign(VIEWS,{
   api.select=selectSanctuary;api.build=buildSanctuary;api.buy=buySanctuaryAnimal;api.collect=collectSanctuaryAnimal;api.breed=breedSanctuaryAnimals;api.dropFood=dropFood;api.addWater=addWater;api.cure=cureAnimal;api.sell=sellSanctuaryAnimal;api.collectAll=collectAllSanctuary;api.menu=()=>ui.menu;api.tick=tickSanctuaries;api.activeZone=activeZone;api.render=renderSanctuaryScene;
   setInterval(tickSanctuaries,1000);
   setInterval(()=>{
-    if(S.tab!=='barn'||!$('intro').hidden)return;
+    if(S.tab!=='barn'||!$('intro').hidden||document.hidden)return;
     const s=api.migrate();if(!s.built)return;
-    const id=s.active,zone=s.zones[id],meta=zoneFor(id),walkPos=window.__sanctuaryWalk||(window.__sanctuaryWalk={}),tr=zone.trough||{};
+    const id=s.active,zone=s.zones[id],meta=zoneFor(id),walkPos=window.__sanctuaryWalk||(window.__sanctuaryWalk={}),tr=zone.trough||{},now=Date.now();
     zone.animals.forEach(p=>{
       const key=id+'-'+p.slot,pos=meta.positions[p.slot];if(!pos)return;
-      const wk=walkPos[key]||(walkPos[key]={x:pos.x,y:pos.y,tx:pos.x,ty:pos.y,hx:pos.x,hy:pos.y});
+      const wk=walkPos[key]||(walkPos[key]={x:pos.x,y:pos.y,tx:pos.x,ty:pos.y,hx:pos.x,hy:pos.y,pauseUntil:0});
+      if(wk.pauseUntil&&now<wk.pauseUntil)return;
       const diet=(api.diets&&api.diets[(ANI[p.t]||ANI[0]).id])||[];
       const hasFood=diet.some(k=>tr[k]>0);
       if((p.f==null?60:p.f)<api.feed.eatBelow&&hasFood){wk.tx=50;wk.ty=76}
-      else if(Math.hypot(wk.tx-wk.x,wk.ty-wk.y)<1.2||Math.random()<.04){wk.tx=Math.max(12,Math.min(88,wk.hx+(Math.random()-.5)*14));wk.ty=Math.max(18,Math.min(72,wk.hy+(Math.random()-.5)*12))}
+      else if(Math.hypot(wk.tx-wk.x,wk.ty-wk.y)<1.2){wk.pauseUntil=now+2000+Math.random()*3000;wk.tx=Math.max(12,Math.min(88,wk.hx+(Math.random()-.5)*14));wk.ty=Math.max(18,Math.min(72,wk.hy+(Math.random()-.5)*12));return}
       const dx=wk.tx-wk.x,dy=wk.ty-wk.y,dist=Math.hypot(dx,dy);
       if(dist>.2){const step=Math.min(dist,1.5);wk.x+=dx/dist*step;wk.y+=dy/dist*step}
       const el=document.querySelector('[data-animal-id="'+key+'"]');
