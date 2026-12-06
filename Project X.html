@@ -1042,6 +1042,7 @@ function sanctuaryCapacity(id){const z=sanctuaryZone(id);return z.id==='meadow'?
 function sanctuaryUnlocked(id){return sanctuaryLevel()>=sanctuaryZone(id).unlockLevel}
 /* Feeding (tunable numbers). Satiety `f` is 0..100. Hungry (f<=0) pauses production, but never blocks collecting. */
 const SANCTUARY_FEED={drain:.3,eatBelow:55,eatEvery:6,troughCap:8,foods:{hay:{sat:35,mood:0},clover:{sat:50,mood:10},corn:{sat:70,mood:5},meat:{sat:60,mood:5},drake_meat:{sat:85,mood:10},herb:{sat:40,mood:10},crystal:{sat:65,mood:8},mana:{sat:70,mood:10},rune:{sat:80,mood:12}},medicine:'herb'};
+const SANCTUARY_DEATH={hungryWarnMs:600000,hungryDeathMs:1200000,sickDeathMs:900000};
 const SANCTUARY_DIETS={sheep:['hay','clover','corn'],cow:['hay','clover','corn'],goat:['hay','clover','corn'],llama:['hay','clover','corn'],rabbit:['hay','clover','corn'],chicken:['corn','clover'],duck:['corn','clover'],pig:['corn','clover','meat'],moon_fox:['meat','drake_meat'],star_owl:['meat','drake_meat'],bee:['clover'],wisp_deer:['clover','herb'],prism_drake:['meat','drake_meat','crystal'],phoenix:['mana','rune'],ember_ram:['hay','corn','rune']};
 /* Building the first barn: materials, coins and a Farming level. Checked as a whole before anything is spent. */
 /* TEMPORARY TEST VALUES (all zero) so the barn can be tried by hand. Planned values: coins 800, farmLevel 5, oak 200. */
@@ -1083,6 +1084,7 @@ window.RPGSanctuaries={
   capacity:sanctuaryCapacity,
   buildCost:SANCTUARY_BUILD,
   feed:SANCTUARY_FEED,
+  death:SANCTUARY_DEATH,
   diets:SANCTUARY_DIETS,
   buildStatus:sanctuaryBuildStatus,
   isUnlocked:sanctuaryUnlocked,
@@ -2150,7 +2152,7 @@ Object.assign(VIEWS,{
     const zone=api.migrate().zones[zoneFor(id).id],open=openSlot({...zone,id});
     const reserved=zone.animals.filter(a=>a.breedUntil&&a.breedUntil>Date.now()).length;
     if(!S.sanctuaries.built||!api.isUnlocked(id))return false;
-    if(open<0||zone.animals.length+reserved>=api.capacity(id)){say('No space left in '+zoneFor(id).name+'.');SFX.err();return 'full'}
+    if(open<0||zone.animals.length+reserved>=api.capacity(id)){say('No space left in '+zoneFor(id).name+'.');SFX.err();return false}
     const adults=zone.animals.filter(animal=>!animal.baby&&!animal.breedUntil);
     const target=slot!=null?animalAt(zone,slot):null;
     const parents=target&&!target.baby&&!target.breedUntil?(adults.some(other=>other!==target&&other.t===target.t)?target:null):adults.find((animal,index,animals)=>animals.slice(index+1).some(other=>other.t===animal.t));
@@ -2223,8 +2225,15 @@ Object.assign(VIEWS,{
     const s=api.migrate(),feed=api.feed,now=Date.now();
     Object.keys(s.zones).forEach(id=>{
       const zone=s.zones[id],trough=zone.trough||{};
-      zone.animals.forEach(animal=>{
+      zone.animals.slice().forEach(animal=>{
         bst(animal);
+        if(!animal.sick&&animal.m<20&&Math.random()<.004){animal.sick=true;say((ANI[animal.t]||ANI[0]).n+' fell sick!')}
+        if(animal.sick){animal.at+=1000;animal.sk=(animal.sk||0)+1000}else animal.sk=0;
+        if(animal.f<=0)animal.hs=(animal.hs||0)+1000;else animal.hs=0;
+        if(animal.hs>=SANCTUARY_DEATH.hungryDeathMs||animal.sk>=SANCTUARY_DEATH.sickDeathMs){
+          const idx=zone.animals.indexOf(animal);if(idx>=0)zone.animals.splice(idx,1);
+          say((ANI[animal.t]||ANI[0]).n+' died from neglect.');return;
+        }
         if(animal.breedUntil&&now>=animal.breedUntil){
           delete animal.breedUntil;const slot=openSlot({id,animals:zone.animals});
           if(slot>=0){const sp=ANI[animal.t]||ANI[0];zone.animals.push({t:animal.t,at:now,d:aDur(sp),f:60,m:50,w:80,baby:true,growFed:0,growPet:0,slot});say('A baby '+sp.n+' joins '+zoneFor(id).name+'!')}

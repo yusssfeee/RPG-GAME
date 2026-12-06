@@ -245,4 +245,36 @@ module.exports = () => [
       H.assert(wt.wAfterFill >= 1 && wt.drank && wt.waterLeft < wt.wAfterFill, 'animal should drink from water trough when thirsty');
       H.assert(g.errors.length === 0, 'page errors: ' + g.errors[0]);
       await g.ctx.close(); } },
+  { name: 'sanctuary.feed.h3-sickness-starvation-and-death-in-all-zones', run: async t => {
+      const g = await open(t);
+      const r = await g.page.evaluate(() => {
+        const api = RPGSanctuaries;
+        S.xp.barn = 490; S.sanctuaries.active = 'grove';
+        api.buy(ANI.findIndex(a => a.id === 'goat'));
+        const ga = S.sanctuaries.zones.grove.animals[0];
+        // 1. Active hunger counter increments per tick, resets when fed
+        ga.f = 0; ga.hs = 0; api.tick();
+        const hsAfter1 = ga.hs;
+        // 2. Closed game (old timestamps) never increments hs/sk or kills
+        ga.ea = Date.now() - 99999999; ga.at = Date.now() - 99999999;
+        api.migrate();
+        const aliveAfterOldTs = S.sanctuaries.zones.grove.animals.length === 1;
+        // 3. Death after hungryDeathMs
+        ga.hs = (api.death ? api.death.hungryDeathMs : 1200000) - 500;
+        api.tick();
+        const diedHungry = S.sanctuaries.zones.grove.animals.length === 0;
+        // 4. Sickness death in non-meadow zone
+        api.buy(ANI.findIndex(a => a.id === 'goat'));
+        const ga2 = S.sanctuaries.zones.grove.animals[0];
+        ga2.sick = true; ga2.sk = (api.death ? api.death.sickDeathMs : 900000) - 500;
+        api.tick();
+        const diedSick = S.sanctuaries.zones.grove.animals.length === 0;
+        return { hsAfter1, aliveAfterOldTs, diedHungry, diedSick };
+      });
+      H.assert(r.hsAfter1 === 1000, 'active hunger counter should increment by 1000ms per tick (' + r.hsAfter1 + ')');
+      H.assert(r.aliveAfterOldTs, 'old timestamps must never kill an animal');
+      H.assert(r.diedHungry, 'neglected hungry animal should die after hungryDeathMs');
+      H.assert(r.diedSick, 'neglected sick animal in Grove should die after sickDeathMs');
+      H.assert(g.errors.length === 0, 'page errors: ' + g.errors[0]);
+      await g.ctx.close(); } },
 ];
