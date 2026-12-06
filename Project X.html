@@ -3453,6 +3453,7 @@ VIEWS.cook=function(){
  const tabs='<div class="sanctuary-tabs" style="margin-bottom:8px"><button class="btn '+(sub==='meals'?'':'alt')+'" data-cook-sub="meals">\u{1F373} Meals</button><button class="btn '+(sub==='feed'?'':'alt')+'" data-cook-sub="feed">\u{1F43E} Animal Feed</button></div>';
  const all=DISH.slice();DISH.length=0;
  all.filter(d=>sub==='feed'?d.id.startsWith('f_'):!d.id.startsWith('f_')).forEach(d=>DISH.push(d));
+ if(DISH.length&&!DISH.some(d=>d.id===ck.sel))ck.sel=DISH[0].id;
  let html=_cookViewBase();
  DISH.length=0;all.forEach(d=>DISH.push(d));
  html=html.replace('class="v4pan"','class="v4pan v4cook-sim"');
@@ -4370,6 +4371,7 @@ const hungry=p=>nowMs()>p.fe;
 V4.nextFox=nowMs()+150000;
 const foxF=()=>Math.max(.2,1-.22*Math.min(2,inv('fence'))-.2*Math.min(1,inv('gate'))-.06*(S.up.scare||0));
 function barnTick(){
+  if(S.sanctuaries&&S.sanctuaries.built)return;
   const t=nowMs();
   S.barn.forEach((p,i)=>{if(!p)return;bInit(p);
     const stuck=hungry(p)||p.sick||p.fox;
