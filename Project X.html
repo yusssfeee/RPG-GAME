@@ -2164,6 +2164,17 @@ Object.assign(VIEWS,{
     const zone=s.zones[zoneFor(zoneId).id];
     zone.water=Math.min(8,(zone.water||0)+4);say('Water trough filled.');try{SFX.eat()}catch(e){}save();render();return true;
   }
+  function feedAnimal(zoneId,slot,item){
+    const s=api.migrate(),feed=api.feed;if(!s.built)return false;
+    const zone=s.zones[zoneFor(zoneId).id],animal=animalAt(zone,slot);if(!animal||!feed.foods[item])return false;
+    const sp=ANI[animal.t]||ANI[0],diet=(api.diets&&api.diets[sp.id])||[];
+    if(!diet.includes(item)){say(sp.n+' does not eat '+foodLabel(item)+'.');SFX.err();return false}
+    if(inv(item)<1){say('You have no '+foodLabel(item)+'.');SFX.err();return false}
+    S.inv[item]=inv(item)-1;bst(animal);
+    animal.f=Math.min(100,animal.f+feed.foods[item].sat);
+    animal.m=Math.min(100,animal.m+feed.foods[item].mood+(item===diet[0]?15:0));
+    animal.ea=Date.now();try{SFX.eat()}catch(e){}say('Fed '+sp.n+' with '+foodLabel(item)+'.');save();render();return true;
+  }
   function dropFood(zoneId,item){
     const s=api.migrate(),feed=api.feed;if(!s.built)return false;
     const zone=s.zones[zoneFor(zoneId).id];
@@ -2294,7 +2305,7 @@ Object.assign(VIEWS,{
     if(!d.moved){if(isMed)say('Drag the Healing Herb onto a sick animal.');else dropFood(api.migrate().active,d.item);return}
     const feeder=under(e.clientX,e.clientY,'[data-feeder]'),animalEl=under(e.clientX,e.clientY,'[data-animal-id]');
     if(feeder&&(!isMed||api.feed.foods[d.item])){dropFood(feeder.dataset.feeder,d.item);return}
-    if(animalEl&&isMed){cureAnimal(api.migrate().active,Number(animalEl.dataset.slot));return}
+    if(animalEl){const sl=Number(animalEl.dataset.slot),an=animalAt(activeZone(),sl);if(isMed&&an&&an.sick){cureAnimal(api.migrate().active,sl);return}if(api.feed.foods[d.item]){feedAnimal(api.migrate().active,sl,d.item);return}if(isMed){cureAnimal(api.migrate().active,sl);return}}
     say(isMed?'Drop the Healing Herb on a sick animal.':'Drop food on the feed trough.');SFX.err();
   };
   document.addEventListener('pointerup',endDrag);document.addEventListener('pointercancel',endDrag);
