@@ -2113,7 +2113,12 @@ Object.assign(VIEWS,{
 .sanctuary-wat{display:block;flex:1;min-width:44px;height:8px;border-radius:4px;background:#0006;overflow:hidden}.sanctuary-wat i{display:block;height:100%;background:#5ac8fa}.sanctuary-wat.low i{background:#e0574f}
 .sanctuary-water{position:absolute;right:12px;bottom:10px;padding:6px 10px;border:2px solid #5ac8fa99;border-radius:12px;background:#0b2a44cc;color:#fff;font-size:12px;cursor:pointer}
 .sanctuary-breed-box{position:absolute;left:12px;bottom:10px;padding:6px 10px;border:2px solid #ff9ec499;border-radius:12px;background:#2a0b24cc;color:#fff;font-size:12px}
-.v4rl .v4r small .ic{width:22px;height:22px;vertical-align:middle;margin-right:4px}
+.v4rl .v4r small .ic{width:22px;height:22px;vertical-align:middle}
+.cook-ings{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px}
+.cook-ing{position:relative;display:inline-flex;align-items:center;gap:3px;padding:2px 6px;border-radius:6px;background:#ffffff0d}
+.cook-tip{display:none;position:absolute;bottom:calc(100% + 6px);left:50%;translate:-50% 0;z-index:30;min-width:120px;padding:6px 8px;border:1px solid #ffe98a66;border-radius:8px;background:#1b1530f2;color:#fff;font-size:11px;text-align:center;white-space:nowrap;box-shadow:0 4px 12px #0008;pointer-events:none}
+.cook-tip b{display:block;color:#ffe98a;font-size:12px}
+.cook-ing:hover .cook-tip{display:block}
 .sanctuary-menu.up{translate:-50% calc(-100% - 42px)}.sanctuary-menu .btn{padding:4px 6px;font-size:12px;min-width:0}.sanctuary-menu .ic{width:22px;height:22px;vertical-align:middle;margin-right:4px}.sanctuary-menu{position:absolute;translate:-50% 38px;z-index:20;min-width:210px;padding:10px;border:2px solid #241a35;border-radius:12px;background:#1b1530ee;color:#fff;font-size:13px;line-height:1.45}.sanctuary-menu b{display:block;margin-bottom:4px;font-size:14px}.sanctuary-menu .row{display:flex;gap:6px;margin-top:8px}.sanctuary-menu .btn{flex:1;padding:5px 6px}
 .sanctuary-bar{margin:6px 0}
 </style>
@@ -3416,7 +3421,7 @@ function finishCook(flip){
 VIEWS.cook=()=>{
   if(!ck.sel)ck.sel=DISH[0].id;const sel=DISH.find(x=>x.id===ck.sel);
   const icR=id=>{const k=id.startsWith('@')?id.slice(1):id,m=MATS[k];return icon(m?m.ic:k,m?m.col:null)};
-  const list=DISH.map(d=>{const ok=L('cook')>=d.l;return '<button class="v4r'+(d.id===ck.sel?' on':'')+(ok?'':' dim')+'" data-v4="cksel" data-i="'+d.id+'">'+icon(d.ic,d.col||null)+'<div><b>'+d.n+'</b> <small style="display:inline">Heals '+Math.round(d.heal*(1+.03*L('cook')))+' · own ×'+inv(d.id)+(d.buff?' · '+cookBuffLabel(d):'')+'</small><small>'+(ok?d.r.map(([id,n])=>'<span class="'+(haveR(id,n)?'yes':'no')+'" title="'+nmR(id)+'">'+icR(id)+'<em>'+haveN(id)+'/'+n+'</em></span>').join(' · '):'Requires Cooking level '+d.l)+'</small></div></button>'}).join('');
+  const list=DISH.map(d=>{const ok=L('cook')>=d.l;return '<button class="v4r'+(d.id===ck.sel?' on':'')+(ok?'':' dim')+'" data-v4="cksel" data-i="'+d.id+'">'+icon(d.ic,d.col||null)+'<div><b>'+d.n+'</b> <small style="display:inline">Heals '+Math.round(d.heal*(1+.03*L('cook')))+' · own ×'+inv(d.id)+(d.buff?' · '+cookBuffLabel(d):'')+'</small><small>'+(ok?'<span class="cook-ings">'+d.r.map(([id,n])=>'<span class="cook-ing '+(haveR(id,n)?'yes':'no')+'">'+icR(id)+'<em>'+haveN(id)+'/'+n+'</em><span class="cook-tip"><b>'+nmR(id)+'</b><small>Have '+haveN(id)+' \u00b7 Need '+n+'</small></span></span>').join('')+'</span>':'Requires Cooking level '+d.l)+'</small></div></button>'}).join('');
   return skillBar('cook')+'<div class="v4pan" id="v4pan"><div class="flame"></div><span class="dish">'+icon(sel.ic,sel.col||null)+'</span><i class="steam"></i><i class="steam"></i><i class="steam"></i><i class="steam"></i><div class="res" id="v4ckres"></div></div>'
    +'<div class="v4mt"><i class="zn stir" style="left:24%;width:17%"></i><i class="zn flip" style="left:62%;width:24%"></i><i class="mk" id="v4ckmk" style="left:0"></i></div><div id="v4ckbar" hidden></div>'
    +'<button class="btn full" id="v4ckgo" data-v4="ckgo">Cook</button><p class="h">Press Cook, then tap <b>Flip now!</b> while the marker is inside the green zone for a perfect double portion. Wait too long and the food burns. Cooked dishes heal you in Adventuring.</p>'
