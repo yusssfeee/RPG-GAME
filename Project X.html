@@ -2227,11 +2227,13 @@ Object.assign(VIEWS,{
         bst(animal);
         if(animal.breedUntil&&now>=animal.breedUntil){
           delete animal.breedUntil;const slot=openSlot({id,animals:zone.animals});
-          if(slot>=0){const sp=ANI[animal.t]||ANI[0];zone.animals.push({t:animal.t,at:now,d:aDur(sp),f:60,m:50,w:80,baby:true,growAt:now+60000,growFed:0,growPet:0,slot});say('A baby '+sp.n+' joins '+zoneFor(id).name+'!')}
+          if(slot>=0){const sp=ANI[animal.t]||ANI[0];zone.animals.push({t:animal.t,at:now,d:aDur(sp),f:60,m:50,w:80,baby:true,growFed:0,growPet:0,slot});say('A baby '+sp.n+' joins '+zoneFor(id).name+'!')}
         }
-        if(animal.baby&&now>=(animal.growAt||0)&&(animal.growFed||0)>=2&&(animal.growPet||0)>=2){
-          animal.baby=false;delete animal.growAt;delete animal.growFed;delete animal.growPet;
-          say((ANI[animal.t]||ANI[0]).n+' grew into an adult!');
+        if(animal.baby){
+          if((animal.growFed||0)>=2&&(animal.growPet||0)>=2){
+            if(!animal.growAt)animal.growAt=now+60000;
+            else if(now>=animal.growAt){animal.baby=false;delete animal.growAt;delete animal.growFed;delete animal.growPet;say((ANI[animal.t]||ANI[0]).n+' grew into an adult!')}
+          }
         }
         if(animal.w==null)animal.w=80;
         if(animal.w<feed.eatBelow&&now-(animal.wa||0)>=feed.eatEvery*1000&&(zone.water||0)>0){
@@ -2266,7 +2268,7 @@ Object.assign(VIEWS,{
     const menuAnimal=ui.menu&&ui.menu.zone===id?animalAt(zone,ui.menu.slot):null,menuPos=menuAnimal&&meta.positions[ui.menu.slot];
     const menuDiet=menuAnimal?((api.diets&&api.diets[(ANI[menuAnimal.t]||ANI[0]).id])||[]):[];
     const menuX=menuPos?Math.max(18,Math.min(82,menuPos.x)):50;
-    const babyInfo=menuAnimal&&menuAnimal.baby?'<br>\u{1F331} Grow: \u23F1 '+Math.max(0,Math.ceil(((menuAnimal.growAt||0)-Date.now())/1000))+'s \u00b7 \u{1F33E} '+(menuAnimal.growFed||0)+'/2 \u00b7 \u2665 '+(menuAnimal.growPet||0)+'/2':'';
+    const babyInfo=menuAnimal&&menuAnimal.baby?'<br>\u{1F331} Grow: '+(menuAnimal.growAt?'\u23F1 '+Math.max(0,Math.ceil((menuAnimal.growAt-Date.now())/1000))+'s \u00b7 ':'')+'\u{1F33E} '+(menuAnimal.growFed||0)+'/2 \u00b7 \u2665 '+(menuAnimal.growPet||0)+'/2'+(menuAnimal.growAt?'':' (then 60s)'):'';
     const menuHtml=menuAnimal&&menuPos?'<div class="sanctuary-menu'+(Y(menuPos.y)>38?' up':'')+'" style="left:'+menuX+'%;top:'+Y(menuPos.y)+'%"><b>'+(ANI[menuAnimal.t]||ANI[0]).n+(menuAnimal.baby?' (baby)':'')+'</b>'+(menuDiet.length?'Eats: '+menuDiet.map((d,i)=>{const m=MATS[d]||{};return (i===0?'\u2605 ':'')+icon(m.ic||d,m.col)+foodLabel(d)}).join(', '):'')+babyInfo+(menuAnimal.sick?'<br>\u{1F912} Sick: drop a Healing Herb on it':'')+'<div class="row"><button class="btn alt" data-sanctuary-act="pet">\u2665 Pet</button><button class="btn alt" data-sanctuary-act="breed">\u{1F423} Breed</button><button class="btn alt" data-sanctuary-act="sell">\u{1F4B0} Sell '+Math.floor((ANI[menuAnimal.t]||ANI[0]).cost*.5)+'</button></div></div>':'';
     const pantryItems=[...new Set(['hay','clover','corn'].concat(Object.keys(api.feed.foods).filter(k=>inv(k)>0),api.feed.medicine))];
     const pantry='<div class="sanctuary-pantry"><b>Feed store \u00b7 drag food onto the trough, a Healing Herb onto a sick animal</b>'+pantryItems.map(item=>{const m=MATS[item]||{};return '<button class="pantry-chip" data-item="'+item+'" data-n="'+inv(item)+'">'+icon(m.ic||item,m.col)+'<span>'+foodLabel(item)+' \u00d7'+inv(item)+'</span></button>'}).join('')+'</div>';
