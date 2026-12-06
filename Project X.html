@@ -3450,7 +3450,7 @@ eat=function(){
 const _cookViewBase=VIEWS.cook;
 VIEWS.cook=function(){
  const sub=window.__cookSubTab||'meals';
- const tabs='<div class="sanctuary-tabs" style="margin-bottom:8px"><button class="btn '+(sub==='meals'?'':'alt')+'" onclick="window.__cookSubTab=\'meals\';render()">\u{1F373} Meals</button><button class="btn '+(sub==='feed'?'':'alt')+'" onclick="window.__cookSubTab=\'feed\';render()">\u{1F43E} Animal Feed</button></div>';
+ const tabs='<div class="sanctuary-tabs" style="margin-bottom:8px"><button class="btn '+(sub==='meals'?'':'alt')+'" data-cook-sub="meals">\u{1F373} Meals</button><button class="btn '+(sub==='feed'?'':'alt')+'" data-cook-sub="feed">\u{1F43E} Animal Feed</button></div>';
  const all=DISH.slice();DISH.length=0;
  all.filter(d=>sub==='feed'?d.id.startsWith('f_'):!d.id.startsWith('f_')).forEach(d=>DISH.push(d));
  let html=_cookViewBase();
@@ -3468,6 +3468,7 @@ VIEWS.cook=function(){
  const foodHtml='<div class="ttl">Prepared food \u00b7 '+owned.reduce((n,d)=>n+inv(d.id),0)+' portions</div><div class="v4food-grid">'+(owned.length?owned.map(d=>'<div class="v4food">'+icon(d.ic,d.col||null)+'<div class="meta"><b>'+d.n+' \u00d7'+inv(d.id)+'</b><small>'+(d.heal?'+'+Math.round(d.heal*(1+.03*L('cook')))+' HP':'No healing')+(d.buff?' \u00b7 '+cookBuffLabel(d)+' \u00b7 '+Math.ceil(d.dur/60)+' min':'')+'</small></div><button class="btn alt" data-v4="ckeat" data-i="'+d.id+'">Use</button></div>').join(''):'<span class="h">Your prepared meals will appear here. Cook a recipe to build your food bag.</span>')+'</div>';
  return tabs+html+buffHtml+foodHtml;
 };
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-cook-sub]');if(b){window.__cookSubTab=b.dataset.cookSub;render()}});
 /* meat from monsters */
 const meatMobs=[[/rat/i,.6,1,2],[/wolf|fenrir|thornfang/i,.8,1,3],[/bat/i,.4,1,1],[/bear|boar/i,.8,2,3],[/orc|troll|goblin/i,.35,1,2],[/griffin|wyvern/i,.5,1,2],[/spider/i,.3,1,1]];
 FOES.forEach(f=>{DROPS[f.n]=DROPS[f.n]||[];if(DROPS[f.n].some(x=>x[0]==='meat'||x[0]==='drake_meat'))return;
