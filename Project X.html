@@ -2148,7 +2148,9 @@ Object.assign(VIEWS,{
   }
   function breedSanctuaryAnimals(id,slot){
     const zone=api.migrate().zones[zoneFor(id).id],open=openSlot({...zone,id});
-    if(!S.sanctuaries.built||!api.isUnlocked(id)||open<0)return false;
+    const reserved=zone.animals.filter(a=>a.breedUntil&&a.breedUntil>Date.now()).length;
+    if(!S.sanctuaries.built||!api.isUnlocked(id))return false;
+    if(open<0||zone.animals.length+reserved>=api.capacity(id)){say('No space left in '+zoneFor(id).name+'.');SFX.err();return 'full'}
     const adults=zone.animals.filter(animal=>!animal.baby&&!animal.breedUntil);
     const target=slot!=null?animalAt(zone,slot):null;
     const parents=target&&!target.baby&&!target.breedUntil?(adults.some(other=>other!==target&&other.t===target.t)?target:null):adults.find((animal,index,animals)=>animals.slice(index+1).some(other=>other.t===animal.t));
@@ -2178,7 +2180,7 @@ Object.assign(VIEWS,{
     S.inv[item]=inv(item)-1;bst(animal);
     animal.f=Math.min(100,animal.f+feed.foods[item].sat);
     animal.m=Math.min(100,animal.m+feed.foods[item].mood+(item===diet[0]?15:0));
-    animal.ea=Date.now();try{SFX.eat()}catch(e){}say('Fed '+sp.n+' with '+foodLabel(item)+'.');save();render();return true;
+    animal.ea=Date.now();if(animal.baby)animal.growFed=Math.min(2,(animal.growFed||0)+1);try{SFX.eat()}catch(e){}say('Fed '+sp.n+' with '+foodLabel(item)+'.');save();render();return true;
   }
   function dropFood(zoneId,item){
     const s=api.migrate(),feed=api.feed;if(!s.built)return false;
@@ -2211,8 +2213,8 @@ Object.assign(VIEWS,{
   function sanctuaryAction(kind){
     const s=api.migrate(),sel=ui.menu;if(!sel||sel.zone!==s.active)return false;
     const zone=s.zones[sel.zone],animal=animalAt(zone,sel.slot);if(!animal)return false;
-    if(kind==='pet'){petA(bst(animal));save();render();return true}
-    if(kind==='breed'){ui.menu=null;if(!breedSanctuaryAnimals(sel.zone,sel.slot)){say('Breeding needs two matching adults, two Clover, and an empty sanctuary position.');SFX.err()}return true}
+    if(kind==='pet'){petA(bst(animal));if(animal.baby)animal.growPet=Math.min(2,(animal.growPet||0)+1);save();render();return true}
+    if(kind==='breed'){ui.menu=null;const br=breedSanctuaryAnimals(sel.zone,sel.slot);if(!br){say('Breeding needs two matching adults, two Clover, and an empty sanctuary position.');SFX.err()}return br===true}
     if(kind==='sell')return sellSanctuaryAnimal(sel.zone,sel.slot);
     return false;
   }
@@ -2225,7 +2227,11 @@ Object.assign(VIEWS,{
         bst(animal);
         if(animal.breedUntil&&now>=animal.breedUntil){
           delete animal.breedUntil;const slot=openSlot({id,animals:zone.animals});
-          if(slot>=0){const sp=ANI[animal.t]||ANI[0];zone.animals.push({t:animal.t,at:now,d:aDur(sp),f:60,m:50,w:80,baby:true,slot});say('A baby '+sp.n+' joins '+zoneFor(id).name+'!')}
+          if(slot>=0){const sp=ANI[animal.t]||ANI[0];zone.animals.push({t:animal.t,at:now,d:aDur(sp),f:60,m:50,w:80,baby:true,growAt:now+60000,growFed:0,growPet:0,slot});say('A baby '+sp.n+' joins '+zoneFor(id).name+'!')}
+        }
+        if(animal.baby&&now>=(animal.growAt||0)&&(animal.growFed||0)>=2&&(animal.growPet||0)>=2){
+          animal.baby=false;delete animal.growAt;delete animal.growFed;delete animal.growPet;
+          say((ANI[animal.t]||ANI[0]).n+' grew into an adult!');
         }
         if(animal.w==null)animal.w=80;
         if(animal.w<feed.eatBelow&&now-(animal.wa||0)>=feed.eatEvery*1000&&(zone.water||0)>0){
@@ -2236,7 +2242,7 @@ Object.assign(VIEWS,{
         if(animal.f<feed.eatBelow&&now-(animal.ea||0)>=feed.eatEvery*1000){
           const diet=(api.diets&&api.diets[(ANI[animal.t]||ANI[0]).id])||Object.keys(feed.foods);
           const food=diet.find(k=>trough[k]>0&&feed.foods[k]);
-          if(food){trough[food]--;if(trough[food]<=0)delete trough[food];animal.f=Math.min(100,animal.f+feed.foods[food].sat);animal.m=Math.min(100,animal.m+feed.foods[food].mood+(food===diet[0]?15:0));animal.ea=now}
+          if(food){trough[food]--;if(trough[food]<=0)delete trough[food];animal.f=Math.min(100,animal.f+feed.foods[food].sat);animal.m=Math.min(100,animal.m+feed.foods[food].mood+(food===diet[0]?15:0));animal.ea=now;if(animal.baby)animal.growFed=Math.min(2,(animal.growFed||0)+1)}
         }
         if(animal.f>0)animal.f=Math.max(0,animal.f-feed.drain);
         else{if(!(id==='meadow'&&(animal.sick||animal.fox)))animal.at+=1000;animal.m=Math.max(0,animal.m-.35)}
@@ -2260,7 +2266,8 @@ Object.assign(VIEWS,{
     const menuAnimal=ui.menu&&ui.menu.zone===id?animalAt(zone,ui.menu.slot):null,menuPos=menuAnimal&&meta.positions[ui.menu.slot];
     const menuDiet=menuAnimal?((api.diets&&api.diets[(ANI[menuAnimal.t]||ANI[0]).id])||[]):[];
     const menuX=menuPos?Math.max(18,Math.min(82,menuPos.x)):50;
-    const menuHtml=menuAnimal&&menuPos?'<div class="sanctuary-menu'+(Y(menuPos.y)>38?' up':'')+'" style="left:'+menuX+'%;top:'+Y(menuPos.y)+'%"><b>'+(ANI[menuAnimal.t]||ANI[0]).n+(menuAnimal.baby?' (baby)':'')+'</b>'+(menuDiet.length?'Eats: '+menuDiet.map((d,i)=>{const m=MATS[d]||{};return (i===0?'\u2605 ':'')+icon(m.ic||d,m.col)+foodLabel(d)}).join(', '):'')+(menuAnimal.sick?'<br>\u{1F912} Sick: drop a Healing Herb on it':'')+'<div class="row"><button class="btn alt" data-sanctuary-act="pet">\u2665 Pet</button><button class="btn alt" data-sanctuary-act="breed">\u{1F423} Breed</button><button class="btn alt" data-sanctuary-act="sell">\u{1F4B0} Sell '+Math.floor((ANI[menuAnimal.t]||ANI[0]).cost*.5)+'</button></div></div>':'';
+    const babyInfo=menuAnimal&&menuAnimal.baby?'<br>\u{1F331} Grow: \u23F1 '+Math.max(0,Math.ceil(((menuAnimal.growAt||0)-Date.now())/1000))+'s \u00b7 \u{1F33E} '+(menuAnimal.growFed||0)+'/2 \u00b7 \u2665 '+(menuAnimal.growPet||0)+'/2':'';
+    const menuHtml=menuAnimal&&menuPos?'<div class="sanctuary-menu'+(Y(menuPos.y)>38?' up':'')+'" style="left:'+menuX+'%;top:'+Y(menuPos.y)+'%"><b>'+(ANI[menuAnimal.t]||ANI[0]).n+(menuAnimal.baby?' (baby)':'')+'</b>'+(menuDiet.length?'Eats: '+menuDiet.map((d,i)=>{const m=MATS[d]||{};return (i===0?'\u2605 ':'')+icon(m.ic||d,m.col)+foodLabel(d)}).join(', '):'')+babyInfo+(menuAnimal.sick?'<br>\u{1F912} Sick: drop a Healing Herb on it':'')+'<div class="row"><button class="btn alt" data-sanctuary-act="pet">\u2665 Pet</button><button class="btn alt" data-sanctuary-act="breed">\u{1F423} Breed</button><button class="btn alt" data-sanctuary-act="sell">\u{1F4B0} Sell '+Math.floor((ANI[menuAnimal.t]||ANI[0]).cost*.5)+'</button></div></div>':'';
     const pantryItems=[...new Set(['hay','clover','corn'].concat(Object.keys(api.feed.foods).filter(k=>inv(k)>0),api.feed.medicine))];
     const pantry='<div class="sanctuary-pantry"><b>Feed store \u00b7 drag food onto the trough, a Healing Herb onto a sick animal</b>'+pantryItems.map(item=>{const m=MATS[item]||{};return '<button class="pantry-chip" data-item="'+item+'" data-n="'+inv(item)+'">'+icon(m.ic||item,m.col)+'<span>'+foodLabel(item)+' \u00d7'+inv(item)+'</span></button>'}).join('')+'</div>';
     const breeding=zone.animals.filter(p=>p.breedUntil&&p.breedUntil>Date.now());
