@@ -2227,9 +2227,12 @@ Object.assign(VIEWS,{
       const zone=s.zones[id],trough=zone.trough||{};
       zone.animals.slice().forEach(animal=>{
         bst(animal);
-        if(!animal.sick&&animal.m<20&&Math.random()<.004){animal.sick=true;say((ANI[animal.t]||ANI[0]).n+' fell sick!')}
+        if(!animal.sick&&animal.m<20&&Math.random()<.004)animal.sick=true;
         if(animal.sick){animal.at+=1000;animal.sk=(animal.sk||0)+1000}else animal.sk=0;
-        if(animal.f<=0)animal.hs=(animal.hs||0)+1000;else animal.hs=0;
+        if(animal.f<=0)animal.hs=(animal.hs||0)+1000;else{animal.hs=0;if(!animal.sick)animal.warned=false}
+        if(!animal.warned&&(animal.hs>=SANCTUARY_DEATH.hungryWarnMs||animal.sk>=SANCTUARY_DEATH.sickDeathMs*.6)){
+          animal.warned=true;say('\u26A0 '+(ANI[animal.t]||ANI[0]).n+' is in danger of dying! Feed or cure it.');
+        }
         if(animal.hs>=SANCTUARY_DEATH.hungryDeathMs||animal.sk>=SANCTUARY_DEATH.sickDeathMs){
           const idx=zone.animals.indexOf(animal);if(idx>=0)zone.animals.splice(idx,1);
           say((ANI[animal.t]||ANI[0]).n+' died from neglect.');return;
@@ -4377,7 +4380,6 @@ function barnTick(){
     const stuck=hungry(p)||p.sick||p.fox;
     if(stuck&&aProg(p)<1)p.at+=1000;
     p.m=Math.max(0,Math.min(100,p.m-(hungry(p)?.35:.06)));
-    if(hungry(p)&&!V4.seen.has('h'+i+':'+p.fe)){V4.seen.add('h'+i+':'+p.fe);if(i<cap())note('text','🌾 <b>'+aInfo(p).n+'</b> is hungry. Feed it in the Barn.',0,'#ffd778')}
     if(!p.sick&&p.m<20&&Math.random()<.004){p.sick=true;note('text','🤒 <b>'+aInfo(p).n+'</b> fell sick. A Healing Herb will cure it.',0,'#ff8a7a')}
     if(p.fox&&t>p.foxEnd){p.fox=false;p.m=Math.max(0,p.m-35);note('text','🦊 The fox scared your <b>'+aInfo(p).n+'</b>!',0,'#ff8a7a');try{SFX.err()}catch(_){}}
   });
