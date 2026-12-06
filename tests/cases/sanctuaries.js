@@ -113,6 +113,8 @@ module.exports = () => [
           { t: chicken, at: Date.now(), d: 9999, f: 60, m: 50, slot: 1 }
         ];
         const bred = window.RPGSanctuaries.breed('meadow');
+        document.getElementById('intro').hidden = true;
+        S.sanctuaries.zones.meadow.animals.forEach(a => { if (a.breedUntil) a.breedUntil = Date.now() - 1; }); window.RPGSanctuaries.tick();
         const afterBreed = { count: S.sanctuaries.zones.meadow.animals.length, clover: S.inv.clover, baby: S.sanctuaries.zones.meadow.animals[2]?.baby };
         S.sanctuaries.zones.meadow.animals = Array.from({ length: window.RPGSanctuaries.capacity('meadow') }, (_, slot) => ({ t: chicken, at: Date.now(), d: 9999, f: 60, m: 50, slot }));
         const beforeFull = { count: S.sanctuaries.zones.meadow.animals.length, clover: S.inv.clover };

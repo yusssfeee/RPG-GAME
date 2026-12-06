@@ -202,4 +202,47 @@ module.exports = () => [
       H.assert(r.moodAfterPref > r.moodAfterNonPref, 'preferred food should give larger mood gain (' + r.moodAfterPref + ' vs ' + r.moodAfterNonPref + ')');
       H.assert(g.errors.length === 0, 'page errors: ' + g.errors[0]);
       await g.ctx.close(); } },
+  { name: 'sanctuary.feed.bars-timers-diet-info-breed-and-water', run: async t => {
+      const g = await open(t); const p = g.page;
+      // 1. Bars & production timer visible on animal
+      await clickAt(p, '.sanctuary-animal');
+      const ui = await p.evaluate(() => ({
+        hpBar: !!document.querySelector('.sanctuary-animal .sanctuary-hp'),
+        fedBar: !!document.querySelector('.sanctuary-animal .sanctuary-fed'),
+        timer: /\d+s|Collect/.test(document.querySelector('.sanctuary-animal small')?.textContent || ''),
+        menuDiet: (document.querySelector('.sanctuary-menu')?.textContent || '').toLowerCase().includes('corn'),
+        waterBtn: !!document.querySelector('.sanctuary-water')
+      }));
+      H.assert(ui.hpBar && ui.fedBar, 'animal should show both health/mood bar and hunger bar');
+      H.assert(ui.timer, 'animal should show production timer or Collect');
+      H.assert(ui.menuDiet, 'animal menu should show what the animal eats');
+      H.assert(ui.waterBtn, 'zone should have a water trough');
+      // 2. Breeding takes time (not instant)
+      const br = await p.evaluate(() => {
+        const api = RPGSanctuaries;
+        api.buy(0); // second chicken
+        S.inv.clover = 2;
+        const beforeN = S.sanctuaries.zones.meadow.animals.length;
+        const ok = api.breed ? api.breed('meadow') : false;
+        const afterClickN = S.sanctuaries.zones.meadow.animals.length;
+        const a0 = S.sanctuaries.zones.meadow.animals[0];
+        const hasTimer = !!(a0 && a0.breedUntil && a0.breedUntil > Date.now());
+        if (a0) a0.breedUntil = Date.now() - 1000;
+        api.tick();
+        const afterTimerN = S.sanctuaries.zones.meadow.animals.length;
+        return { ok, beforeN, afterClickN, hasTimer, afterTimerN };
+      });
+      H.assert(br.beforeN === 2 && br.afterClickN === 2 && br.hasTimer, 'breeding should start a timer instead of spawning immediately');
+      H.assert(br.afterTimerN === 3, 'baby should spawn after breeding timer finishes');
+      // 3. Water trough & thirst
+      const wt = await p.evaluate(() => {
+        const api = RPGSanctuaries, a = S.sanctuaries.zones.meadow.animals[0];
+        api.addWater('meadow');
+        const wAfterFill = S.sanctuaries.zones.meadow.water;
+        a.w = 10; a.wa = 0; api.tick();
+        return { wAfterFill, drank: a.w > 40, waterLeft: S.sanctuaries.zones.meadow.water };
+      });
+      H.assert(wt.wAfterFill >= 1 && wt.drank && wt.waterLeft < wt.wAfterFill, 'animal should drink from water trough when thirsty');
+      H.assert(g.errors.length === 0, 'page errors: ' + g.errors[0]);
+      await g.ctx.close(); } },
 ];

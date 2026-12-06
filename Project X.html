@@ -2106,6 +2106,8 @@ Object.assign(VIEWS,{
 .sanctuary-pantry{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px;padding:8px;border:2px solid var(--line);border-radius:12px;background:var(--card)}.sanctuary-pantry>b{flex:0 0 100%;font-size:12px;opacity:.85}.pantry-chip{display:flex;gap:6px;align-items:center;padding:5px 10px;border:2px solid var(--line);border-radius:10px;background:#ffffff10;color:inherit;cursor:grab;touch-action:none;user-select:none}.pantry-chip .ic{width:26px;height:26px}.pantry-chip[data-n="0"]{opacity:.4;cursor:not-allowed}
 .pantry-ghost{position:fixed;z-index:9999;pointer-events:none;translate:-50% -50%;padding:4px 10px;border-radius:10px;background:#000b;color:#fff;font-size:12px}
 .sanctuary-fed{display:block;height:5px;margin-top:3px;border-radius:3px;background:#0006;overflow:hidden}.sanctuary-fed i{display:block;height:100%;background:#f2c14e}.sanctuary-fed.low i{background:#e0574f}
+.sanctuary-hp{display:block;height:4px;margin-top:2px;border-radius:3px;background:#0006;overflow:hidden}.sanctuary-hp i{display:block;height:100%;background:#4cd964}.sanctuary-hp.low i{background:#e0574f}
+.sanctuary-water{position:absolute;right:12px;bottom:10px;padding:6px 10px;border:2px solid #5ac8fa99;border-radius:12px;background:#0b2a44cc;color:#fff;font-size:12px;cursor:pointer}
 .sanctuary-menu.up{translate:-50% calc(-100% - 42px)}.sanctuary-menu .btn{padding:3px 4px;font-size:11px;min-width:0}.sanctuary-menu{position:absolute;translate:-50% 38px;z-index:5;min-width:170px;padding:8px;border:2px solid #241a35;border-radius:12px;background:#1b1530ee;color:#fff;font-size:12px}.sanctuary-menu b{display:block;margin-bottom:4px}.sanctuary-menu .row{display:flex;gap:6px;margin-top:6px}.sanctuary-menu .btn{flex:1;padding:4px 6px}
 .sanctuary-bar{margin:6px 0}
 </style>
@@ -2144,9 +2146,9 @@ Object.assign(VIEWS,{
   function breedSanctuaryAnimals(id){
     const zone=api.migrate().zones[zoneFor(id).id],slot=openSlot({...zone,id});
     if(!S.sanctuaries.built||!api.isUnlocked(id)||slot<0)return false;
-    const parents=zone.animals.filter(animal=>!animal.baby).find((animal,index,animals)=>animals.slice(index+1).some(other=>other.t===animal.t));
+    const parents=zone.animals.filter(animal=>!animal.baby&&!animal.breedUntil).find((animal,index,animals)=>animals.slice(index+1).some(other=>other.t===animal.t));
     if(!parents||inv('clover')<2)return false;
-    const species=ANI[parents.t];S.inv.clover-=2;zone.animals.push({t:parents.t,at:Date.now(),d:aDur(species),f:60,m:50,baby:true,slot});say('A baby '+species.n+' joins '+zoneFor(id).name+'!');SFX.coin();save();render();return true;
+    const species=ANI[parents.t];S.inv.clover-=2;parents.breedUntil=Date.now()+30000;say('Breeding started for '+species.n+' (30s)...');SFX.coin();save();render();return true;
   }
   function buildSanctuary(){
     const s=api.migrate();if(s.built)return false;
@@ -2157,6 +2159,11 @@ Object.assign(VIEWS,{
   }
   const ui={menu:null};
   const foodLabel=item=>item===api.feed.medicine?'Healing Herb':nm(item);
+  function addWater(zoneId){
+    const s=api.migrate();if(!s.built)return false;
+    const zone=s.zones[zoneFor(zoneId).id];
+    zone.water=Math.min(8,(zone.water||0)+4);say('Water trough filled.');try{SFX.eat()}catch(e){}save();render();return true;
+  }
   function dropFood(zoneId,item){
     const s=api.migrate(),feed=api.feed;if(!s.built)return false;
     const zone=s.zones[zoneFor(zoneId).id];
@@ -2199,7 +2206,17 @@ Object.assign(VIEWS,{
     Object.keys(s.zones).forEach(id=>{
       const zone=s.zones[id],trough=zone.trough||{};
       zone.animals.forEach(animal=>{
-        bst(animal);if(aProg(animal)>=1)return;
+        bst(animal);
+        if(animal.breedUntil&&now>=animal.breedUntil){
+          delete animal.breedUntil;const slot=openSlot({id,animals:zone.animals});
+          if(slot>=0){const sp=ANI[animal.t]||ANI[0];zone.animals.push({t:animal.t,at:now,d:aDur(sp),f:60,m:50,w:80,baby:true,slot});say('A baby '+sp.n+' joins '+zoneFor(id).name+'!')}
+        }
+        if(animal.w==null)animal.w=80;
+        if(animal.w<feed.eatBelow&&now-(animal.wa||0)>=feed.eatEvery*1000&&(zone.water||0)>0){
+          zone.water--;animal.w=Math.min(100,animal.w+45);animal.wa=now;
+        }
+        animal.w=Math.max(0,animal.w-.25);
+        if(aProg(animal)>=1)return;
         if(animal.f<feed.eatBelow&&now-(animal.ea||0)>=feed.eatEvery*1000){
           const diet=(api.diets&&api.diets[(ANI[animal.t]||ANI[0]).id])||Object.keys(feed.foods);
           const food=diet.find(k=>trough[k]>0&&feed.foods[k]);
@@ -2225,15 +2242,17 @@ Object.assign(VIEWS,{
     $('bsk').insertAdjacentHTML('beforeend','<div class="sanctuary-tabs">'+Object.values(SANCTUARY_ZONES).map(z=>'<button class="btn '+(z.id===id?'':'alt')+'" data-sanctuary="'+z.id+'" '+(api.isUnlocked(z.id)?'':'aria-disabled="true"')+'>'+z.name+(api.isUnlocked(z.id)?'':' · Lv '+z.unlockLevel)+'</button>').join('')+'</div>');
     const Y=v=>(v*.76).toFixed(1),feedOf=p=>p.f==null?60:p.f,tr=zone.trough||{},trN=Object.keys(tr).reduce((n,k)=>n+tr[k],0),readyN=zone.animals.filter(p=>aProg(p)>=1).length;
     const menuAnimal=ui.menu&&ui.menu.zone===id?animalAt(zone,ui.menu.slot):null,menuPos=menuAnimal&&meta.positions[ui.menu.slot];
-    const menuHtml=menuAnimal&&menuPos?'<div class="sanctuary-menu'+(Y(menuPos.y)>38?' up':'')+'" style="left:'+menuPos.x+'%;top:'+Y(menuPos.y)+'%"><b>'+(ANI[menuAnimal.t]||ANI[0]).n+(menuAnimal.baby?' (baby)':'')+'</b>Fed '+Math.round(feedOf(menuAnimal))+'% \u00b7 Mood '+Math.round(menuAnimal.m==null?50:menuAnimal.m)+'%'+(menuAnimal.sick?'<br>Sick: drop a Healing Herb on it':'')+'<div class="row"><button class="btn alt" data-sanctuary-act="pet">Pet</button><button class="btn alt" data-sanctuary-act="breed">Breed</button><button class="btn alt" data-sanctuary-act="sell">Sell '+Math.floor((ANI[menuAnimal.t]||ANI[0]).cost*.5)+'</button></div></div>':'';
+    const menuDiet=menuAnimal?((api.diets&&api.diets[(ANI[menuAnimal.t]||ANI[0]).id])||[]):[];
+    const menuHtml=menuAnimal&&menuPos?'<div class="sanctuary-menu'+(Y(menuPos.y)>38?' up':'')+'" style="left:'+menuPos.x+'%;top:'+Y(menuPos.y)+'%"><b>'+(ANI[menuAnimal.t]||ANI[0]).n+(menuAnimal.baby?' (baby)':'')+'</b>Fed '+Math.round(feedOf(menuAnimal))+'% \u00b7 Mood '+Math.round(menuAnimal.m==null?50:menuAnimal.m)+'% \u00b7 Water '+Math.round(menuAnimal.w==null?80:menuAnimal.w)+'%'+(menuDiet.length?'<br>Eats: '+menuDiet.map((d,i)=>(i===0?'\u2605 ':'')+foodLabel(d)).join(', '):'')+(menuAnimal.sick?'<br>Sick: drop a Healing Herb on it':'')+'<div class="row"><button class="btn alt" data-sanctuary-act="pet">Pet</button><button class="btn alt" data-sanctuary-act="breed">Breed</button><button class="btn alt" data-sanctuary-act="sell">Sell '+Math.floor((ANI[menuAnimal.t]||ANI[0]).cost*.5)+'</button></div></div>':'';
     const pantryItems=[...new Set(['hay','clover','corn'].concat(Object.keys(api.feed.foods).filter(k=>inv(k)>0),api.feed.medicine))];
     const pantry='<div class="sanctuary-pantry"><b>Feed store \u00b7 drag food onto the trough, a Healing Herb onto a sick animal</b>'+pantryItems.map(item=>{const m=MATS[item]||{};return '<button class="pantry-chip" data-item="'+item+'" data-n="'+inv(item)+'">'+icon(m.ic||item,m.col)+'<span>'+foodLabel(item)+' \u00d7'+inv(item)+'</span></button>'}).join('')+'</div>';
-    host.html=(readyN>=2?'<div class="sanctuary-bar"><button class="btn alt" data-sanctuary-collect-all>Collect ready \u00b7 '+readyN+'</button></div>':'')+'<div id="sanctuary-scene" class="'+id+'" aria-label="'+meta.name+' sanctuary">'+meta.positions.slice(0,api.capacity(id)).map((pos,slot)=>{const p=animalAt(zone,slot);if(!p)return '<span class="sanctuary-empty" style="left:'+pos.x+'%;top:'+Y(pos.y)+'%" aria-hidden="true"></span>';const a=ANI[p.t]||ANI[0],ready=aProg(p)>=1,chosen=selected.zone===id&&selected.slot===slot,f=feedOf(p);return '<button class="sanctuary-animal '+(chosen?'on':'')+'" data-animal-id="'+id+'-'+slot+'" data-slot="'+slot+'" style="left:'+pos.x+'%;top:'+Y(pos.y)+'%" aria-label="'+a.n+'">'+mon(ANIART[a.id]||ANIART.chicken,'ic')+'<small>'+a.n+(ready?' \u00b7 Collect':(f<=0?' \u00b7 Hungry':''))+(p.sick?' \u{1F912}':'')+'</small><span class="sanctuary-fed'+(f<=0?' low':'')+'"><i style="width:'+Math.round(f)+'%"></i></span></button>'}).join('')+menuHtml+'<div class="sanctuary-feeder" data-feeder="'+id+'"><b>Feed trough \u00b7 '+trN+'/'+api.feed.troughCap+'</b>'+(trN?Object.keys(tr).map(k=>nm(k)+' \u00d7'+tr[k]).join(', '):'Drop food here')+'</div></div>'+pantry;
+    host.html=(readyN>=2?'<div class="sanctuary-bar"><button class="btn alt" data-sanctuary-collect-all>Collect ready \u00b7 '+readyN+'</button></div>':'')+'<div id="sanctuary-scene" class="'+id+'" aria-label="'+meta.name+' sanctuary">'+meta.positions.slice(0,api.capacity(id)).map((pos,slot)=>{const p=animalAt(zone,slot);if(!p)return '<span class="sanctuary-empty" style="left:'+pos.x+'%;top:'+Y(pos.y)+'%" aria-hidden="true"></span>';const a=ANI[p.t]||ANI[0],ready=aProg(p)>=1,chosen=selected.zone===id&&selected.slot===slot,f=feedOf(p),m=p.m==null?50:p.m,rem=Math.max(0,Math.ceil(((p.at||Date.now())+(p.d||30)*1000-Date.now())/1000));return '<button class="sanctuary-animal '+(chosen?'on':'')+'" data-animal-id="'+id+'-'+slot+'" data-slot="'+slot+'" style="left:'+pos.x+'%;top:'+Y(pos.y)+'%" aria-label="'+a.n+'">'+mon(ANIART[a.id]||ANIART.chicken,'ic')+'<small>'+a.n+(ready?' \u00b7 Collect':' \u00b7 '+rem+'s')+(f<=0?' \u00b7 Hungry':'')+(p.sick?' \u{1F912}':'')+'</small><span class="sanctuary-hp'+(m<25?' low':'')+'"><i style="width:'+Math.round(m)+'%"></i></span><span class="sanctuary-fed'+(f<=0?' low':'')+'"><i style="width:'+Math.round(f)+'%"></i></span></button>'}).join('')+menuHtml+'<div class="sanctuary-feeder" data-feeder="'+id+'"><b>Feed trough \u00b7 '+trN+'/'+api.feed.troughCap+'</b>'+(trN?Object.keys(tr).map(k=>nm(k)+' \u00d7'+tr[k]).join(', '):'Drop food here')+'</div><button class="sanctuary-water" data-sanctuary-water="'+id+'">\u{1F4A7} Water '+(zone.water||0)+'/8</button></div>'+pantry;
     const full=openSlot(zone)<0;
     $('aseeds').innerHTML=meta.species.map(animalId=>{const index=ANI.findIndex(a=>a.id===animalId),a=ANI[index];return '<button class="seed sanctuary-buy" data-sanctuary-buy="'+index+'" '+(full?'disabled':'')+'>'+mon(ANIART[a.id]||ANIART.chicken,'ic')+'<div>'+a.n+'</div><span>'+a.cost+' coins</span></button>'}).join('');
   }
   const baseRender=render;render=function(){baseRender();if(S.tab==='barn')renderSanctuaryScene()};
   $('barn').addEventListener('click',event=>{
+    if(event.target.closest('[data-sanctuary-water]')){addWater(event.target.closest('[data-sanctuary-water]').dataset.sanctuaryWater);return}
     if(event.target.closest('[data-sanctuary-build]')){buildSanctuary();return}
     const tab=event.target.closest('[data-sanctuary]');
     if(tab){const id=tab.dataset.sanctuary;if(!api.isUnlocked(id)){say(zoneFor(id).name+' unlocks at Husbandry level '+zoneFor(id).unlockLevel+'.');SFX.err();return}api.migrate().active=id;api.migrate().selected=null;save();render();return}
@@ -2278,7 +2297,7 @@ Object.assign(VIEWS,{
     say(isMed?'Drop the Healing Herb on a sick animal.':'Drop food on the feed trough.');SFX.err();
   };
   document.addEventListener('pointerup',endDrag);document.addEventListener('pointercancel',endDrag);
-  api.select=selectSanctuary;api.build=buildSanctuary;api.buy=buySanctuaryAnimal;api.collect=collectSanctuaryAnimal;api.breed=breedSanctuaryAnimals;api.dropFood=dropFood;api.cure=cureAnimal;api.sell=sellSanctuaryAnimal;api.collectAll=collectAllSanctuary;api.menu=()=>ui.menu;api.tick=tickSanctuaries;api.activeZone=activeZone;api.render=renderSanctuaryScene;
+  api.select=selectSanctuary;api.build=buildSanctuary;api.buy=buySanctuaryAnimal;api.collect=collectSanctuaryAnimal;api.breed=breedSanctuaryAnimals;api.dropFood=dropFood;api.addWater=addWater;api.cure=cureAnimal;api.sell=sellSanctuaryAnimal;api.collectAll=collectAllSanctuary;api.menu=()=>ui.menu;api.tick=tickSanctuaries;api.activeZone=activeZone;api.render=renderSanctuaryScene;
   setInterval(tickSanctuaries,1000);
 })();
 </script>
