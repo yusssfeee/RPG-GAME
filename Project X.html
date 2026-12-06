@@ -1041,9 +1041,9 @@ function sanctuaryZone(id){return SANCTUARY_ZONES[id]||SANCTUARY_ZONES.meadow}
 function sanctuaryCapacity(id){const z=sanctuaryZone(id);return z.id==='meadow'?Math.min(12,z.baseCapacity+(S.up?.stalls||0)):z.baseCapacity}
 function sanctuaryUnlocked(id){return sanctuaryLevel()>=sanctuaryZone(id).unlockLevel}
 /* Feeding (tunable numbers). Satiety `f` is 0..100. Hungry (f<=0) pauses production, but never blocks collecting. */
-const SANCTUARY_FEED={drain:.3,eatBelow:55,eatEvery:6,troughCap:8,foods:{hay:{sat:35,mood:0},clover:{sat:50,mood:10},corn:{sat:70,mood:5},meat:{sat:60,mood:5},drake_meat:{sat:85,mood:10},herb:{sat:40,mood:10},crystal:{sat:65,mood:8},mana:{sat:70,mood:10},rune:{sat:80,mood:12}},medicine:'herb'};
+const SANCTUARY_FEED={drain:.3,eatBelow:55,eatEvery:6,troughCap:8,foods:{hay:{sat:35,mood:0},clover:{sat:50,mood:10},corn:{sat:70,mood:5},meat:{sat:60,mood:5},drake_meat:{sat:85,mood:10},herb:{sat:40,mood:10},crystal:{sat:65,mood:8},mana:{sat:70,mood:10},rune:{sat:80,mood:12},f_mixedfeed:{sat:85,mood:15},f_meatfeed:{sat:90,mood:15},f_crystalfeed:{sat:95,mood:20},f_emberfeed:{sat:100,mood:25}},medicine:'herb'};
 const SANCTUARY_DEATH={hungryWarnMs:600000,hungryDeathMs:1200000,sickDeathMs:900000};
-const SANCTUARY_DIETS={sheep:['hay','clover','corn'],cow:['hay','clover','corn'],goat:['hay','clover','corn'],llama:['hay','clover','corn'],rabbit:['hay','clover','corn'],chicken:['corn','clover'],duck:['corn','clover'],pig:['corn','clover','meat'],moon_fox:['meat','drake_meat'],star_owl:['meat','drake_meat'],bee:['clover'],wisp_deer:['clover','herb'],prism_drake:['meat','drake_meat','crystal'],phoenix:['mana','rune'],ember_ram:['hay','corn','rune']};
+const SANCTUARY_DIETS={sheep:['hay','clover','corn','f_mixedfeed'],cow:['hay','clover','corn','f_mixedfeed'],goat:['hay','clover','corn','f_mixedfeed'],llama:['hay','clover','corn','f_mixedfeed'],rabbit:['hay','clover','corn','f_mixedfeed'],chicken:['corn','clover','f_mixedfeed'],duck:['corn','clover','f_mixedfeed'],pig:['corn','clover','meat','f_mixedfeed','f_meatfeed'],moon_fox:['meat','drake_meat','f_meatfeed'],star_owl:['meat','drake_meat','f_meatfeed'],bee:['clover'],wisp_deer:['f_crystalfeed','clover','herb','f_mixedfeed'],prism_drake:['f_crystalfeed','meat','drake_meat','crystal'],phoenix:['f_emberfeed','mana','rune'],ember_ram:['f_emberfeed','hay','corn','rune','f_mixedfeed']};
 /* Building the first barn: materials, coins and a Farming level. Checked as a whole before anything is spent. */
 /* TEMPORARY TEST VALUES (all zero) so the barn can be tried by hand. Planned values: coins 800, farmLevel 5, oak 200. */
 const SANCTUARY_BUILD={coins:0,farmLevel:0,wood:{oak:0}};
@@ -3357,7 +3357,11 @@ const EXTRA_DISH=[
  {id:'d_cloversalad',n:'Clover Salad',ic:'clover',l:2,xp:12,heal:26,v:30,r:[['clover',2],['egg',1]],buff:'spd',dur:240},
  {id:'d_hunterstew',n:"Hunter's Stew",ic:'meat',l:4,xp:16,heal:64,v:48,r:[['@meat',1],['corn',1],['herb',1]],buff:'atk',dur:240},
  {id:'d_guardiansoup',n:'Guardian Soup',ic:'spr:bucket',l:5,xp:19,heal:82,v:58,r:[['@fish',1],['milk',1],['clover',1]],buff:'def',dur:240},
- {id:'d_luckybites',n:'Lucky Herb Bites',ic:'clover',l:6,xp:22,heal:42,v:60,r:[['honey',1],['egg',1],['clover',2]],buff:'crit',dur:240}
+ {id:'d_luckybites',n:'Lucky Herb Bites',ic:'clover',l:6,xp:22,heal:42,v:60,r:[['honey',1],['egg',1],['clover',2]],buff:'crit',dur:240},
+ {id:'f_mixedfeed',n:'Mixed Barn Feed',ic:'corn',col:'#e6c15a',l:1,xp:10,heal:0,v:20,r:[['hay',1],['clover',1],['corn',1]]},
+ {id:'f_meatfeed',n:'Cooked Meat Feed',ic:'meat',col:'#d96b43',l:2,xp:12,heal:0,v:28,r:[['meat',1],['corn',1]]},
+ {id:'f_crystalfeed',n:'Crystal Feed',ic:'crystal',col:'#7be0ff',l:4,xp:18,heal:0,v:55,r:[['crystal',1],['meat',1],['herb',1]]},
+ {id:'f_emberfeed',n:'Ember Feed',ic:'rune',col:'#ff7a45',l:6,xp:24,heal:0,v:75,r:[['rune',1],['mana',1],['corn',1]]}
 ];
 EXTRA_DISH.forEach(d=>{DISH.push(d);addMat(d.id,d.n,d.ic,d.col||null,d.v)});
 const COOK_BUFF_LABEL={grow:'New crops grow 50% faster',spd:'Attack speed +30%',atk:'Attack power +35%',def:'Defense +8',crit:'Critical chance +20%'};

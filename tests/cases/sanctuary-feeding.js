@@ -277,4 +277,22 @@ module.exports = () => [
       H.assert(r.diedSick, 'neglected sick animal in Grove should die after sickDeathMs');
       H.assert(g.errors.length === 0, 'page errors: ' + g.errors[0]);
       await g.ctx.close(); } },
+  { name: 'sanctuary.feed.h4-cooked-animal-feeds-and-diets', run: async t => {
+      const g = await open(t);
+      const r = await g.page.evaluate(() => {
+        const api = RPGSanctuaries;
+        const ids = ['f_mixedfeed', 'f_meatfeed', 'f_crystalfeed', 'f_emberfeed'];
+        const inDish = ids.every(id => !!MATS[id]);
+        const inFoods = ids.every(id => !!api.feed.foods[id]);
+        const dietsOk = api.diets.sheep.includes('f_mixedfeed')
+          && api.diets.moon_fox.includes('f_meatfeed')
+          && api.diets.prism_drake.includes('f_crystalfeed')
+          && api.diets.phoenix.includes('f_emberfeed');
+        return { inDish, inFoods, dietsOk };
+      });
+      H.assert(r.inDish, 'cooked animal feeds should be registered in DISH and MATS');
+      H.assert(r.inFoods, 'cooked animal feeds should be registered in SANCTUARY_FEED.foods');
+      H.assert(r.dietsOk, 'cooked animal feeds should be in the matching species diets');
+      H.assert(g.errors.length === 0, 'page errors: ' + g.errors[0]);
+      await g.ctx.close(); } },
 ];
