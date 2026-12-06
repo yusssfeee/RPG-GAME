@@ -185,7 +185,7 @@ module.exports = () => [
         const beeAteClover = bee.f > 40;
         // 5. Preferred food gives larger mood gain than non-preferred food
         sheep.f = 10; sheep.m = 20; sheep.ea = 0;
-        S.sanctuaries.zones.meadow.trough = { hay: 1 };
+        S.sanctuaries.zones.meadow.trough = { [api.diets.sheep[0]]: 1 };
         api.tick();
         const moodAfterPref = sheep.m;
         sheep.f = 10; sheep.m = 20; sheep.ea = 0;
@@ -293,6 +293,37 @@ module.exports = () => [
       H.assert(r.inDish, 'cooked animal feeds should be registered in DISH and MATS');
       H.assert(r.inFoods, 'cooked animal feeds should be registered in SANCTUARY_FEED.foods');
       H.assert(r.dietsOk, 'cooked animal feeds should be in the matching species diets');
+      H.assert(g.errors.length === 0, 'page errors: ' + g.errors[0]);
+      await g.ctx.close(); } },
+  { name: 'sanctuary.feed.h5-art-bubbles-and-walking', run: async t => {
+      const g = await open(t); const p = g.page;
+      const r = await p.evaluate(() => {
+        const missingArt = Object.values(SANCTUARY_ZONES).flatMap(z => z.species).filter(id => !ANIART[id]);
+        const a = S.sanctuaries.zones.meadow.animals[0];
+        a.sick = true; a.f = 0; a.at = Date.now() - 1e9; render();
+        const sickBubble = document.querySelector('.sanctuary-animal .sanctuary-bubble')?.textContent || '';
+        a.sick = false; render();
+        const hungryBubble = document.querySelector('.sanctuary-animal .sanctuary-bubble')?.textContent || '';
+        a.f = 80; render();
+        const readyBubble = document.querySelector('.sanctuary-animal .sanctuary-bubble')?.textContent || '';
+        return { missingArt, sickBubble, hungryBubble, readyBubble };
+      });
+      H.assert(r.missingArt.length === 0, 'missing ANIART for: ' + r.missingArt.join(', '));
+      H.assert(r.sickBubble.includes('\u{1F912}'), 'sick bubble should take top priority: ' + r.sickBubble);
+      H.assert(r.hungryBubble.includes('\u{1F33E}'), 'hungry bubble should show when not sick: ' + r.hungryBubble);
+      H.assert(r.readyBubble.includes('\u2728'), 'ready bubble should show when ready & fed: ' + r.readyBubble);
+      // Walking updates position in place without replacing DOM node
+      const w = await p.evaluate(() => {
+        window.__testEl = document.querySelector('.sanctuary-animal');
+        return { left0: window.__testEl.style.left, top0: window.__testEl.style.top };
+      });
+      await p.waitForTimeout(900);
+      const w2 = await p.evaluate(() => {
+        const el = document.querySelector('.sanctuary-animal');
+        return { sameEl: el === window.__testEl, left1: el.style.left, top1: el.style.top };
+      });
+      H.assert(w2.sameEl, 'walking must update positions in place without replacing DOM nodes');
+      H.assert(w.left0 !== w2.left1 || w.top0 !== w2.top1, 'animal should walk/move in place (' + w.left0 + ' -> ' + w2.left1 + ')');
       H.assert(g.errors.length === 0, 'page errors: ' + g.errors[0]);
       await g.ctx.close(); } },
 ];
