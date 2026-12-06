@@ -42,20 +42,20 @@ module.exports = () => [
   { name: 'sanctuary.feed.dragging-food-fills-the-trough-and-respects-limits', run: async t => {
       const g = await open(t); const p = g.page;
       const st = () => p.evaluate(() => ({ hay: inv('hay'), corn: inv('corn'), trough: JSON.stringify(S.sanctuaries.zones.meadow.trough || {}) }));
-      await p.evaluate(() => { S.inv.hay = 3; S.inv.corn = 0; render(); });
-      await drag(p, '.pantry-chip[data-item="hay"]', '.sanctuary-feeder');
-      let s = await st(); H.assert(s.hay === 2 && s.trough === '{"hay":1}', 'after one drag: hay ' + s.hay + ', trough ' + s.trough);
-      await drag(p, '.pantry-chip[data-item="hay"]', '.sanctuary-pantry > b');
-      s = await st(); H.assert(s.hay === 2 && s.trough === '{"hay":1}', 'dropping food outside the trough must change nothing (' + s.hay + ', ' + s.trough + ')');
+      await p.evaluate(() => { S.inv.corn = 3; S.inv.hay = 0; render(); });
       await drag(p, '.pantry-chip[data-item="corn"]', '.sanctuary-feeder');
-      s = await st(); H.assert(s.corn === 0 && s.trough === '{"hay":1}', 'food you do not have must not reach the trough (' + s.trough + ')');
+      let s = await st(); H.assert(s.corn === 2 && s.trough === '{"corn":1}', 'after one drag: corn ' + s.corn + ', trough ' + s.trough);
+      await drag(p, '.pantry-chip[data-item="corn"]', '.sanctuary-pantry > b');
+      s = await st(); H.assert(s.corn === 2 && s.trough === '{"corn":1}', 'dropping food outside the trough must change nothing (' + s.corn + ', ' + s.trough + ')');
+      await drag(p, '.pantry-chip[data-item="hay"]', '.sanctuary-feeder');
+      s = await st(); H.assert(s.hay === 0 && s.trough === '{"corn":1}', 'food you do not have must not reach the trough (' + s.trough + ')');
       await p.evaluate(() => { RPGSanctuaries.feed.troughCap = 2; });
-      await drag(p, '.pantry-chip[data-item="hay"]', '.sanctuary-feeder');
-      await drag(p, '.pantry-chip[data-item="hay"]', '.sanctuary-feeder');
-      s = await st(); H.assert(s.hay === 1 && s.trough === '{"hay":2}', 'a full trough accepted more food (hay ' + s.hay + ', ' + s.trough + ')');
+      await drag(p, '.pantry-chip[data-item="corn"]', '.sanctuary-feeder');
+      await drag(p, '.pantry-chip[data-item="corn"]', '.sanctuary-feeder');
+      s = await st(); H.assert(s.corn === 1 && s.trough === '{"corn":2}', 'a full trough accepted more food (corn ' + s.corn + ', ' + s.trough + ')');
       await p.evaluate(() => { RPGSanctuaries.feed.troughCap = 8; });
-      await clickAt(p, '.pantry-chip[data-item="hay"]');
-      s = await st(); H.assert(s.hay === 0 && s.trough === '{"hay":3}', 'a plain tap on a food chip should add one portion (hay ' + s.hay + ', ' + s.trough + ')');
+      await clickAt(p, '.pantry-chip[data-item="corn"]');
+      s = await st(); H.assert(s.corn === 0 && s.trough === '{"corn":3}', 'a plain tap on a food chip should add one portion (corn ' + s.corn + ', ' + s.trough + ')');
       H.assert(g.errors.length === 0, 'page errors: ' + g.errors[0]);
       await g.ctx.close(); } },
   { name: 'sanctuary.feed.animals-eat-when-peckish-and-hunger-only-pauses-production', run: async t => {
@@ -65,7 +65,7 @@ module.exports = () => [
         let a = A(); a.f = 0; a.ea = 0; a.at = Date.now(); const at0 = a.at;
         for (let i = 0; i < 3; i++) api.tick();
         a = A(); out.pausedBy = a.at - at0; out.progressWhileHungry = aProg(a);
-        S.inv.hay = 2; api.dropFood('meadow', 'hay'); api.dropFood('meadow', 'hay');
+        S.inv.clover = 2; api.dropFood('meadow', 'clover'); api.dropFood('meadow', 'clover');
         a = A(); a.f = 10; a.ea = 0; api.tick(); a = A();
         out.afterEat = Math.round(a.f * 10) / 10; out.troughAfterOne = JSON.stringify(S.sanctuaries.zones.meadow.trough);
         a.f = 10; api.tick(); a = A(); out.cooldownHolds = Math.round(a.f * 10) / 10;
@@ -75,7 +75,7 @@ module.exports = () => [
       });
       H.assert(r.pausedBy >= 2900 && r.pausedBy <= 3100, 'a hungry animal did not pause its production (moved by ' + r.pausedBy + ' ms)');
       H.assert(r.progressWhileHungry < 0.01, 'a hungry animal kept producing: ' + r.progressWhileHungry);
-      H.assert(r.afterEat > 40 && r.afterEat < 46 && r.troughAfterOne === '{"hay":1}', 'peckish animal did not eat one portion (f ' + r.afterEat + ', trough ' + r.troughAfterOne + ')');
+      H.assert(r.afterEat > 55 && r.afterEat < 61 && r.troughAfterOne === '{"clover":1}', 'peckish animal did not eat one portion (f ' + r.afterEat + ', trough ' + r.troughAfterOne + ')');
       H.assert(r.cooldownHolds < 10, 'the animal ate twice without waiting (f ' + r.cooldownHolds + ')');
       H.assert(r.fullDoesNotEat, 'a well-fed animal ate from the trough');
       H.assert(g.errors.length === 0, 'page errors: ' + g.errors[0]);
@@ -98,7 +98,7 @@ module.exports = () => [
         S.xp.barn = 490; const api = RPGSanctuaries, grove = SANCTUARY_ZONES.grove;
         S.sanctuaries.active = 'grove'; api.buy(ANI.findIndex(a => a.id === grove.species[0]));
         const ga = () => S.sanctuaries.zones.grove.animals[0];
-        S.inv.hay = 1; S.sanctuaries.active = 'meadow'; api.dropFood('meadow', 'hay');
+        S.inv.clover = 1; S.sanctuaries.active = 'meadow'; api.dropFood('meadow', 'clover');
         ga().f = 10; ga().ea = 0; api.tick();
         const ignoredOtherZone = ga().f < 10;
         S.inv.hay = 1; api.dropFood('grove', 'hay'); ga().f = 10; ga().ea = 0; api.tick();
@@ -106,7 +106,7 @@ module.exports = () => [
       });
       H.assert(r.ignoredOtherZone, 'a Grove animal ate from the Meadow trough');
       H.assert(r.ateOwn, 'a Grove animal did not eat from its own trough');
-      H.assert(r.meadowKept === '{"hay":1}', 'the Meadow trough changed: ' + r.meadowKept);
+      H.assert(r.meadowKept === '{"clover":1}', 'the Meadow trough changed: ' + r.meadowKept);
       H.assert(g.errors.length === 0, 'page errors: ' + g.errors[0]);
       await g.ctx.close(); } },
   { name: 'sanctuary.feed.herb-dropped-on-a-sick-animal-cures-it', run: async t => {
@@ -140,12 +140,66 @@ module.exports = () => [
       const r = await p.evaluate(() => {
         const z = S.sanctuaries.zones.meadow, arr = z.animals, a0 = arr[0];
         RPGSanctuaries.migrate(); RPGSanctuaries.buildStatus(); RPGSanctuaries.migrate();
-        S.inv.hay = 1; RPGSanctuaries.dropFood('meadow', 'hay'); saveNow();
+        S.inv.clover = 1; RPGSanctuaries.dropFood('meadow', 'clover'); saveNow();
         const saved = JSON.parse(localStorage.getItem(slotKey(activeSaveSlot))).sanctuaries.zones.meadow;
         return { sameArray: z.animals === arr, sameAnimal: z.animals[0] === a0, trough: JSON.stringify(saved.trough), fed: typeof saved.animals[0].f };
       });
       H.assert(r.sameArray && r.sameAnimal, 'migrating again replaced the animal objects (old references go stale)');
-      H.assert(r.trough === '{"hay":1}' && r.fed === 'number', 'the trough or the animal hunger is not written to the save (' + r.trough + ', ' + r.fed + ')');
+      H.assert(r.trough === '{"clover":1}' && r.fed === 'number', 'the trough or the animal hunger is not written to the save (' + r.trough + ', ' + r.fed + ')');
+      H.assert(g.errors.length === 0, 'page errors: ' + g.errors[0]);
+      await g.ctx.close(); } },
+  { name: 'sanctuary.feed.diets-restrict-trough-and-eating', run: async t => {
+      const g = await open(t);
+      const r = await g.page.evaluate(() => {
+        const api = RPGSanctuaries;
+        // 1. Zone with only a sheep (herbivore) rejects meat and spends nothing
+        S.sanctuaries.zones.meadow.animals = [];
+        api.buy(ANI.findIndex(a => a.id === 'sheep'));
+        S.inv.meat = 2;
+        const rejectedMeat = api.dropFood('meadow', 'meat') === false && inv('meat') === 2;
+        // 2. Herbivore ignores meat in trough, eats hay (preferred)
+        const sheep = S.sanctuaries.zones.meadow.animals[0];
+        S.sanctuaries.zones.meadow.trough = { meat: 1 };
+        sheep.f = 10; sheep.ea = 0; api.tick();
+        const herbivoreIgnoredMeat = sheep.f < 10 && S.sanctuaries.zones.meadow.trough.meat === 1;
+        // 3. Carnivore (moon_fox) ignores hay, eats meat
+        S.xp.barn = 490; S.sanctuaries.active = 'grove';
+        api.buy(ANI.findIndex(a => a.id === 'moon_fox'));
+        const fox = S.sanctuaries.zones.grove.animals[0];
+        S.sanctuaries.zones.grove.trough = { hay: 1 };
+        fox.f = 10; fox.ea = 0; api.tick();
+        const carnivoreIgnoredHay = fox.f < 10 && S.sanctuaries.zones.grove.trough.hay === 1;
+        S.inv.meat = 2;
+        const acceptedMeat = api.dropFood('grove', 'meat') === true;
+        fox.f = 10; fox.ea = 0; api.tick();
+        const carnivoreAteMeat = fox.f > 40;
+        // 4. Bee eats only clover
+        S.sanctuaries.zones.grove.animals = [];
+        api.buy(ANI.findIndex(a => a.id === 'bee'));
+        const bee = S.sanctuaries.zones.grove.animals[0];
+        S.sanctuaries.zones.grove.trough = { hay: 1, corn: 1 };
+        bee.f = 10; bee.ea = 0; api.tick();
+        const beeIgnoredOthers = bee.f < 10;
+        S.inv.clover = 1; api.dropFood('grove', 'clover');
+        bee.f = 10; bee.ea = 0; api.tick();
+        const beeAteClover = bee.f > 40;
+        // 5. Preferred food gives larger mood gain than non-preferred food
+        sheep.f = 10; sheep.m = 20; sheep.ea = 0;
+        S.sanctuaries.zones.meadow.trough = { hay: 1 };
+        api.tick();
+        const moodAfterPref = sheep.m;
+        sheep.f = 10; sheep.m = 20; sheep.ea = 0;
+        S.sanctuaries.zones.meadow.trough = { clover: 1 };
+        api.tick();
+        const moodAfterNonPref = sheep.m;
+        return { rejectedMeat, herbivoreIgnoredMeat, carnivoreIgnoredHay, acceptedMeat, carnivoreAteMeat, beeIgnoredOthers, beeAteClover, moodAfterPref, moodAfterNonPref };
+      });
+      H.assert(r.rejectedMeat, 'herbivore-only zone should reject meat without spending it');
+      H.assert(r.herbivoreIgnoredMeat, 'herbivore ate meat from trough');
+      H.assert(r.carnivoreIgnoredHay, 'carnivore ate hay from trough');
+      H.assert(r.acceptedMeat && r.carnivoreAteMeat, 'carnivore did not accept or eat meat');
+      H.assert(r.beeIgnoredOthers && r.beeAteClover, 'bee should eat only clover');
+      H.assert(r.moodAfterPref > r.moodAfterNonPref, 'preferred food should give larger mood gain (' + r.moodAfterPref + ' vs ' + r.moodAfterNonPref + ')');
       H.assert(g.errors.length === 0, 'page errors: ' + g.errors[0]);
       await g.ctx.close(); } },
 ];
