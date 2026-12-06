@@ -2146,10 +2146,12 @@ Object.assign(VIEWS,{
     if(Math.random()<Math.min(1,.5+.08*S.up.bin))S.inv.manure=inv('manure')+q;
     addXp('barn',3+Math.max(0,ANI.indexOf(species))*2);animal.at=Date.now();animal.d=aDur(species);animal.m=Math.max(0,(animal.m||50)-10);SFX.harvest();save();render();return true;
   }
-  function breedSanctuaryAnimals(id){
-    const zone=api.migrate().zones[zoneFor(id).id],slot=openSlot({...zone,id});
-    if(!S.sanctuaries.built||!api.isUnlocked(id)||slot<0)return false;
-    const parents=zone.animals.filter(animal=>!animal.baby&&!animal.breedUntil).find((animal,index,animals)=>animals.slice(index+1).some(other=>other.t===animal.t));
+  function breedSanctuaryAnimals(id,slot){
+    const zone=api.migrate().zones[zoneFor(id).id],open=openSlot({...zone,id});
+    if(!S.sanctuaries.built||!api.isUnlocked(id)||open<0)return false;
+    const adults=zone.animals.filter(animal=>!animal.baby&&!animal.breedUntil);
+    const target=slot!=null?animalAt(zone,slot):null;
+    const parents=target&&!target.baby&&!target.breedUntil?(adults.some(other=>other!==target&&other.t===target.t)?target:null):adults.find((animal,index,animals)=>animals.slice(index+1).some(other=>other.t===animal.t));
     if(!parents||inv('clover')<2)return false;
     const species=ANI[parents.t];S.inv.clover-=2;parents.breedUntil=Date.now()+30000;say('Breeding started for '+species.n+' (30s)...');SFX.coin();save();render();return true;
   }
@@ -2210,7 +2212,7 @@ Object.assign(VIEWS,{
     const s=api.migrate(),sel=ui.menu;if(!sel||sel.zone!==s.active)return false;
     const zone=s.zones[sel.zone],animal=animalAt(zone,sel.slot);if(!animal)return false;
     if(kind==='pet'){petA(bst(animal));save();render();return true}
-    if(kind==='breed'){ui.menu=null;if(!breedSanctuaryAnimals(sel.zone)){say('Breeding needs two matching adults, two Clover, and an empty sanctuary position.');SFX.err()}return true}
+    if(kind==='breed'){ui.menu=null;if(!breedSanctuaryAnimals(sel.zone,sel.slot)){say('Breeding needs two matching adults, two Clover, and an empty sanctuary position.');SFX.err()}return true}
     if(kind==='sell')return sellSanctuaryAnimal(sel.zone,sel.slot);
     return false;
   }
