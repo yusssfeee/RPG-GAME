@@ -225,7 +225,7 @@ function hydrateCampaign(n){let x=freshCampaign(),raw=readSlot(n);try{const o=JS
    the source of truth for the side-lab experience.  The old barn is intentionally
    retained for now so the base game's existing screens stay untouched. */
 const SANCTUARY_ZONES={
-  meadow:{id:'meadow',name:'Sunny Meadow',unlockLevel:1,baseCapacity:4,species:['chicken','sheep','duck','cow'],multiplier:1,bonusDrops:[],positions:[{x:18,y:68},{x:38,y:54},{x:58,y:70},{x:78,y:48},{x:25,y:35},{x:50,y:35},{x:73,y:78},{x:86,y:68},{x:12,y:45},{x:46,y:82},{x:65,y:26},{x:88,y:30}]},
+  meadow:{id:'meadow',name:'Sunny Meadow',unlockLevel:1,baseCapacity:4,species:['chicken','sheep','duck','cow'],multiplier:1,bonusDrops:[],positions:[{x:16,y:68},{x:36,y:54},{x:56,y:70},{x:66,y:48},{x:22,y:34},{x:46,y:34},{x:68,y:78},{x:74,y:66},{x:12,y:45},{x:42,y:82},{x:60,y:26},{x:72,y:28}]},
   paddock:{id:'paddock',name:'Rolling Paddock',unlockLevel:4,baseCapacity:6,species:['horse','donkey','llama','turkey'],multiplier:1.15,bonusDrops:[{id:'hay',chance:.2},{id:'feather',chance:.15}],positions:[{x:16,y:70},{x:38,y:46},{x:62,y:72},{x:82,y:44},{x:28,y:28},{x:58,y:30}]},
   grove:{id:'grove',name:'Whispering Grove',unlockLevel:8,baseCapacity:6,species:['goat','rabbit','bee','moon_fox','wisp_deer'],multiplier:1.25,bonusDrops:[{id:'honey',chance:.2},{id:'herb',chance:.2}],positions:[{x:20,y:72},{x:46,y:50},{x:72,y:68},{x:30,y:32},{x:62,y:28},{x:84,y:42}]},
   crystal:{id:'crystal',name:'Crystal Hollow',unlockLevel:16,baseCapacity:6,species:['prism_drake','star_owl'],multiplier:1.5,bonusDrops:[{id:'crystal',chance:.25},{id:'moon_dust',chance:.18},{id:'starlight_essence',chance:.1}],positions:[{x:16,y:66},{x:41,y:40},{x:68,y:70},{x:82,y:36},{x:30,y:25},{x:56,y:28}]},
