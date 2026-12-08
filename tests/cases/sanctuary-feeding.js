@@ -221,6 +221,7 @@ module.exports = () => [
       const br = await p.evaluate(() => {
         const api = RPGSanctuaries;
         api.buy(0); // second chicken
+        S.sanctuaries.zones.meadow.animals.forEach(a => delete a.baby);
         S.inv.clover = 2;
         const beforeN = S.sanctuaries.zones.meadow.animals.length;
         const ok = api.breed ? api.breed('meadow') : false;
@@ -317,7 +318,8 @@ module.exports = () => [
         window.__testEl = document.querySelector('.sanctuary-animal');
         return { left0: window.__testEl.style.left, top0: window.__testEl.style.top };
       });
-      await p.waitForTimeout(900);
+      // the walk loop pauses 2-5 s before the first move: poll up to 8 s instead of a fixed 900 ms
+      for (let i = 0; i < 32; i++) { const cur = await p.evaluate(() => { const e = document.querySelector('.sanctuary-animal'); return e.style.left + '|' + e.style.top; }); if (cur !== w.left0 + '|' + w.top0) break; await p.waitForTimeout(250); }
       const w2 = await p.evaluate(() => {
         const el = document.querySelector('.sanctuary-animal');
         return { sameEl: el === window.__testEl, left1: el.style.left, top1: el.style.top };

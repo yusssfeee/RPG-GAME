@@ -101,6 +101,18 @@
       "file": "scripts/012-anon.js"
     },
     {
+      "n": 94,
+      "tag": "style",
+      "attrs": " id=\"sanctuary-lab-style\"",
+      "file": "styles/012-sanctuary-lab-style.css"
+    },
+    {
+      "n": 95,
+      "tag": "script",
+      "attrs": " id=\"sanctuary-lab-ui\"",
+      "file": "scripts/013-sanctuary-lab-ui.js"
+    },
+    {
       "n": 13,
       "tag": "script",
       "attrs": " id=\"rpg-game-enhancements\"",
@@ -609,6 +621,12 @@
       "tag": "script",
       "attrs": " id=\"rpg-item-tooltip-fix-v2\"",
       "file": "scripts/093-rpg-item-tooltip-fix-v2.js"
+    },
+    {
+      "n": 96,
+      "tag": "script",
+      "attrs": " id=\"sanctuary-lab-render-hook\"",
+      "file": "scripts/095-sanctuary-lab-render-hook.js"
     }
   ],
   "blobs": [
@@ -2719,6 +2737,338 @@
     {
       "name": "b0527.png",
       "mime": "image/png"
+    },
+    {
+      "name": "b0528.webp",
+      "mime": "image/webp"
+    },
+    {
+      "name": "b0529.webp",
+      "mime": "image/webp"
+    },
+    {
+      "name": "b0530.webp",
+      "mime": "image/webp"
+    },
+    {
+      "name": "b0531.webp",
+      "mime": "image/webp"
+    },
+    {
+      "name": "b0532.webp",
+      "mime": "image/webp"
+    },
+    {
+      "name": "b0533.webp",
+      "mime": "image/webp"
+    },
+    {
+      "name": "b0534.webp",
+      "mime": "image/webp"
+    },
+    {
+      "name": "b0535.webp",
+      "mime": "image/webp"
+    },
+    {
+      "name": "b0536.webp",
+      "mime": "image/webp"
+    },
+    {
+      "name": "b0537.webp",
+      "mime": "image/webp"
+    },
+    {
+      "name": "b0538.webp",
+      "mime": "image/webp"
+    },
+    {
+      "name": "b0539.webp",
+      "mime": "image/webp"
+    },
+    {
+      "name": "b0540.webp",
+      "mime": "image/webp"
+    },
+    {
+      "name": "b0541.webp",
+      "mime": "image/webp"
+    },
+    {
+      "name": "b0542.webp",
+      "mime": "image/webp"
+    },
+    {
+      "name": "b0543.webp",
+      "mime": "image/webp"
+    },
+    {
+      "name": "b0544.webp",
+      "mime": "image/webp"
+    },
+    {
+      "name": "b0545.webp",
+      "mime": "image/webp"
+    },
+    {
+      "name": "b0546.webp",
+      "mime": "image/webp"
+    },
+    {
+      "name": "b0547.webp",
+      "mime": "image/webp"
+    },
+    {
+      "name": "b0548.webp",
+      "mime": "image/webp"
+    },
+    {
+      "name": "b0549.webp",
+      "mime": "image/webp"
+    },
+    {
+      "name": "b0550.webp",
+      "mime": "image/webp"
+    },
+    {
+      "name": "b0551.webp",
+      "mime": "image/webp"
+    },
+    {
+      "name": "b0552.webp",
+      "mime": "image/webp"
+    },
+    {
+      "name": "b0553.webp",
+      "mime": "image/webp"
+    },
+    {
+      "name": "b0554.webp",
+      "mime": "image/webp"
+    },
+    {
+      "name": "b0555.webp",
+      "mime": "image/webp"
+    },
+    {
+      "name": "b0556.webp",
+      "mime": "image/webp"
+    },
+    {
+      "name": "b0557.webp",
+      "mime": "image/webp"
+    },
+    {
+      "name": "b0558.webp",
+      "mime": "image/webp"
+    },
+    {
+      "name": "b0559.webp",
+      "mime": "image/webp"
+    },
+    {
+      "name": "b0560.webp",
+      "mime": "image/webp"
+    },
+    {
+      "name": "b0561.webp",
+      "mime": "image/webp"
+    },
+    {
+      "name": "b0562.webp",
+      "mime": "image/webp"
+    },
+    {
+      "name": "b0563.webp",
+      "mime": "image/webp"
+    },
+    {
+      "name": "b0564.webp",
+      "mime": "image/webp"
+    },
+    {
+      "name": "b0565.webp",
+      "mime": "image/webp"
+    },
+    {
+      "name": "b0566.webp",
+      "mime": "image/webp"
+    },
+    {
+      "name": "b0567.webp",
+      "mime": "image/webp"
+    },
+    {
+      "name": "b0568.webp",
+      "mime": "image/webp"
+    },
+    {
+      "name": "b0569.webp",
+      "mime": "image/webp"
+    },
+    {
+      "name": "b0570.webp",
+      "mime": "image/webp"
+    },
+    {
+      "name": "b0571.webp",
+      "mime": "image/webp"
+    },
+    {
+      "name": "b0572.webp",
+      "mime": "image/webp"
+    },
+    {
+      "name": "b0573.webp",
+      "mime": "image/webp"
+    },
+    {
+      "name": "b0574.webp",
+      "mime": "image/webp"
+    },
+    {
+      "name": "b0575.webp",
+      "mime": "image/webp"
+    },
+    {
+      "name": "b0576.webp",
+      "mime": "image/webp"
+    },
+    {
+      "name": "b0577.webp",
+      "mime": "image/webp"
+    },
+    {
+      "name": "b0578.webp",
+      "mime": "image/webp"
+    },
+    {
+      "name": "b0579.webp",
+      "mime": "image/webp"
+    },
+    {
+      "name": "b0580.webp",
+      "mime": "image/webp"
+    },
+    {
+      "name": "b0581.webp",
+      "mime": "image/webp"
+    },
+    {
+      "name": "b0582.webp",
+      "mime": "image/webp"
+    },
+    {
+      "name": "b0583.webp",
+      "mime": "image/webp"
+    },
+    {
+      "name": "b0584.webp",
+      "mime": "image/webp"
+    },
+    {
+      "name": "b0585.webp",
+      "mime": "image/webp"
+    },
+    {
+      "name": "b0586.webp",
+      "mime": "image/webp"
+    },
+    {
+      "name": "b0587.webp",
+      "mime": "image/webp"
+    },
+    {
+      "name": "b0588.webp",
+      "mime": "image/webp"
+    },
+    {
+      "name": "b0589.webp",
+      "mime": "image/webp"
+    },
+    {
+      "name": "b0590.webp",
+      "mime": "image/webp"
+    },
+    {
+      "name": "b0591.webp",
+      "mime": "image/webp"
+    },
+    {
+      "name": "b0592.webp",
+      "mime": "image/webp"
+    },
+    {
+      "name": "b0593.webp",
+      "mime": "image/webp"
+    },
+    {
+      "name": "b0594.webp",
+      "mime": "image/webp"
+    },
+    {
+      "name": "b0595.webp",
+      "mime": "image/webp"
+    },
+    {
+      "name": "b0596.webp",
+      "mime": "image/webp"
+    },
+    {
+      "name": "b0597.webp",
+      "mime": "image/webp"
+    },
+    {
+      "name": "b0598.webp",
+      "mime": "image/webp"
+    },
+    {
+      "name": "b0599.webp",
+      "mime": "image/webp"
+    },
+    {
+      "name": "b0600.webp",
+      "mime": "image/webp"
+    },
+    {
+      "name": "b0601.webp",
+      "mime": "image/webp"
+    },
+    {
+      "name": "b0602.webp",
+      "mime": "image/webp"
+    },
+    {
+      "name": "b0603.webp",
+      "mime": "image/webp"
+    },
+    {
+      "name": "b0604.webp",
+      "mime": "image/webp"
+    },
+    {
+      "name": "b0605.webp",
+      "mime": "image/webp"
+    },
+    {
+      "name": "b0606.webp",
+      "mime": "image/webp"
+    },
+    {
+      "name": "b0607.webp",
+      "mime": "image/webp"
+    },
+    {
+      "name": "b0608.webp",
+      "mime": "image/webp"
+    },
+    {
+      "name": "b0609.webp",
+      "mime": "image/webp"
+    },
+    {
+      "name": "b0610.webp",
+      "mime": "image/webp"
     }
   ]
 }

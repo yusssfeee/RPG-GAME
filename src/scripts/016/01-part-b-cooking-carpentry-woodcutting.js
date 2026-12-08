@@ -94,8 +94,20 @@ const EXTRA_DISH=[
  {id:'d_cloversalad',n:'Clover Salad',ic:'clover',l:2,xp:12,heal:26,v:30,r:[['clover',2],['egg',1]],buff:'spd',dur:240},
  {id:'d_hunterstew',n:"Hunter's Stew",ic:'meat',l:4,xp:16,heal:64,v:48,r:[['@meat',1],['corn',1],['herb',1]],buff:'atk',dur:240},
  {id:'d_guardiansoup',n:'Guardian Soup',ic:'spr:bucket',l:5,xp:19,heal:82,v:58,r:[['@fish',1],['milk',1],['clover',1]],buff:'def',dur:240},
- {id:'d_luckybites',n:'Lucky Herb Bites',ic:'clover',l:6,xp:22,heal:42,v:60,r:[['honey',1],['egg',1],['clover',2]],buff:'crit',dur:240}
+ {id:'d_luckybites',n:'Lucky Herb Bites',ic:'clover',l:6,xp:22,heal:42,v:60,r:[['honey',1],['egg',1],['clover',2]],buff:'crit',dur:240},
+ {id:'f_mixedfeed',n:'Mixed Barn Feed',ic:'feed:mixed',col:'#e6c15a',l:1,xp:10,heal:0,v:20,r:[['hay',1],['clover',1],['corn',1]]},
+ {id:'f_meatfeed',n:'Cooked Meat Feed',ic:'feed:meat',col:'#d96b43',l:2,xp:12,heal:0,v:28,r:[['meat',1],['corn',1]]},
+ {id:'f_crystalfeed',n:'Crystal Feed',ic:'feed:crystal',col:'#7be0ff',l:4,xp:18,heal:0,v:55,r:[['crystal',1],['meat',1],['herb',1]]},
+ {id:'f_emberfeed',n:'Ember Feed',ic:'feed:ember',col:'#ff7a45',l:6,xp:24,heal:0,v:75,r:[['rune',1],['mana',1],['corn',1]]},
+ {id:'f_clovercake',n:'Clover Cake',ic:'feed:clover',col:'#8be66b',l:2,xp:14,heal:0,v:26,r:[['clover',2],['honey',1]]},
+ {id:'f_grilledcorn',n:'Grilled Corn',ic:'feed:corn',col:'#ffd24c',l:1,xp:11,heal:0,v:22,r:[['corn',2]]}
 ];
+P['feed:mixed']=()=>'<svg viewBox="0 0 32 32"><path d="M5 17h22l-3 9H8z" fill="#9c6b3b" stroke="#241a35" stroke-width="2"/><circle cx="12" cy="14" r="4" fill="#f2c14e"/><circle cx="20" cy="14" r="4" fill="#7be08a"/><circle cx="16" cy="11" r="4" fill="#ffe98a"/></svg>';
+P['feed:meat']=()=>'<svg viewBox="0 0 32 32"><ellipse cx="16" cy="18" rx="11" ry="7" fill="#d96b43" stroke="#241a35" stroke-width="2"/><ellipse cx="14" cy="17" rx="6" ry="3" fill="#ff9e80"/><circle cx="23" cy="18" r="2.5" fill="#fff5e6"/></svg>';
+P['feed:crystal']=()=>'<svg viewBox="0 0 32 32"><path d="M5 18h22l-3 8H8z" fill="#2d356d" stroke="#241a35" stroke-width="2"/><polygon points="16,5 22,15 16,19 10,15" fill="#7be0ff" stroke="#241a35" stroke-width="1.5"/></svg>';
+P['feed:ember']=()=>'<svg viewBox="0 0 32 32"><path d="M5 18h22l-3 8H8z" fill="#542d2d" stroke="#241a35" stroke-width="2"/><path d="M16 5c4 5 6 8 4 12-2 2-6 2-8 0-2-4 0-7 4-12z" fill="#ff7a45" stroke="#241a35" stroke-width="1.5"/></svg>';
+P['feed:clover']=()=>'<svg viewBox="0 0 32 32"><rect x="6" y="13" width="20" height="12" rx="3" fill="#6fd45a" stroke="#241a35" stroke-width="2"/><path d="M6 17h20" stroke="#ffe98a" stroke-width="3"/><circle cx="16" cy="10" r="3" fill="#ffd24c"/></svg>';
+P['feed:corn']=()=>'<svg viewBox="0 0 32 32"><ellipse cx="16" cy="16" rx="6" ry="10" transform="rotate(-25 16 16)" fill="#ffd24c" stroke="#241a35" stroke-width="2"/><path d="M11 22c3 3 7 3 10 0" stroke="#6fd45a" stroke-width="3" fill="none"/></svg>';
 EXTRA_DISH.forEach(d=>{DISH.push(d);addMat(d.id,d.n,d.ic,d.col||null,d.v)});
 const COOK_BUFF_LABEL={grow:'New crops grow 50% faster',spd:'Attack speed +30%',atk:'Attack power +35%',def:'Defense +8',crit:'Critical chance +20%'};
 const cookBuffLabel=d=>d&&d.buff?(COOK_BUFF_LABEL[d.buff]||'Temporary boost'):'';
@@ -135,7 +147,8 @@ function finishCook(flip){
 }
 VIEWS.cook=()=>{
   if(!ck.sel)ck.sel=DISH[0].id;const sel=DISH.find(x=>x.id===ck.sel);
-  const list=DISH.map(d=>{const ok=L('cook')>=d.l;return '<button class="v4r'+(d.id===ck.sel?' on':'')+(ok?'':' dim')+'" data-v4="cksel" data-i="'+d.id+'">'+icon(d.ic,d.col||null)+'<div><b>'+d.n+'</b> <small style="display:inline">Heals '+Math.round(d.heal*(1+.03*L('cook')))+' · own ×'+inv(d.id)+(d.buff?' · '+cookBuffLabel(d):'')+'</small><small>'+(ok?d.r.map(([id,n])=>'<span class="'+(haveR(id,n)?'yes':'no')+'">'+n+' '+nmR(id)+' <em>(have '+haveN(id)+')</em></span>').join(' · '):'Requires Cooking level '+d.l)+'</small></div></button>'}).join('');
+  const icR=id=>{const k=id.startsWith('@')?id.slice(1):id,m=MATS[k];return icon(m?m.ic:k,m?m.col:null)};
+  const list=DISH.map(d=>{const ok=L('cook')>=d.l;return '<button class="v4r'+(d.id===ck.sel?' on':'')+(ok?'':' dim')+'" data-v4="cksel" data-i="'+d.id+'">'+icon(d.ic,d.col||null)+'<div><b>'+d.n+'</b> <small style="display:inline">Heals '+Math.round(d.heal*(1+.03*L('cook')))+' · own ×'+inv(d.id)+(d.buff?' · '+cookBuffLabel(d):'')+'</small><small>'+(ok?'<span class="cook-ings">'+d.r.map(([id,n])=>'<span class="cook-ing '+(haveR(id,n)?'yes':'no')+'">'+icR(id)+'<em>'+haveN(id)+'/'+n+'</em><span class="cook-tip"><b>'+nmR(id)+'</b><small>Have '+haveN(id)+' \u00b7 Need '+n+'</small></span></span>').join('')+'</span>':'Requires Cooking level '+d.l)+'</small></div></button>'}).join('');
   return skillBar('cook')+'<div class="v4pan" id="v4pan"><div class="flame"></div><span class="dish">'+icon(sel.ic,sel.col||null)+'</span><i class="steam"></i><i class="steam"></i><i class="steam"></i><i class="steam"></i><div class="res" id="v4ckres"></div></div>'
    +'<div class="v4mt"><i class="zn stir" style="left:24%;width:17%"></i><i class="zn flip" style="left:62%;width:24%"></i><i class="mk" id="v4ckmk" style="left:0"></i></div><div id="v4ckbar" hidden></div>'
    +'<button class="btn full" id="v4ckgo" data-v4="ckgo">Cook</button><p class="h">Press Cook, then tap <b>Flip now!</b> while the marker is inside the green zone for a perfect double portion. Wait too long and the food burns. Cooked dishes heal you in Adventuring.</p>'
@@ -173,15 +186,27 @@ eat=function(){
 };
 const _cookViewBase=VIEWS.cook;
 VIEWS.cook=function(){
+ const sub=window.__cookSubTab||'meals';
+ const tabs='<div class="sanctuary-tabs" style="margin-bottom:8px"><button class="btn '+(sub==='meals'?'':'alt')+'" data-cook-sub="meals">\u{1F373} Meals</button><button class="btn '+(sub==='feed'?'':'alt')+'" data-cook-sub="feed">\u{1F43E} Animal Feed</button></div>';
+ const all=DISH.slice();DISH.length=0;
+ all.filter(d=>sub==='feed'?d.id.startsWith('f_'):!d.id.startsWith('f_')).forEach(d=>DISH.push(d));
+ if(DISH.length&&!DISH.some(d=>d.id===ck.sel))ck.sel=DISH[0].id;
  let html=_cookViewBase();
+ DISH.length=0;all.forEach(d=>DISH.push(d));
  html=html.replace('class="v4pan"','class="v4pan v4cook-sim"');
- html=html.replace('<div class="ttl">Recipes</div>', '<div class="v4steps"><span>1 · Prepare</span><span>2 · Stir in gold</span><span>3 · Flip in green</span></div><div class="ttl">Recipes</div>');
+ html=html.replace('<div class="ttl">Recipes</div>', '<div class="v4steps"><span>1 \u00b7 Prepare</span><span>2 \u00b7 Stir in gold</span><span>3 \u00b7 Flip in green</span></div><div class="ttl">'+(sub==='feed'?'\u{1F43E} Animal Feed Recipes':'Recipes')+'</div>');
+ if(sub==='feed'){
+  const ownedFeed=all.filter(d=>d.id.startsWith('f_')&&inv(d.id)>0);
+  const bagHtml='<div class="ttl">Prepared Animal Feed \u00b7 '+ownedFeed.reduce((n,d)=>n+inv(d.id),0)+'</div><div class="v4food-grid">'+(ownedFeed.length?ownedFeed.map(d=>'<div class="v4food">'+icon(d.ic,d.col||null)+'<div class="meta"><b>'+d.n+' \u00d7'+inv(d.id)+'</b><small>Slows hunger drain in Barn</small></div></div>').join(''):'<span class="h">Cook animal feed to use in the Barn.</span>')+'</div>';
+  return tabs+html+bagHtml;
+ }
  const now=Date.now(),buffs=[['atk','Attack'],['def','Defense'],['spd','Speed'],['crit','Critical'],['grow','Crop growth']].filter(([k])=>(Number(S.buff&&S.buff[k])||0)>now);
- const buffHtml='<div class="ttl">Active meal buffs</div><div class="v4buffs">'+(buffs.length?buffs.map(([k,label])=>'<span class="v4buffchip">'+label+'<small>'+COOK_BUFF_LABEL[k]+' · '+Math.ceil((S.buff[k]-now)/60000)+' min left</small></span>').join(''):'<span class="h">No active meal buffs. Eat a prepared dish to gain a temporary boost.</span>')+'</div>';
- const owned=DISH.filter(d=>inv(d.id)>0);
- const foodHtml='<div class="ttl">Prepared food · '+owned.reduce((n,d)=>n+inv(d.id),0)+' portions</div><div class="v4food-grid">'+(owned.length?owned.map(d=>'<div class="v4food">'+icon(d.ic,d.col||null)+'<div class="meta"><b>'+d.n+' ×'+inv(d.id)+'</b><small>'+(d.heal?'+'+Math.round(d.heal*(1+.03*L('cook')))+' HP':'No healing')+(d.buff?' · '+cookBuffLabel(d)+' · '+Math.ceil(d.dur/60)+' min':'')+'</small></div><button class="btn alt" data-v4="ckeat" data-i="'+d.id+'">Use</button></div>').join(''):'<span class="h">Your prepared meals will appear here. Cook a recipe to build your food bag.</span>')+'</div>';
- return html+buffHtml+foodHtml;
+ const buffHtml='<div class="ttl">Active meal buffs</div><div class="v4buffs">'+(buffs.length?buffs.map(([k,label])=>'<span class="v4buffchip">'+label+'<small>'+COOK_BUFF_LABEL[k]+' \u00b7 '+Math.ceil((S.buff[k]-now)/60000)+' min left</small></span>').join(''):'<span class="h">No active meal buffs. Eat a prepared dish to gain a temporary boost.</span>')+'</div>';
+ const owned=DISH.filter(d=>!d.id.startsWith('f_')&&inv(d.id)>0);
+ const foodHtml='<div class="ttl">Prepared food \u00b7 '+owned.reduce((n,d)=>n+inv(d.id),0)+' portions</div><div class="v4food-grid">'+(owned.length?owned.map(d=>'<div class="v4food">'+icon(d.ic,d.col||null)+'<div class="meta"><b>'+d.n+' \u00d7'+inv(d.id)+'</b><small>'+(d.heal?'+'+Math.round(d.heal*(1+.03*L('cook')))+' HP':'No healing')+(d.buff?' \u00b7 '+cookBuffLabel(d)+' \u00b7 '+Math.ceil(d.dur/60)+' min':'')+'</small></div><button class="btn alt" data-v4="ckeat" data-i="'+d.id+'">Use</button></div>').join(''):'<span class="h">Your prepared meals will appear here. Cook a recipe to build your food bag.</span>')+'</div>';
+ return tabs+html+buffHtml+foodHtml;
 };
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-cook-sub]');if(b){window.__cookSubTab=b.dataset.cookSub;render()}});
 /* meat from monsters */
 const meatMobs=[[/rat/i,.6,1,2],[/wolf|fenrir|thornfang/i,.8,1,3],[/bat/i,.4,1,1],[/bear|boar/i,.8,2,3],[/orc|troll|goblin/i,.35,1,2],[/griffin|wyvern/i,.5,1,2],[/spider/i,.3,1,1]];
 FOES.forEach(f=>{DROPS[f.n]=DROPS[f.n]||[];if(DROPS[f.n].some(x=>x[0]==='meat'||x[0]==='drake_meat'))return;

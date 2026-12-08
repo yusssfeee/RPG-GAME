@@ -85,13 +85,13 @@ const hungry=p=>nowMs()>p.fe;
 V4.nextFox=nowMs()+150000;
 const foxF=()=>Math.max(.2,1-.22*Math.min(2,inv('fence'))-.2*Math.min(1,inv('gate'))-.06*(S.up.scare||0));
 function barnTick(){
+  if(S.sanctuaries&&S.sanctuaries.built)return;
   const t=nowMs();
   S.barn.forEach((p,i)=>{if(!p)return;bInit(p);
     const stuck=hungry(p)||p.sick||p.fox;
     if(stuck&&aProg(p)<1)p.at+=1000;
-    p.m=Math.max(0,Math.min(100,p.m-(hungry(p)?.35:.06)));
-    if(hungry(p)&&!V4.seen.has('h'+i+':'+p.fe)){V4.seen.add('h'+i+':'+p.fe);if(i<cap())note('text','🌾 <b>'+aInfo(p).n+'</b> is hungry. Feed it in the Barn.',0,'#ffd778')}
-    if(!p.sick&&p.m<25&&Math.random()<.015){p.sick=true;note('text','🤒 <b>'+aInfo(p).n+'</b> fell sick. A Healing Herb will cure it.',0,'#ff8a7a')}
+    p.m=Math.max(0,Math.min(100,p.m-(hungry(p)?.15:.03)));
+    if(!p.sick&&p.m<20&&Math.random()<.004){p.sick=true;note('text','🤒 <b>'+aInfo(p).n+'</b> fell sick. A Healing Herb will cure it.',0,'#ff8a7a')}
     if(p.fox&&t>p.foxEnd){p.fox=false;p.m=Math.max(0,p.m-35);note('text','🦊 The fox scared your <b>'+aInfo(p).n+'</b>!',0,'#ff8a7a');try{SFX.err()}catch(_){}}
   });
   if(t>V4.nextFox){

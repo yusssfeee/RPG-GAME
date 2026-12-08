@@ -165,7 +165,7 @@ setInterval(()=>{
   if(!$('intro').hidden||document.getElementById('v4cls'))return;
   const readyP=[],readyA=[];
   S.plots.forEach((p,i)=>{if(p.open&&p.c>=0&&prog(p)>=1){const k='p'+i+':'+p.at;if(!seen.has(k)){seen.add(k);readyP.push(CROPS[p.c].n)}}});
-  S.barn.forEach((p,i)=>{if(p&&i<cap()&&aProg(p)>=1){const k='a'+i+':'+p.at;if(!seen.has(k)){seen.add(k);readyA.push(ANI[p.t]?ANI[p.t].n:'Animal')}}});
+  S.barn.forEach((p,i)=>{const k='a'+i;if(!p||p.baby||aProg(p)<1){seen.delete(k);return}if(i<cap()&&!seen.has(k)){seen.add(k);readyA.push(ANI[p.t]?ANI[p.t].n:'Animal')}});
   if(readyP.length)note('text','🌱 <b>'+readyP.length+'</b> crop'+(readyP.length>1?'s':'')+' ready to harvest: '+[...new Set(readyP)].join(', ')+'.',0,'#7dffb0');
   if(readyA.length)note('text','🐾 <b>'+readyA.length+'</b> animal'+(readyA.length>1?'s':'')+' ready to collect: '+[...new Set(readyA)].join(', ')+'.',0,'#ffd778');
   (S.cv.runs||[]).forEach(r=>{const k='c'+r.t0;if(Date.now()>=r.t0+r.dur*1000&&!seen.has(k)){seen.add(k);const rt=window.__cv&&window.__cv.CVR.find(x=>x.id===r.r);note('text','🐪 Caravan returned from <b>'+(rt?rt.n:'the road')+'</b>. Collect the haul in Trade.',0,'#ffb35a')}});
