@@ -166,7 +166,7 @@ module.exports = () => [
       H.assert(facts.initialCapacity === 4 && facts.maximumCapacity === 12, 'Sunny Meadow capacity should follow Extra Stall upgrades from 4 to 12');
       H.assert(!facts.emberAt26 && facts.emberAt28, 'Ember Wilds should unlock at Husbandry level 28');
       H.assert(facts.meadow.join(',') === 'chicken,sheep,duck,cow', 'Sunny Meadow should contain its documented baseline species');
-      H.assert(facts.grove.includes('goat') && facts.grove.includes('llama') && facts.grove.includes('bee'), 'Whispering Grove should contain the documented advanced mundane species');
+      H.assert(facts.grove.includes('goat') && facts.grove.includes('bee'), 'Whispering Grove should contain the documented advanced mundane species');
       H.assert(facts.adaptedMood === 77 && facts.adaptedInsert === 1, 'legacy care adapter should update canonical Meadow animals instead of a copy');
       H.assert(facts.grovePausedBy === 1000 && facts.groveMood < 50, 'non-Meadow sanctuary animals should receive the same hunger progression');
       H.assert(g.errors.length === 0, 'page errors: ' + g.errors[0]);

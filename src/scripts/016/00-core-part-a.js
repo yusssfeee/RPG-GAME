@@ -217,7 +217,7 @@ ANIART.turkey=SH+'<ellipse cx="46" cy="66" rx="24" ry="19" fill="#8a5a38"/><g fi
 ANIART.horse=SH+'<ellipse cx="54" cy="58" rx="30" ry="17" fill="#8b5a33"/><path d="M30 52L22 22l16-8 8 12z" fill="#8b5a33"/><ellipse cx="22" cy="20" rx="13" ry="9" fill="#8b5a33" transform="rotate(-25 22 20)"/><path d="M36 14q12 6 14 22" stroke="#2c1a10" stroke-width="7" fill="none"/><path d="M34 70v18M46 72v16M66 72v16M78 68v20" stroke="#6f4526" stroke-width="7" stroke-linecap="round"/><path d="M84 54q10 6 6 22" stroke="#2c1a10" stroke-width="6" fill="none"/>'+eye(18,18,3);
 ANIART.boar=ANIART.pig.split('#f6a7b8').join('#6a4b3c').split('#e98aa0').join('#3c2a22');
 ANIART.buffalo=spr100('m_bull','hue-rotate(110deg) saturate(.7) brightness(.9)');
-ANIART.peacock=spr100('m_bird');ANIART.donkey=ANIART.horse;
+ANIART.peacock=spr100('m_bird');ANIART.donkey=ANIART.horse;ANIART.turkey=ANIART.chicken;
 ANI.push(
  {id:'goose',n:'Goose',cost:95,t:35,give:['gooseegg'],extra:['feather',.6],meat:['meat',.1]},
  {id:'turkey',n:'Turkey',cost:140,t:50,give:['egg'],extra:['feather',.4],meat:['meat',.25]},
@@ -225,7 +225,8 @@ ANI.push(
  {id:'buffalo',n:'Buffalo',cost:320,t:80,give:['milk'],extra:['hide',.3],meat:['meat',.3]},
  {id:'peacock',n:'Peacock',cost:300,t:70,give:['feather'],extra:['plume',.35]},
  {id:'horse',n:'Horse',cost:520,t:100,give:['horsehair'],extra:['hide',.25]},
- {id:'donkey',n:'Donkey',cost:380,t:80,give:['milk'],extra:['hide',.2],meat:['meat',.25]}
+ {id:'donkey',n:'Donkey',cost:380,t:80,give:['milk'],extra:['hide',.2],meat:['meat',.25]},
+ {id:'turkey',n:'Turkey',cost:220,t:65,give:['feather'],extra:['egg',.35],meat:['meat',.4]}
 );
 ({chicken:.08,sheep:.15,cow:.25,duck:.1,rabbit:.2,goat:.2,pig:.3,llama:.1}),Object.entries({chicken:.08,sheep:.15,cow:.25,duck:.1,rabbit:.2,goat:.2,pig:.3,llama:.1}).forEach(([id,p])=>{const a=ANI.find(x=>x.id===id);if(a)a.meat=['meat',p]});
 ANI.slice(9).forEach((a,j)=>{const i=9+j,b=document.createElement('button');b.className='seed';b.innerHTML=mon(ANIART[a.id],'ic')+'<div>'+a.n+'</div><span>'+a.cost+' coins</span>';b.addEventListener('click',()=>{S.asel=i;try{SFX.plant()}catch(_){}save();render()});$('aseeds').appendChild(b);aEls.push(b)});
