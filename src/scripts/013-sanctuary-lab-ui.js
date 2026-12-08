@@ -248,7 +248,7 @@
     const item=chip.dataset.item;
     if(inv(item)<1){say('You have no '+foodLabel(item)+'.');SFX.err();return}
     e.preventDefault();
-    const ghost=document.createElement('div');ghost.className='pantry-ghost';ghost.textContent=chip.textContent.trim();
+    const ghost=document.createElement('div');ghost.className='pantry-ghost';const ic=chip.querySelector('.ic,img,svg');if(ic){const c=ic.cloneNode(true);c.style.width='32px';c.style.height='32px';c.style.display='block';ghost.appendChild(c);}else{ghost.textContent=foodLabel(item);}
     ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px';document.body.appendChild(ghost);
     drag={item,ghost,x:e.clientX,y:e.clientY,moved:false};
   });
