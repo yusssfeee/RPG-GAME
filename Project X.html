@@ -599,7 +599,7 @@ button:focus-visible,[role="button"]:focus-visible,.seed:focus-visible,.plot:foc
 }
 </style>
 
-</head>
+<style id="rpg-bottom-icon-size">/*xp-nav-fix3*/@media(min-width:901px){html body #rpg-sk-bottom .rsk-ic{width:50px!important;height:50px!important;flex:0 0 50px!important}html body #rpg-sk-bottom .rsk-ic svg,html body #rpg-sk-bottom .rsk-ic img{width:38px!important;height:38px!important}html body #rpg-sk-bottom .rsk-ic-core{width:100%!important;height:100%!important}html body #rpg-sk-bottom .rsk-it{min-height:76px!important}}</style></head>
 <body>
 <div id="rpg-boot" role="status" aria-live="polite"><i></i><span>Loading…</span></div>
 <script>setTimeout(function(){var c=document.getElementById("rpg-boot");if(c){c.classList.add("out");setTimeout(function(){c.remove()},500)}},20000)</script>
@@ -9385,7 +9385,7 @@ html body #sanctuary-scene.slaughter-mode,html body #sanctuary-scene.slaughter-m
     ['reb','core','Rebirth',null],
     ['pack','bag','Backpack',null]
   ];
-  const xpGains={};
+  const xpGains={};/*xp-nav-fix2*/const _fl=document.createElement('style');_fl.textContent='.rpg-xp-flash{position:fixed;z-index:90;padding:2px 6px;border-radius:10px;background:#10251b;border:1px solid #64df9a;color:#9cffbd;font-size:12px;font-weight:900;white-space:nowrap;text-shadow:0 1px 3px #000;pointer-events:none;animation:rpgBottomXp 1.6s ease-out forwards}';document.head.appendChild(_fl);function flash(key,total){try{const btn=document.querySelector('#rpg-sk-bottom .rsk-it[data-sk="'+key+'"]');if(!btn)return;const r=btn.getBoundingClientRect();const old=document.getElementById('rpg-xp-flash-'+key);if(old)old.remove();const g=document.createElement('div');g.id='rpg-xp-flash-'+key;g.className='rpg-xp-flash';g.textContent='+'+total+' XP';g.style.left=(r.left+r.width/2)+'px';g.style.top=(r.top-6)+'px';document.body.appendChild(g);setTimeout(()=>g.remove(),1700);}catch(_){}}
   const xpKeyMap={farm:'farm',fish:'fish',barn:'barn',mine:'mine',wood:'wood',combat:'fight',trade:'trade'};
   let lastSnapshot='';
   function skillProgress(k){
@@ -9395,7 +9395,7 @@ html body #sanctuary-scene.slaughter-mode,html body #sanctuary-scene.slaughter-m
     return {level:l,current:Math.max(0,x-from),need,pct:Math.max(0,Math.min(100,(x-from)/need*100))};
   }
   function paint(){
-    if(typeof icon!=='function'||typeof S==='undefined')return;
+    return;if(typeof icon!=='function'||typeof S==='undefined')return;
     const side=document.getElementById('rpg-sk-side');
     const bottom=document.getElementById('rpg-sk-bottom');
     if(!side||!bottom)return;
@@ -9441,7 +9441,7 @@ html body #sanctuary-scene.slaughter-mode,html body #sanctuary-scene.slaughter-m
     const result=oldAdd.apply(this,arguments);
     if(k&&Number(n)>0&&xpKeyMap[k]){
       const key=xpKeyMap[k];
-      xpGains[key]=(xpGains[key]||0)+Math.round(Number(n));
+      xpGains[key]=(xpGains[key]||0)+Math.round(Number(n));flash(key,xpGains[key]);
       paint();
       clearTimeout(xpGains['_timer_'+key]);
       xpGains['_timer_'+key]=setTimeout(()=>{delete xpGains[key];paint()},1650);
@@ -10329,7 +10329,7 @@ html body #sanctuary-scene.slaughter-mode,html body #sanctuary-scene.slaughter-m
     const slots=document.getElementById('rpg-slot-screen');
     const hide=(intro&&!intro.hidden)||!!cls||(slots&&!slots.hidden)||typeof S==='undefined'||!S.xp||typeof SKI==='undefined';
     box.classList.toggle('hidden',hide);bottom.classList.toggle('hidden',hide);
-    if(hide)return;
+    if(hide)return;/*xp-nav-fix*/if(document.getElementById('rpg-fix-static-navigation-after-xp'))return;
     const keys=Object.keys(SKI);
     const key=keys.map(k=>S.xp[k]||0).join(',');
     if(key===lastKey){box.querySelectorAll('.rsk-it').forEach(el=>el.classList.toggle('on',el.dataset.sk===S.tab));bottom.querySelectorAll('.rsk-it').forEach(el=>el.classList.toggle('on',el.dataset.sk===S.tab));return;}
