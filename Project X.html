@@ -3044,7 +3044,7 @@ css.textContent=`
 `;
 document.head.appendChild(css);
 VIEWS.fish=function(){
-  school=[];combo=0;spawnT=0;PS={spots:[],n:0,spawnT:.3,line:null,caught:0};
+  school=[];combo=0;spawnT=0;PS={spots:[],n:0,spawnT:.3,line:null,caught:0};setTimeout(startPondLoop,0);
   const idx=Math.min(Math.max(0,S.fz||0),ZF.length-1),z=ZF[idx];
   const labels=['Pond','Mountain River','Open Sea','Abyssal Trench'];
   const zones='<div class="rpg-water-zones">'+ZF.map((q,i)=>'<button class="rpg-water-zone '+(idx===i?'on':'')+'" data-x="fz" data-i="'+i+'" '+(L('fish')>=q[1]?'':'disabled')+'>'+icon(['fish','river','shark','kraken'][i],['#8fd9ec','#5ab8d1','#8cb5e6','#b28bff'][i])+'<b>'+labels[i]+'</b><small>'+(L('fish')>=q[1]?'Fish Lv '+q[1]+'+':'Unlock at Lv '+q[1])+'</small></button>').join('')+'</div>';
