@@ -86,26 +86,49 @@
 ;(function(){
   const st=document.createElement('style');
   st.textContent=`
-    #rpg-sk-side{position:fixed;left:10px;top:50%;transform:translateY(-50%);z-index:45;display:flex;flex-direction:column;gap:6px;padding:8px 8px;border-radius:14px;background:rgba(13,20,28,.9);border:1px solid rgba(212,175,95,.42);box-shadow:0 6px 20px rgba(0,0,0,.5);backdrop-filter:blur(5px);max-height:88vh;overflow-y:auto;scrollbar-width:none}
+    #rpg-sk-side{position:fixed;left:10px;top:50%;transform:translateY(-50%);z-index:45;display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:14px;background:rgba(13,20,28,.9);border:1px solid rgba(212,175,95,.42);box-shadow:0 6px 20px rgba(0,0,0,.5);backdrop-filter:blur(5px);height:88vh;max-height:88vh;overflow:visible;overflow-x:visible;scrollbar-width:none;justify-content:center;gap:2px}
     #rpg-sk-side::-webkit-scrollbar{display:none}
     #rpg-sk-side.hidden{display:none}
-    .rsk-it{position:relative;display:flex;align-items:center;gap:8px;padding:4px 6px;border-radius:9px;background:rgba(255,255,255,.05);cursor:default}
-    .rsk-ic{width:26px;height:26px;flex:0 0 26px;display:flex;align-items:center;justify-content:center}
-    .rsk-ic svg,.rsk-ic img{width:24px;height:24px}
+    .rsk-it{appearance:none;-webkit-appearance:none;position:relative;display:flex;align-items:center;justify-content:center;padding:2px;border:0;border-radius:50%;background:transparent;color:inherit;font:inherit;cursor:pointer;isolation:isolate}.rsk-it:hover .rsk-ic-core,.rsk-it:focus-visible .rsk-ic-core{filter:brightness(1.2);outline:2px solid #d4af5f;outline-offset:2px}.rsk-it.on .rsk-ic-core{box-shadow:0 0 0 2px #e6c36a,0 0 12px #e6c36a55}
+    .rsk-ic{position:relative;width:var(--rsk-size,64px);height:var(--rsk-size,64px);flex:0 0 var(--rsk-size,64px);display:flex;align-items:center;justify-content:center;border-radius:50%;padding:4px;box-sizing:border-box;background:conic-gradient(from -90deg,#65d7a0 var(--rsk-pct,0%),rgba(255,255,255,.16) 0);transition:filter .16s ease;box-shadow:0 3px 10px #0006}
+    .rsk-it:hover .rsk-ic-core,.rsk-it:focus-visible .rsk-ic-core{filter:brightness(1.2);outline:2px solid #d4af5f;outline-offset:2px}
+    .rsk-it.on .rsk-ic-core{box-shadow:0 0 0 2px #e6c36a,0 0 12px #e6c36a55}
+    .rsk-ic-core{width:100%;height:100%;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#17212b;overflow:hidden;border:1px solid #526579}
+    .rsk-ic svg,.rsk-ic img{width:44px;height:44px;display:block}
     .rsk-info{display:flex;flex-direction:column;min-width:86px;line-height:1.15}
     .rsk-top{display:flex;justify-content:space-between;align-items:baseline;gap:6px;font-size:12px;color:#f7ebd0;font-weight:700}
     .rsk-top small{font-size:11px;color:#b7cde0;font-weight:600;font-variant-numeric:tabular-nums}
     .rsk-bar{height:4px;border-radius:3px;background:rgba(255,255,255,.14);overflow:hidden;margin-top:3px}
-    .rsk-bar i{display:block;height:100%;background:linear-gradient(90deg,#4fc3f7,#81c784)}
+    .rsk-bar i{display:block;height:100%;background:linear-gradient(90deg,#4fc3f7,#81c784);transition:width .24s ease}
+    /* Sidebar skill hover badge mirrors the compact Fishing skill icon treatment. */
+    .rsk-it:hover .rsk-ic-core,.rsk-it:focus-visible .rsk-ic-core{filter:brightness(1.2);outline:2px solid #d4af5f;outline-offset:2px}
+    .rsk-it.on .rsk-ic-core{box-shadow:0 0 0 2px #e6c36a,0 0 12px #e6c36a55}
+    .rsk-ic-core{transition:filter .13s ease,transform .13s ease}
+    .rsk-hover{position:absolute;inset:0;z-index:20;width:100%;height:100%;box-sizing:border-box;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:1px;background:rgba(12,22,33,.80);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);border:2px solid #d4af5f;box-shadow:inset 0 0 0 1px rgba(255,255,255,.10);color:#fff2d2;opacity:0;visibility:hidden;transform:scale(.94);transition:opacity .13s ease,transform .13s ease,visibility .13s;pointer-events:none;overflow:hidden}
+    .rsk-ic:hover .rsk-ic-core,.rsk-ic:focus-within .rsk-it:hover .rsk-ic-core,.rsk-it:focus-visible .rsk-ic-core{filter:brightness(1.2);outline:2px solid #d4af5f;outline-offset:2px}
+    .rsk-it.on .rsk-ic-core{box-shadow:0 0 0 2px #e6c36a,0 0 12px #e6c36a55}
+    .rsk-ic-core{filter:none;transform:none}
+    .rsk-ic:hover .rsk-hover,.rsk-ic:focus-within .rsk-hover{opacity:1;visibility:visible;transform:scale(1)}
+    .rsk-hover b{font-size:13px;line-height:1.05;font-weight:900;white-space:nowrap}
+    .rsk-hover small{font-size:9px;line-height:1.1;color:#c9d9e8;font-variant-numeric:tabular-nums;white-space:nowrap}
+    .rsk-hover .rsk-hover-bar{width:76%;height:4px;border-radius:5px;background:rgba(255,255,255,.18);overflow:hidden}
+    .rsk-hover .rsk-hover-bar i{display:block;height:100%;background:linear-gradient(90deg,#4fc3f7,#81c784)}
     .rsk-gain{position:absolute;right:6px;top:-6px;font-size:11px;font-weight:800;color:#7ef29d;text-shadow:0 1px 3px #000;pointer-events:none;animation:rskPop 1.3s ease-out forwards}
     @keyframes rskPop{0%{opacity:0;transform:translateY(4px)}18%{opacity:1;transform:translateY(0)}80%{opacity:1;transform:translateY(-4px)}100%{opacity:0;transform:translateY(-8px)}}
-    @media(max-width:900px){#rpg-sk-side{left:4px;padding:4px 3px;gap:4px}.rsk-it{gap:5px;padding:2px 4px}.rsk-ic{width:20px;height:20px;flex:0 0 20px}.rsk-ic svg,.rsk-ic img{width:18px;height:18px}.rsk-info{min-width:52px}.rsk-top{font-size:10px}.rsk-top small{font-size:9px}.rsk-bar{height:3px}}
+    @media(max-width:900px){#rpg-sk-side{left:5px;padding:5px;gap:5px}.rsk-ic{width:var(--rsk-size,56px);height:var(--rsk-size,56px);flex-basis:var(--rsk-size,56px);padding:3px}.rsk-ic svg,.rsk-ic img{width:36px;height:36px}.rsk-hover{width:100%;height:100%;padding:2px}.rsk-hover b{font-size:11px}.rsk-hover small{font-size:8px}.rsk-hover .rsk-hover-bar{height:3px}}@media(max-width:520px){#rpg-sk-side{left:2px;padding:3px;gap:3px}.rsk-ic{width:var(--rsk-size,48px);height:var(--rsk-size,48px);flex-basis:var(--rsk-size,48px);padding:3px}.rsk-ic svg,.rsk-ic img{width:30px;height:30px}.rsk-hover b{font-size:9px}.rsk-hover small{font-size:6.5px}.rsk-hover .rsk-hover-bar{height:2px}}
+    @media(hover:none){.rsk-ic:active .rsk-it:hover .rsk-ic-core,.rsk-it:focus-visible .rsk-ic-core{filter:brightness(1.2);outline:2px solid #d4af5f;outline-offset:2px}
+    .rsk-it.on .rsk-ic-core{box-shadow:0 0 0 2px #e6c36a,0 0 12px #e6c36a55}
+    .rsk-ic-core{filter:none;transform:none}.rsk-ic:active .rsk-hover{opacity:1;visibility:visible;transform:scale(1)}}
+    @media(prefers-reduced-motion:reduce){.rsk-ic,.rsk-ic-core,.rsk-bar i,.rsk-hover{transition:none}}
   `;
   document.head.appendChild(st);
   const box=document.createElement('div');
   box.id='rpg-sk-side';
   box.className='hidden';
   document.body.appendChild(box);
+  // Independent horizontal counterpart built from this exact sidebar's skill-button rendering.
+  const bottom=document.createElement('div');bottom.id='rpg-sk-bottom';bottom.className='hidden';document.body.appendChild(bottom);
+  const bst=document.createElement('style');bst.textContent=`#rpg-sk-bottom{position:fixed;left:50%;bottom:8px;transform:translateX(-50%);z-index:46;display:flex;flex-direction:row;align-items:stretch;justify-content:flex-start;gap:5px;padding:6px 8px;max-width:96vw;overflow-x:auto;overflow-y:visible;background:rgba(13,20,28,.92);border:1px solid rgba(212,175,95,.42);border-radius:14px;box-shadow:0 6px 20px #0008;backdrop-filter:blur(5px);scrollbar-width:thin}#rpg-sk-bottom.hidden{display:none}#rpg-sk-bottom .rsk-it{flex:0 0 88px;display:flex;flex-direction:column;gap:3px;border-radius:10px;padding:3px 4px}#rpg-sk-bottom .rsk-ic{width:46px;height:46px;flex-basis:46px}#rpg-sk-bottom .rsk-ic svg,#rpg-sk-bottom .rsk-ic img{width:32px;height:32px}#rpg-sk-bottom .rsk-label{font-size:10px;line-height:1.1;color:#f7ebd0;max-width:82px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}#rpg-sk-bottom .rsk-level{position:absolute;top:-9px;left:50%;transform:translateX(-50%);z-index:6;padding:2px 8px;border-radius:10px;background:#172b3b;border:1px solid #d6bd78;color:#ffe6a6;font-size:11px;font-weight:900;line-height:1.2;white-space:nowrap;font-variant-numeric:tabular-nums;box-shadow:0 2px 6px #0009;pointer-events:none}#rpg-sk-bottom .rsk-mini{width:100%;height:3px;background:#ffffff25;border-radius:3px;overflow:hidden}#rpg-sk-bottom .rsk-mini i{display:block;height:100%;background:linear-gradient(90deg,#4fc3f7,#81c784)}#rpg-sk-bottom .rsk-it:hover,#rpg-sk-bottom .rsk-it.on{background:#d4af5f20;outline:1px solid #d4af5f99}@media(max-width:600px){#rpg-sk-bottom{bottom:3px;max-width:99vw;padding:4px;gap:3px}#rpg-sk-bottom .rsk-it{flex-basis:72px;padding:2px}#rpg-sk-bottom .rsk-ic{width:38px;height:38px;flex-basis:38px}#rpg-sk-bottom .rsk-ic svg,#rpg-sk-bottom .rsk-ic img{width:27px;height:27px}#rpg-sk-bottom .rsk-label{font-size:9px}}`;document.head.appendChild(bst);
   let lastKey='';
   const gains={};
   function updateSidebar(){
@@ -113,19 +136,37 @@
     const cls=document.getElementById('v4cls');
     const slots=document.getElementById('rpg-slot-screen');
     const hide=(intro&&!intro.hidden)||!!cls||(slots&&!slots.hidden)||typeof S==='undefined'||!S.xp||typeof SKI==='undefined';
-    box.classList.toggle('hidden',hide);
-    if(hide)return;
+    box.classList.toggle('hidden',hide);bottom.classList.toggle('hidden',hide);
+    if(hide)return;/*xp-nav-fix*/if(document.getElementById('rpg-fix-static-navigation-after-xp'))return;
     const keys=Object.keys(SKI);
     const key=keys.map(k=>S.xp[k]||0).join(',');
-    if(key===lastKey)return;
+    if(key===lastKey){box.querySelectorAll('.rsk-it').forEach(el=>el.classList.toggle('on',el.dataset.sk===S.tab));bottom.querySelectorAll('.rsk-it').forEach(el=>el.classList.toggle('on',el.dataset.sk===S.tab));return;}
     lastKey=key;
     box.innerHTML=keys.map(k=>{
       const x=S.xp[k]||0,l=lvl(x),a=10*(l-1)**2,b=10*l*l,cur=x-a,need=Math.max(1,b-a),pct=Math.min(100,Math.max(0,cur/need*100)),i=SKI[k];
       const title=(typeof SKN!=='undefined'&&SKN[k])?SKN[k]:k;
       const g=gains[k]?'<span class="rsk-gain">+'+gains[k]+' XP</span>':'';
-      return '<div class="rsk-it" data-sk="'+k+'" title="'+title+' Lv '+l+' ('+cur+'/'+need+' XP)"><span class="rsk-ic">'+icon(i[0],i[1])+'</span><div class="rsk-info"><div class="rsk-top"><span>Lv '+l+'</span><small>'+cur+'/'+need+'</small></div><div class="rsk-bar"><i style="width:'+pct.toFixed(1)+'%"></i></div></div>'+g+'</div>';
+      const safeTitle=String(title).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+      return '<button type="button" class="rsk-it" data-sk="'+k+'" title="Go to '+safeTitle+' tab · Lv '+l+' ('+cur+'/'+need+' XP)" aria-label="Open '+safeTitle+' tab, level '+l+'">'+
+        '<span class="rsk-ic" style="--rsk-pct:'+pct.toFixed(1)+'%" aria-label="'+safeTitle+' progress '+pct.toFixed(1)+'%">'+
+          '<span class="rsk-ic-core">'+icon(i[0],i[1])+'</span>'+
+          '<span class="rsk-hover"><b>Lv '+l+'</b><span class="rsk-hover-bar"><i style="width:'+pct.toFixed(1)+'%"></i></span><small>'+cur+' / '+need+' XP</small></span>'+
+        '</span>'+
+        g+'</button>';
     }).join('');
+    // Render horizontal entries using the exact same generated sidebar buttons and skill data.
+    bottom.innerHTML=Array.from(box.querySelectorAll('.rsk-it')).map(btn=>{const k=btn.dataset.sk,x=S.xp[k]||0,l=lvl(x),a=10*(l-1)**2,b=10*l*l,cur=x-a,need=Math.max(1,b-a),pct=Math.min(100,Math.max(0,cur/need*100)),name=(typeof SKN!=='undefined'&&SKN[k])?SKN[k]:k;return btn.outerHTML.replace('</button>','<span class="rsk-label">'+String(name).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))+'</span><span class="rsk-level">Lv '+l+' · '+cur+'/'+need+' XP</span><span class="rsk-mini"><i style="width:'+pct.toFixed(1)+'%"></i></span></button>')}).join('');
+    bottom.querySelectorAll('.rsk-it').forEach(el=>el.classList.toggle('on',el.dataset.sk===S.tab));
+    // Fit every skill icon into the available sidebar height without vertical scrolling.
+    const n=Math.max(1,keys.length), gap=2, usable=Math.max(30,window.innerHeight*.88-16-gap*(n-1));
+    const size=Math.max(30,Math.min(76,Math.floor(usable/n)));
+    box.querySelectorAll('.rsk-it').forEach(el=>el.classList.toggle('on',el.dataset.sk===S.tab));
+    box.style.setProperty('--rsk-size',size+'px');
+    box.style.gap=gap+'px';
   }
+  function skillClick(e){const item=e.target.closest('.rsk-it[data-sk]');if(!item)return;const k=item.dataset.sk;if(typeof S==='undefined'||!k)return;S.tab=k;try{SFX.coin()}catch(_){}save();render();window.scrollTo(0,0);}
+  box.addEventListener('click',skillClick);bottom.addEventListener('click',skillClick);
+  window.addEventListener('resize',()=>{lastKey='';updateSidebar()},{passive:true});
   const _r=render;
   render=function(){const r=_r.apply(this,arguments);updateSidebar();return r};
   const _ax=addXp;
@@ -141,7 +182,7 @@
   };
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',updateSidebar,{once:true});
   else setTimeout(updateSidebar,100);
-})();
+})();;
 
 ;(function(){
   const st=document.createElement('style');

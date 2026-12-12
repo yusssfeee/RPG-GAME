@@ -1,0 +1,29 @@
+
+/* Keep the reward tray dark; the icon itself gets a silhouette-following glow, not a square tile. */
+#sanctuary-slaughter-yield-portal{
+  position:fixed;z-index:2147483647;display:flex;flex-flow:row nowrap;align-items:center;justify-content:center;
+  gap:8px;box-sizing:border-box;max-width:calc(100vw - 16px);overflow-x:auto;overflow-y:hidden;
+  padding:7px 10px;border:1px solid #8d744d;border-radius:9px;
+  background:linear-gradient(180deg,rgba(31,24,43,.98),rgba(16,13,25,.98));
+  box-shadow:0 4px 16px #000c,inset 0 1px #ffffff18;pointer-events:none;white-space:nowrap;
+}
+#sanctuary-slaughter-yield-portal .sanctuary-yield-icon-only,
+#sanctuary-slaughter-yield-portal .sanctuary-yield-unknown{
+  flex:0 0 auto;width:29px;height:29px;display:inline-flex;align-items:center;justify-content:center;
+  border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;
+}
+#sanctuary-slaughter-yield-portal .sanctuary-yield-icon-only .ic,
+#sanctuary-slaughter-yield-portal .sanctuary-yield-icon-only svg,
+#sanctuary-slaughter-yield-portal .sanctuary-yield-icon-only img{
+  width:27px;height:27px;max-width:27px;max-height:27px;object-fit:contain;
+  filter:drop-shadow(0 0 2px #f5dfb7) drop-shadow(0 0 4px #000);
+}
+#sanctuary-scene.slaughter-mode .sanctuary-animal-yields{display:none!important}
+#sanctuary-scene.slaughter-mode .sanctuary-animal:hover{
+  outline:0!important;box-shadow:none!important;
+  filter:drop-shadow(0 0 2px #ffe4a6) drop-shadow(0 0 5px #ffc15b99)!important;
+  z-index:100!important;
+}
+#sanctuary-scene.slaughter-mode [data-sanctuary-collect-all]:disabled{
+  opacity:.38!important;filter:grayscale(1);cursor:not-allowed!important;pointer-events:none!important;
+}

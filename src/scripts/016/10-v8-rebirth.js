@@ -49,8 +49,8 @@ VIEWS.reb=()=>{
   return '<div class="rb-p"><div class="top">'+icon(p.ic,p.col)+'<b>'+p.n+'</b><small>Lv '+l+'/'+p.max+'</small></div><div class="d">'+(l?'Now: '+pFm(p,l):'Not learned')+'</div>'
    +(mx?'<button class="btn alt" disabled>Maxed</button>':'<div class="d">Next: '+pFm(p,l+1)+'</div><button class="btn'+(can?'':' alt')+'" data-rb="buy" data-i="'+p.id+'">Upgrade · '+c+' ✦</button>')+'</div>'}).join('');
  return '<div class="ttl">Rebirth</div><div class="rb-top"><h3>Begin again, stronger</h3><p class="h">Rebirth resets your farm, barn, skills, items, coins, mines and woodcutting mastery back to zero, but you keep your class and every Spirit Seed perk below. Each life gets faster than the last.</p>'
-  +'<div class="rb-big"><div><b>'+r.n+'</b>rebirths</div><div><b>'+r.sp+' ✦</b>Spirit Seeds</div><div><b>'+r.tot+' ✦</b>earned in total</div><div><b>'+s+'</b>skill levels now</div></div>'
-  +(g?'<p class="h">Rebirth now to gain <b>'+g+' ✦</b> Spirit Seeds.</p><button class="btn full" data-rb="go">'+(armed?'Tap again to confirm — everything resets!':'Rebirth now')+'</button>'
+  +'<div class="rb-big"><div><b>'+r.n+'</b>rebirths</div><div><b>'+r.sp+' ✦</b>Souls</div><div><b>'+r.tot+' ✦</b>earned in total</div><div><b>'+s+'</b>skill levels now</div></div>'
+  +(g?'<p class="h">Rebirth now to gain <b>'+g+' ✦</b> Souls.</p><button class="btn full" data-rb="go">'+(armed?'Tap again to confirm — everything resets!':'Rebirth now')+'</button>'
      :'<p class="h">Reach a combined <b>'+RB_MIN+'</b> skill levels (you have '+s+') to be able to rebirth.</p><button class="btn full alt" disabled>Not ready yet</button>')+'</div>'
   +'<div class="ttl">Permanent perks</div><div class="rb-grid">'+cards+'</div>'};
 function doRebirth(){
@@ -58,12 +58,12 @@ function doRebirth(){
  RB8.carry={n:r.n+1,sp:r.sp+g,tot:r.tot+g,up:{...r.up}};
  try{beginFreshCampaign()}finally{RB8.carry=null}
  S.cls=cls;S.mute=mute;S.coins+=150*rl(S,'start');S.hp=maxHp();S.sh=maxSh();S.tab='reb';RB8.arm=0;
- save();render();upd();say('Reborn! +'+g+' Spirit Seeds. A new life begins.');sfx('lvl');window.scrollTo(0,0)}
+ save();render();upd();say('Reborn! +'+g+' Souls. A new life begins.');sfx('lvl');window.scrollTo(0,0)}
 $('pane').addEventListener('click',e=>{
  const b=e.target.closest('[data-rb]');if(!b||b.disabled)return;
  if(b.dataset.rb==='go'){if(RB8.arm>Date.now())doRebirth();else{RB8.arm=Date.now()+5000;render();setTimeout(()=>{if(RB8.arm&&RB8.arm<=Date.now()){RB8.arm=0;if(S.tab==='reb')render()}},5100)}}
  else if(b.dataset.rb==='buy'){const p=PK8.find(x=>x.id===b.dataset.i),l=rl(S,p.id),c=pCost(p,l);
-  if(l>=p.max)return;if(S.rb.sp<c){say('You need '+c+' Spirit Seeds.');sfx('err');return}
+  if(l>=p.max)return;if(S.rb.sp<c){say('You need '+c+' Souls.');sfx('err');return}
   S.rb.sp-=c;S.rb.up[p.id]=l+1;say(p.n+' is now level '+(l+1)+'.');sfx('lvl');save();render();upd()}});
 {const st=document.createElement('style');st.textContent='.rb-top{border:2px solid #8a7049;border-radius:14px;background:linear-gradient(145deg,#2a2013,#16110a);padding:10px;margin:6px 0}.rb-top h3{margin:0 0 4px;color:#ffe0a0;font-size:18px}.rb-big{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}.rb-big div{text-align:center;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:5px 2px;font-size:10px;color:var(--mute)}.rb-big b{display:block;font-size:15px;color:var(--ink)}.rb-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}.rb-p{border:2px solid var(--line);border-radius:12px;background:var(--card);padding:8px 9px;display:flex;flex-direction:column;gap:4px}.rb-p .top{display:flex;align-items:center;gap:8px}.rb-p .top .ic{width:30px;height:30px;flex:none}.rb-p .top b{flex:1;font-size:13px}.rb-p .top small{color:var(--mute);font-size:10px}.rb-p .d{font-size:11.5px;color:var(--mute);line-height:1.3}.rb-p .btn{padding:6px 8px;font-size:12px;margin-top:2px}.rb-p .btn[disabled]{opacity:.5}';document.head.appendChild(st)}
 TL.reb=['core','Rebirth'];TC4.reb='#ffd778';

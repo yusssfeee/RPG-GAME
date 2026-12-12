@@ -49,6 +49,24 @@
       "file": "styles/008-rpg-mobile-touch-target-fix.css"
     },
     {
+      "n": 97,
+      "tag": "style",
+      "attrs": " id=\"sanctuary-slaughter-polish-v11\"",
+      "file": "styles/097-sanctuary-slaughter-polish-v11.css"
+    },
+    {
+      "n": 98,
+      "tag": "style",
+      "attrs": " id=\"rpg-bottom-icon-size\"",
+      "file": "styles/098-rpg-bottom-icon-size.css"
+    },
+    {
+      "n": 99,
+      "tag": "style",
+      "attrs": " id=\"rpg-side-icon-size\"",
+      "file": "styles/099-rpg-side-icon-size.css"
+    },
+    {
       "n": 9,
       "tag": "script",
       "attrs": "",
@@ -555,6 +573,102 @@
       "tag": "style",
       "attrs": " id=\"rpg-weapon-class-style-v1\"",
       "file": "styles/082-rpg-weapon-class-style-v1.css"
+    },
+    {
+      "n": 100,
+      "tag": "script",
+      "attrs": " id=\"sanctuary-slaughter-portal-v11\"",
+      "file": "scripts/100-sanctuary-slaughter-portal-v11.js"
+    },
+    {
+      "n": 101,
+      "tag": "style",
+      "attrs": " id=\"sanctuary-knife-swing-v12\"",
+      "file": "styles/101-sanctuary-knife-swing-v12.css"
+    },
+    {
+      "n": 102,
+      "tag": "script",
+      "attrs": " id=\"sanctuary-knife-swing-v12\"",
+      "file": "scripts/102-sanctuary-knife-swing-v12.js"
+    },
+    {
+      "n": 103,
+      "tag": "style",
+      "attrs": " id=\"rpg-skill-ring-hover-refine-v2\"",
+      "file": "styles/103-rpg-skill-ring-hover-refine-v2.css"
+    },
+    {
+      "n": 104,
+      "tag": "script",
+      "attrs": " id=\"rpg-skill-ring-hover-refine-v2\"",
+      "file": "scripts/104-rpg-skill-ring-hover-refine-v2.js"
+    },
+    {
+      "n": 105,
+      "tag": "script",
+      "attrs": " id=\"rpg-sidebar-eight-layout\"",
+      "file": "scripts/105-rpg-sidebar-eight-layout.js"
+    },
+    {
+      "n": 106,
+      "tag": "script",
+      "attrs": " id=\"rpg-custom-bottom-and-progress-sidebar\"",
+      "file": "scripts/106-rpg-custom-bottom-and-progress-sidebar.js"
+    },
+    {
+      "n": 107,
+      "tag": "script",
+      "attrs": " id=\"rpg-fix-static-navigation-after-xp\"",
+      "file": "scripts/107-rpg-fix-static-navigation-after-xp.js"
+    },
+    {
+      "n": 108,
+      "tag": "script",
+      "attrs": " id=\"rpg-nav-fix4\"",
+      "file": "scripts/108-rpg-nav-fix4.js"
+    },
+    {
+      "n": 109,
+      "tag": "script",
+      "attrs": " id=\"rpg-skill-ring6\"",
+      "file": "scripts/109-rpg-skill-ring6.js"
+    },
+    {
+      "n": 110,
+      "tag": "script",
+      "attrs": "",
+      "file": "scripts/110-anon.js"
+    },
+    {
+      "n": 111,
+      "tag": "script",
+      "attrs": "",
+      "file": "scripts/111-anon.js"
+    },
+    {
+      "n": 112,
+      "tag": "script",
+      "attrs": "",
+      "file": "scripts/112-anon.js"
+    },
+    {
+      "n": 113,
+      "tag": "script",
+      "attrs": "",
+      "file": "scripts/113-anon.js"
+    },
+    {
+      "n": 114,
+      "tag": "style",
+      "attrs": " id=\"rsk-layout\"",
+      "file": "styles/114-rsk-layout.css"
+    },
+    {
+      "n": 115,
+      "tag": "script",
+      "attrs": "",
+      "file": "scripts/115-anon.js"
     },
     {
       "n": 83,

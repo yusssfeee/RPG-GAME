@@ -40,6 +40,8 @@ const MATS={
  herb:{n:'Healing Herb',ic:'herb',v:4},egg:{n:'Egg',ic:'egg',v:6},feather:{n:'Feather',ic:'feather',v:3},wool:{n:'Wool',ic:'wool',v:18},milk:{n:'Milk',ic:'milk',v:30},honey:{n:'Honey',ic:'honey',v:28}
 };
 MATS.manure={n:'Manure',ic:'manure',v:2};
+/* Animal-specific materials. Existing generic resources (egg, feather, wool, milk, silk, fang, bone, horn, herb) are reused where appropriate. */
+Object.assign(MATS,{meat:{n:'Meat',ic:'meat',col:'#b75c4e',v:12},chicken_meat:{n:'Chicken Meat',ic:'meat',col:'#c77b63',v:0},rabbit_meat:{n:'Rabbit Meat',ic:'meat',col:'#c77b63',v:0},pelt:{n:'Rabbit Fur',ic:'hide',col:'#d9c7ad',v:0},gmilk:{n:'Goat Milk',ic:'milk',col:'#f4f0df',v:0},turtle_egg:{n:'Turtle Egg',ic:'egg',col:'#a6b86a',v:0},algae:{n:'Algae',ic:'herb',col:'#4b9b62',v:0},turtle_shell:{n:'Turtle Shell',ic:'scale',col:'#6d9875',v:0},goat_meat:{n:'Goat Meat',ic:'meat',col:'#c77b63',v:0},goat_hide:{n:'Goat Hide',ic:'hide',col:'#b58b5d',v:0},goat_horn:{n:'Goat Horn',ic:'horn',col:'#d9c6a0',v:0},duck_meat:{n:'Duck Meat',ic:'meat',col:'#bd765c',v:0},sheep_meat:{n:'Sheep Meat',ic:'meat',col:'#c77b63',v:0},beef:{n:'Beef',ic:'meat',col:'#a94d43',v:0},cow_hide:{n:'Cow Hide',ic:'hide',col:'#9b7651',v:0},horse_hair:{n:'Horse Hair',ic:'wool',col:'#6e5140',v:0},horse_hide:{n:'Horse Hide',ic:'hide',col:'#8d6548',v:0},spider_venom:{n:'Spider Venom',ic:'potion',col:'#8acb52',v:0},spider_scales:{n:'Spider Scales',ic:'scale',col:'#687b91',v:0},turkey_meat:{n:'Turkey Meat',ic:'meat',col:'#b75c4e',v:0},llama_meat:{n:'Llama Meat',ic:'meat',col:'#bd765c',v:0},musk:{n:'Deer Musk',ic:'herb',col:'#d6b36d',v:0},deer_meat:{n:'Deer Meat',ic:'meat',col:'#a95648',v:0},deer_antler:{n:'Deer Antler',ic:'horn',col:'#b9905d',v:0},deer_hide:{n:'Deer Hide',ic:'hide',col:'#9b7651',v:0},snake_egg:{n:'Snake Egg',ic:'egg',col:'#b6a66c',v:0},snake_venom:{n:'Snake Venom',ic:'potion',col:'#a2c84e',v:0},snake_fang:{n:'Snake Fang',ic:'fang',col:'#e7e2d4',v:0},snake_scale:{n:'Snake Scale',ic:'scale',col:'#6c9b83',v:0},lizard_egg:{n:'Magic Lizard Egg',ic:'egg',col:'#a5c96b',v:0},magic_scales:{n:'Magic Scales',ic:'scale',col:'#8d78c8',v:0},claws:{n:'Claws',ic:'fang',col:'#e6d7c4',v:0},magic_venom:{n:'Magic Venom',ic:'potion',col:'#b46de0',v:0},rabbit_hide:{n:'Rabbit Hide',ic:'hide',col:'#d1b99d',v:0}});
 [['moon_dust','Moon Dust',48,'#d9d2ff','core'],['starlight_essence','Starlight Essence',95,'#f7edb0','core'],['fire_feather','Fire Feather',80,'#ff784f','feather'],['ancient_essence','Ancient Essence',140,'#b36bff','core']].forEach(m=>MATS[m[0]]={n:m[1],ic:m[4],col:m[3],v:m[2]});
 [['oak','Oak Log',4,'#8a5a2b'],['birch','Birch Log',7,'#e8e0c8'],['pine','Pine Log',10,'#3b7a4a'],['ironwood','Ironwood Log',16,'#8a8a9a'],['elder','Elderwood Log',36,'#b36bff'],['agem','Arcane Gem',90,'#b36bff'],['starstone','Starstone',260,'#ffa530']].forEach(m=>MATS[m[0]]={n:m[1],ic:m[0]==='agem'||m[0]==='starstone'?'core':'club',col:m[3],v:m[2]});
 const W=(id,n,a,col,atk,sp,cr,l,g,r)=>({id,c:'w',n,a,col,atk,sp,cr,l,g,r});
@@ -124,21 +126,22 @@ const TOWNS=[
 ];
 const BN={atk:'Attack',spd:'Speed',crit:'Crit',def:'Defense',grow:'Growth',fish:'Fishing'};
 const ANI=[
- {id:'chicken',n:'Chicken',cost:30,t:20,give:['egg'],extra:['feather',.35]},
- {id:'sheep',n:'Sheep',cost:80,t:45,give:['wool']},
- {id:'bee',n:'Bees',cost:120,t:40,give:['honey']},
- {id:'cow',n:'Cow',cost:200,t:60,give:['milk'],extra:['hide',.15]},
- {id:'duck',n:'Duck',cost:45,t:25,give:['duckegg'],extra:['feather',.5]},
- {id:'rabbit',n:'Rabbit',cost:70,t:30,give:['pelt']},
- {id:'goat',n:'Goat',cost:110,t:50,give:['gmilk']},
- {id:'pig',n:'Pig',cost:150,t:55,give:['truffle'],extra:['hide',.25]},
- {id:'llama',n:'Llama',cost:260,t:75,give:['llama'],extra:['wool',.3]},
- {id:'moon_fox',n:'Moon Fox',cost:420,t:65,give:['honey'],extra:['herb',.35],zone:'grove'},
- {id:'wisp_deer',n:'Wisp Deer',cost:520,t:75,give:['herb'],extra:['moon_dust',.3],zone:'grove'},
- {id:'prism_drake',n:'Prism Drake',cost:820,t:95,give:['crystal'],extra:['moon_dust',.4],zone:'crystal'},
- {id:'star_owl',n:'Star Owl',cost:940,t:105,give:['starlight_essence'],extra:['crystal',.3],zone:'crystal'},
- {id:'phoenix',n:'Phoenix',cost:1450,t:120,give:['fire_feather'],extra:['ancient_essence',.25],zone:'ember'},
- {id:'ember_ram',n:'Ember Ram',cost:1650,t:130,give:['ancient_essence'],extra:['fire_feather',.4],zone:'ember'}
+ {id:'chicken',n:'Chicken',cost:30,t:20,give:['egg','feather'],unlockLevel:1,coop:'meadow'},
+ {id:'rabbit',n:'Rabbit',cost:70,t:30,give:['pelt'],unlockLevel:5,coop:'meadow'},
+ {id:'goat',n:'Goat',cost:110,t:50,give:['gmilk'],unlockLevel:8,coop:'meadow'},
+ {id:'magic_turtle',n:'Magic Turtle',cost:180,t:65,give:['turtle_egg','herb','algae'],unlockLevel:12,coop:'meadow'},
+ {id:'duck',n:'Duck',cost:45,t:25,give:['feather'],unlockLevel:10,coop:'paddock'},
+ {id:'sheep',n:'Sheep',cost:80,t:45,give:['milk','wool'],unlockLevel:13,coop:'paddock'},
+ {id:'cow',n:'Cow',cost:200,t:60,give:['milk'],unlockLevel:16,coop:'paddock'},
+ {id:'horse',n:'Horse',cost:260,t:75,give:['horse_hair'],unlockLevel:19,coop:'paddock'},
+ {id:'magic_spider',n:'Magic Spider',cost:420,t:90,give:['spider_venom','silk'],unlockLevel:23,coop:'paddock'},
+ {id:'turkey',n:'Turkey',cost:350,t:80,give:['feather','turkey_meat'],unlockLevel:20,coop:'grove'},
+ {id:'llama',n:'Llama',cost:420,t:90,give:['wool'],unlockLevel:24,coop:'grove'},
+ {id:'deer',n:'Deer',cost:520,t:105,give:['musk'],unlockLevel:28,coop:'grove'},
+ {id:'snake',n:'Snake',cost:600,t:110,give:['snake_egg','snake_venom'],unlockLevel:32,coop:'grove'},
+ {id:'peacock',n:'Peacock',cost:900,t:120,give:[],unlockLevel:35,coop:'crystal',detailsPending:true},
+ {id:'buffalo',n:'Buffalo',cost:1200,t:135,give:[],unlockLevel:40,coop:'crystal',detailsPending:true},
+ {id:'magic_lizard',n:'Magic Lizard',cost:1500,t:150,give:['lizard_egg'],unlockLevel:45,coop:'crystal'}
 ];
 Object.assign(ANIART,{
  duck:SH+'<ellipse cx="52" cy="64" rx="28" ry="20" fill="#ffe45c"/><circle cx="34" cy="42" r="15" fill="#ffe45c"/><path d="M20 44q-12 2-12 6 10 4 14 0z" fill="#ff9a2a"/><path d="M74 60q14-6 10-16-10 4-12 14z" fill="#f2d040"/>'+eye(34,38,3.6),
@@ -146,6 +149,15 @@ Object.assign(ANIART,{
  goat:SH+'<rect x="26" y="46" width="52" height="30" rx="12" fill="#f4efe6"/><rect x="10" y="32" width="26" height="26" rx="10" fill="#f4efe6"/><path d="M14 32l-4-14 10 10zM30 32l6-14 2 14z" fill="#8a7a60"/><path d="M16 56l4 10 4-10z" fill="#d8c8a8"/>'+eye(22,44,3.4),
  pig:SH+'<ellipse cx="50" cy="62" rx="30" ry="22" fill="#f6a7b8"/><circle cx="30" cy="48" r="16" fill="#f6a7b8"/><ellipse cx="20" cy="52" rx="7" ry="5" fill="#e98aa0"/><path d="M24 36l-6-10 12 4zM38 34l4-12 8 8z" fill="#e98aa0"/>'+eye(30,44,3.5),
  llama:SH+'<rect x="30" y="50" width="46" height="28" rx="12" fill="#e8c9a0"/><rect x="18" y="14" width="16" height="44" rx="8" fill="#e8c9a0"/><rect x="10" y="12" width="22" height="16" rx="7" fill="#f4dcb8"/><path d="M16 12l-2-10 6 8zM28 12l4-10 0 10z" fill="#c9a070"/>'+eye(20,18,3)
+,
+ magic_turtle:SH+'<ellipse cx="50" cy="62" rx="34" ry="24" fill="#4f9b72"/><path d="M20 58q30-42 60 0v14H20z" fill="#b58b55" stroke="#654b36" stroke-width="4"/><circle cx="18" cy="72" r="8" fill="#5cae7e"/><circle cx="82" cy="72" r="8" fill="#5cae7e"/>'+eye(28,48,3),
+ magic_spider:SH+'<ellipse cx="50" cy="58" rx="20" ry="24" fill="#7651a8"/><circle cx="50" cy="34" r="14" fill="#9b72ce"/><path d="M34 48L12 34M30 60L8 60M34 72L14 88M66 48L88 34M70 60L92 60M66 72L86 88" stroke="#7651a8" stroke-width="6" stroke-linecap="round"/>'+eye(44,32,3),
+ snake:SH+'<path d="M18 78q-8-30 24-28t24-24q0-16 18-16" fill="none" stroke="#6eaa59" stroke-width="18" stroke-linecap="round"/><circle cx="82" cy="16" r="13" fill="#84c96c"/>'+eye(78,13,2.7),
+ peacock:SH+'<ellipse cx="48" cy="64" rx="16" ry="22" fill="#247f9b"/><path d="M42 50Q6 4 16 10Q34 2 44 48M54 50Q92 2 86 10Q66 2 54 48" fill="#2d9a75" stroke="#d5bd58" stroke-width="4"/><circle cx="48" cy="34" r="11" fill="#277caa"/>'+eye(45,31,2.5),
+ buffalo:SH+'<ellipse cx="50" cy="64" rx="31" ry="23" fill="#59483e"/><circle cx="28" cy="44" r="16" fill="#59483e"/><path d="M18 34Q2 16 12 12M38 34Q56 12 52 10" fill="none" stroke="#d6c6a6" stroke-width="6" stroke-linecap="round"/>'+eye(26,42,3),
+ magic_lizard:SH+'<path d="M18 70Q28 36 58 48Q76 54 88 34Q82 70 58 72Q38 86 18 70Z" fill="#7a67bd"/><circle cx="38" cy="46" r="13" fill="#9a83dc"/><path d="M26 38l-8-12 14 6M48 36l8-12 2 16" fill="#b7a2ee"/>'+eye(36,43,3),
+ deer:SH+'<ellipse cx="50" cy="66" rx="25" ry="18" fill="#b47c48"/><circle cx="34" cy="44" r="14" fill="#c28c55"/><path d="M28 34Q16 10 8 18M40 34Q48 8 58 16M8 18l-4-8M58 16l6-8" fill="none" stroke="#d9c49a" stroke-width="4" stroke-linecap="round"/>'+eye(30,42,2.8),
+ turkey:SH+'<ellipse cx="48" cy="65" rx="25" ry="23" fill="#8b5740"/><circle cx="32" cy="42" r="13" fill="#9b6349"/><path d="M52 52Q84 18 90 42Q84 62 56 64" fill="#b45a4e" stroke="#d9a45a" stroke-width="4"/>'+eye(30,40,2.8)
 });
 const DROPS={Slime:[['gel',1,1,2]],Rat:[['hide',.7,1,1],['fang',.2,1,1]],Bat:[['wing',.7,1,1],['fang',.25,1,1]],Goblin:[['hide',.6,1,2],['bone',.4,1,1],['copper',.25,1,2]],Spider:[['silk',.8,1,2],['fang',.3,1,1]],Wolf:[['fur',.8,1,2],['fang',.5,1,1],['hide',.3,1,1]],Skeleton:[['bone',.9,1,3],['iron',.25,1,1]],Orc:[['hide',.7,1,2],['horn',.4,1,1],['iron',.3,1,2]],Ghost:[['wisp',.8,1,1],['silk',.2,1,1]],Golem:[['core',.5,1,1],['iron',.6,1,3],['silver',.3,1,1]],Troll:[['hide',.8,1,3],['horn',.5,1,2],['fur',.4,1,2]],Imp:[['horn',.6,1,2],['core',.4,1,1],['wisp',.4,1,2],['gold',.3,1,1]],'Slime King':[['gel',1,5,8],['core',1,1,1]],'Orc Warlord':[['horn',1,3,3],['iron',1,3,4],['hide',1,4,4],['silver',.6,2,3]],Dragon:[['scale',1,5,8],['fang',1,3,3],['core',1,2,2],['gold',1,4,5],['mithril',.5,1,2]],Lich:[['wisp',1,6,6],['bone',1,6,6],['core',1,4,4],['mithril',1,3,4]]};
 const CV=(base,name,reps,o)=>{const b=FOES.find(f=>f.n===base);let a=b.a;reps.forEach(r=>{a=a.split(r[0]).join(r[1])});const l=o.l||b.l;FOES.push({...b,...o,n:name,l,a:a+(o.x||''),sp:o.b?2.2:Math.max(1.4,2.5-.1*l)});if(!DROPS[name])DROPS[name]=DROPS[base]||[]};
@@ -225,43 +237,105 @@ function hydrateCampaign(n){let x=freshCampaign(),raw=readSlot(n);try{const o=JS
    the source of truth for the side-lab experience.  The old barn is intentionally
    retained for now so the base game's existing screens stay untouched. */
 const SANCTUARY_ZONES={
-  meadow:{id:'meadow',name:'Sunny Meadow',unlockLevel:1,baseCapacity:4,species:['chicken','sheep','duck','cow'],multiplier:1,bonusDrops:[],positions:[{x:16,y:68},{x:36,y:54},{x:56,y:70},{x:66,y:48},{x:22,y:34},{x:46,y:34},{x:68,y:78},{x:74,y:66},{x:12,y:45},{x:42,y:82},{x:60,y:26},{x:72,y:28}]},
-  paddock:{id:'paddock',name:'Rolling Paddock',unlockLevel:4,baseCapacity:6,species:['horse','donkey','llama','turkey'],multiplier:1.15,bonusDrops:[{id:'hay',chance:.2},{id:'feather',chance:.15}],positions:[{x:16,y:70},{x:38,y:46},{x:62,y:72},{x:82,y:44},{x:28,y:28},{x:58,y:30}]},
-  grove:{id:'grove',name:'Whispering Grove',unlockLevel:8,baseCapacity:6,species:['goat','rabbit','bee','moon_fox','wisp_deer'],multiplier:1.25,bonusDrops:[{id:'honey',chance:.2},{id:'herb',chance:.2}],positions:[{x:20,y:72},{x:46,y:50},{x:72,y:68},{x:30,y:32},{x:62,y:28},{x:84,y:42}]},
-  crystal:{id:'crystal',name:'Crystal Hollow',unlockLevel:16,baseCapacity:6,species:['prism_drake','star_owl'],multiplier:1.5,bonusDrops:[{id:'crystal',chance:.25},{id:'moon_dust',chance:.18},{id:'starlight_essence',chance:.1}],positions:[{x:16,y:66},{x:41,y:40},{x:68,y:70},{x:82,y:36},{x:30,y:25},{x:56,y:28}]},
-  ember:{id:'ember',name:'Ember Wilds',unlockLevel:28,baseCapacity:6,species:['phoenix','ember_ram'],multiplier:2,bonusDrops:[{id:'core',chance:.3},{id:'fire_feather',chance:.22},{id:'ancient_essence',chance:.12}],positions:[{x:18,y:72},{x:44,y:48},{x:73,y:68},{x:28,y:28},{x:60,y:26},{x:84,y:40}]}
+  meadow:{id:'meadow',name:'Coop 1',unlockLevel:1,baseCapacity:4,species:['chicken','rabbit','goat','magic_turtle'],multiplier:1,bonusDrops:[],positions:[{x:16,y:68},{x:36,y:54},{x:56,y:70},{x:66,y:48},{x:22,y:34},{x:46,y:34},{x:68,y:78},{x:74,y:66},{x:12,y:45},{x:42,y:82},{x:60,y:26},{x:72,y:28}]},
+  paddock:{id:'paddock',name:'Coop 2',unlockLevel:10,baseCapacity:6,species:['duck','sheep','cow','horse','magic_spider'],multiplier:1,bonusDrops:[],positions:[{x:16,y:70},{x:38,y:46},{x:62,y:72},{x:82,y:44},{x:28,y:28},{x:58,y:30}]},
+  grove:{id:'grove',name:'Coop 3',unlockLevel:20,baseCapacity:6,species:['turkey','llama','deer','snake'],multiplier:1,bonusDrops:[],positions:[{x:20,y:72},{x:46,y:50},{x:72,y:68},{x:30,y:32},{x:62,y:28},{x:84,y:42}]},
+  crystal:{id:'crystal',name:'Coop 4',unlockLevel:35,baseCapacity:6,species:['peacock','buffalo','magic_lizard'],multiplier:1,bonusDrops:[],positions:[{x:16,y:66},{x:41,y:40},{x:68,y:70},{x:82,y:36},{x:30,y:25},{x:56,y:28}]}
 };
 function sanctuaryLevel(){return L('barn')}
 function sanctuaryZone(id){return SANCTUARY_ZONES[id]||SANCTUARY_ZONES.meadow}
 function sanctuaryCapacity(id){const z=sanctuaryZone(id);return z.id==='meadow'?Math.min(12,z.baseCapacity+(S.up?.stalls||0)):z.baseCapacity}
 function sanctuaryUnlocked(id){return sanctuaryLevel()>=sanctuaryZone(id).unlockLevel}
+function sanctuaryAnimalUnlocked(animal){return !!animal&&sanctuaryLevel()>=Number(animal.unlockLevel||1)}
 /* Feeding (tunable numbers). Satiety `f` is 0..100. Hungry (f<=0) pauses production, but never blocks collecting. */
 const SANCTUARY_FEED={drain:.3,eatBelow:55,eatEvery:6,troughCap:8,foods:{hay:{sat:35,mood:0},clover:{sat:50,mood:10},corn:{sat:70,mood:5},meat:{sat:60,mood:5},drake_meat:{sat:85,mood:10},herb:{sat:40,mood:10},crystal:{sat:65,mood:8},mana:{sat:70,mood:10},rune:{sat:80,mood:12},f_mixedfeed:{sat:85,mood:15,slow:120000},f_meatfeed:{sat:90,mood:15,slow:120000},f_crystalfeed:{sat:95,mood:20,slow:150000},f_emberfeed:{sat:100,mood:25,slow:150000},f_clovercake:{sat:80,mood:18,slow:120000},f_grilledcorn:{sat:85,mood:15,slow:120000}},medicine:'herb'};
 const SANCTUARY_DEATH={hungryWarnMs:600000,hungryDeathMs:1200000,sickDeathMs:900000};
-const SANCTUARY_DIETS={sheep:['f_mixedfeed','f_clovercake','hay','clover','corn'],cow:['f_mixedfeed','f_grilledcorn','hay','clover','corn'],goat:['f_mixedfeed','f_clovercake','hay','clover','corn'],llama:['f_mixedfeed','f_grilledcorn','hay','clover','corn'],rabbit:['f_clovercake','f_mixedfeed','hay','clover','corn'],chicken:['f_grilledcorn','f_mixedfeed','corn','clover'],duck:['f_grilledcorn','f_mixedfeed','corn','clover'],turkey:['f_grilledcorn','f_mixedfeed','corn','clover'],horse:['f_mixedfeed','f_clovercake','hay','clover','corn'],donkey:['f_mixedfeed','f_clovercake','hay','clover','corn'],moon_fox:['f_meatfeed','meat','drake_meat'],star_owl:['f_meatfeed','meat','drake_meat'],bee:['f_clovercake','clover'],wisp_deer:['f_crystalfeed','f_clovercake','clover','herb','f_mixedfeed'],prism_drake:['f_crystalfeed','f_meatfeed','meat','drake_meat','crystal'],phoenix:['f_emberfeed','mana','rune'],ember_ram:['f_emberfeed','f_mixedfeed','hay','corn','rune']};
+const SANCTUARY_DIETS={chicken:['f_grilledcorn','f_mixedfeed','corn','clover'],rabbit:['f_clovercake','f_mixedfeed','hay','clover','corn'],goat:['f_mixedfeed','f_clovercake','hay','clover','corn'],magic_turtle:['f_clovercake','f_mixedfeed','herb','clover','hay'],duck:['f_grilledcorn','f_mixedfeed','corn','clover'],sheep:['f_mixedfeed','f_clovercake','hay','clover','corn'],cow:['f_mixedfeed','f_grilledcorn','hay','clover','corn'],horse:['f_mixedfeed','f_clovercake','hay','clover','corn'],magic_spider:['f_meatfeed','meat','drake_meat','herb'],turkey:['f_grilledcorn','f_mixedfeed','corn','clover'],llama:['f_mixedfeed','f_grilledcorn','hay','clover','corn'],deer:['f_clovercake','f_mixedfeed','clover','herb','hay'],snake:['f_meatfeed','meat','drake_meat','herb'],peacock:['f_grilledcorn','f_mixedfeed','corn','clover'],buffalo:['f_mixedfeed','f_grilledcorn','hay','clover','corn'],magic_lizard:['f_meatfeed','f_crystalfeed','meat','drake_meat','herb']};
+const SANCTUARY_SLAUGHTER={
+ chicken:{souls:1,drops:[['chicken_meat',2],['feather',1]]},rabbit:{souls:2,drops:[['rabbit_meat',1],['pelt',1],['rabbit_hide',1]]},goat:{souls:3,drops:[['goat_horn',1],['goat_meat',2],['goat_hide',1]]},magic_turtle:{souls:4,drops:[['turtle_shell',1],['algae',2]]},
+ duck:{souls:3,drops:[['duck_meat',2],['feather',1]]},sheep:{souls:4,drops:[['wool',2],['sheep_meat',2]]},cow:{souls:5,drops:[['milk',1],['beef',3],['cow_hide',1]]},horse:{souls:6,drops:[['horse_hair',2],['horse_hide',1]]},magic_spider:{souls:7,drops:[['spider_venom',1],['silk',2],['spider_scales',1]]},
+ turkey:{souls:6,drops:[['turkey_meat',2],['feather',2],['bone',1]]},llama:{souls:7,drops:[['wool',2],['llama_meat',2]]},deer:{souls:8,drops:[['musk',1],['deer_meat',2],['deer_antler',1],['deer_hide',1]]},snake:{souls:9,drops:[['snake_fang',2],['snake_venom',1],['snake_scale',2]]},
+ peacock:{souls:10,drops:[],pending:true},buffalo:{souls:12,drops:[],pending:true},magic_lizard:{souls:15,drops:[['lizard_egg',1],['magic_scales',2],['claws',2],['magic_venom',1]]}
+};
+/* Displayed and granted per-cycle ranges. These are the barn's explicit resource yields. */
+const SANCTUARY_YIELD_RANGES={
+ chicken:{produce:{egg:[1,2],feather:[0,3]},slaughter:{chicken_meat:[1,2],feather:[1,5]}},
+ rabbit:{produce:{pelt:[1,2]},slaughter:{rabbit_meat:[1,2],pelt:[1,2],rabbit_hide:[1,2]}},
+ goat:{produce:{gmilk:[1,2]},slaughter:{goat_horn:[0,1],goat_meat:[1,2],goat_hide:[1,2]}},
+ magic_turtle:{produce:{turtle_egg:[1,2],herb:[0,2],algae:[1,3]},slaughter:{turtle_shell:[1,2],algae:[1,3]}},
+ duck:{produce:{feather:[1,3]},slaughter:{duck_meat:[1,2],feather:[1,3]}},
+ sheep:{produce:{milk:[1,2],wool:[1,2]},slaughter:{wool:[1,2],sheep_meat:[1,2]}},
+ cow:{produce:{milk:[1,2]},slaughter:{milk:[0,1],beef:[2,4],cow_hide:[1,2]}},
+ horse:{produce:{horse_hair:[1,3]},slaughter:{horse_hair:[1,3],horse_hide:[1,2]}},
+ magic_spider:{produce:{spider_venom:[0,1],silk:[1,2]},slaughter:{spider_venom:[1,2],silk:[1,3],spider_scales:[1,2]}},
+ turkey:{produce:{feather:[1,3],turkey_meat:[0,1]},slaughter:{turkey_meat:[1,3],feather:[1,3],bone:[1,2]}},
+ llama:{produce:{wool:[1,2]},slaughter:{wool:[1,3],llama_meat:[1,2]}},
+ deer:{produce:{musk:[0,1]},slaughter:{musk:[1,2],deer_meat:[1,3],deer_antler:[1,2],deer_hide:[1,2]}},
+ snake:{produce:{snake_egg:[1,2],snake_venom:[0,1]},slaughter:{snake_fang:[1,3],snake_venom:[1,2],snake_scale:[1,3]}},
+ peacock:{produce:{},slaughter:{}},buffalo:{produce:{},slaughter:{}},
+ magic_lizard:{produce:{lizard_egg:[1,2]},slaughter:{lizard_egg:[1,2],magic_scales:[1,3],claws:[1,3],magic_venom:[0,1]}}
+};
+/* Each animal owns its favorite-food value. Legacy animals receive the best eligible raw food on migration. */
+function sanctuaryFavoriteFood(animal){
+  if(!animal)return null;
+  const species=ANI[animal.t]||ANI[0],diet=SANCTUARY_DIETS[species.id]||[],raw=diet.filter(key=>!key.startsWith('f_')&&SANCTUARY_FEED.foods[key]);
+  if(!raw.length)return null;
+  const score=key=>{const f=SANCTUARY_FEED.foods[key];return f.sat+f.mood*1.5};
+  const best=Math.max(...raw.map(score));
+  if(animal.favoriteFood&&raw.includes(animal.favoriteFood))return animal.favoriteFood;
+  return raw.find(key=>Math.abs(score(key)-best)<.001)||raw[0];
+}
 /* Building the first barn: materials, coins and a Farming level. Checked as a whole before anything is spent. */
-/* TEMPORARY TEST VALUES (all zero) so the barn can be tried by hand. Planned values: coins 800, farmLevel 5, oak 200. */
-const SANCTUARY_BUILD={coins:0,farmLevel:0,wood:{oak:0}};
+/* Barn build requirements: 800 coins, Farming level 5, 200 oak (the tests set their own numbers). */
+const SANCTUARY_BUILD={coins:800,farmLevel:5,wood:{oak:200}};
 function sanctuaryBuildStatus(){const b=SANCTUARY_BUILD,rows=[{id:'farm',label:'Farming level',have:L('farm'),need:b.farmLevel,hint:'Grow and harvest crops in the Farm tab'},{id:'coins',label:'Coins',have:S.coins,need:b.coins,hint:'Sell your goods in the Trade or Shop tab'}].concat(Object.keys(b.wood).map(id=>({id,label:(MATS[id]&&MATS[id].n)||id,have:inv(id),need:b.wood[id],hint:'Chop trees in the Wood tab'})));return{built:!!migrateSanctuaries(S).built,ok:rows.every(r=>r.have>=r.need),rows}}
 function sanctuaryAnimal(animal,slot){return {...animal,slot:Number.isInteger(animal.slot)?animal.slot:slot}}
+const LEGACY_ANI_IDS=['chicken','sheep','bee','cow','duck','rabbit','goat','pig','llama','moon_fox','wisp_deer','prism_drake','star_owl','phoenix','ember_ram'];
 function migrateSanctuaries(state){
   if(!state)return null;
   const existing=state.sanctuaries;
-  if(existing&&existing.zones){
+  /* Fast path: keep the live zone and animal arrays stable during normal gameplay. */
+  if(existing&&existing.zones&&existing.animalSchema===2){
+    Object.keys(existing.zones).forEach(id=>{if(!SANCTUARY_ZONES[id])delete existing.zones[id]});
     Object.keys(SANCTUARY_ZONES).forEach(id=>{
       const zone=existing.zones[id]||(existing.zones[id]={animals:[]});
-      /* Normalise in place: arrays and animal objects keep their identity, so a reference taken earlier is never stale. */
       if(!Array.isArray(zone.animals))zone.animals=[];
-      zone.animals.forEach((animal,index)=>{if(!Number.isInteger(animal.slot))animal.slot=index});
+      for(let i=zone.animals.length-1;i>=0;i--){
+        const animal=zone.animals[i],species=animal&&ANI[animal.t];
+        if(!species||species.coop!==id){zone.animals.splice(i,1);continue}
+        if(!Number.isInteger(animal.slot))animal.slot=i;
+        if(!animal.favoriteFood)animal.favoriteFood=sanctuaryFavoriteFood(animal);
+      }
+      zone.trough=zone.trough||{};zone.water=zone.water||0;
     });
-    existing.active=SANCTUARY_ZONES[existing.active]?existing.active:'meadow';if(typeof existing.built!=='boolean')existing.built=Object.keys(SANCTUARY_ZONES).some(id=>existing.zones[id].animals.length>0);
+    if(!SANCTUARY_ZONES[existing.active])existing.active='meadow';
+    if(typeof existing.built!=='boolean')existing.built=Object.keys(SANCTUARY_ZONES).some(id=>existing.zones[id].animals.length>0);
     return existing;
   }
-  const meadow=(Array.isArray(state.barn)?state.barn:[]).reduce((animals,animal,slot)=>{
-    if(animal)animals.push(sanctuaryAnimal(animal,slot));
-    return animals;
-  },[]);
-  state.sanctuaries={active:'meadow',built:meadow.length>0,zones:Object.fromEntries(Object.keys(SANCTUARY_ZONES).map(id=>[id,{animals:id==='meadow'?meadow:[]}]))};
+  const oldZones=existing&&existing.zones?existing.zones:{};
+  const zones=Object.fromEntries(Object.keys(SANCTUARY_ZONES).map(id=>{const old=oldZones[id]||{};return [id,{...old,animals:[],trough:{...(old.trough||{})},water:old.water||0}]}));
+  const candidates=[];
+  if(existing&&existing.zones){
+    Object.keys(oldZones).forEach(oldId=>(oldZones[oldId].animals||[]).forEach((animal,index)=>candidates.push({animal,oldIndex:index,oldId})));
+  }else if(Array.isArray(state.barn)){
+    state.barn.forEach((animal,index)=>{if(animal)candidates.push({animal,oldIndex:index,oldId:'meadow',legacyBarn:true})});
+  }
+  candidates.forEach(({animal,oldIndex,oldId,legacyBarn})=>{
+    if(!animal||typeof animal!=='object')return;
+    let speciesId=LEGACY_ANI_IDS[Number(animal.t)]||animal.speciesId||null;
+    /* Older saves used the pig slot as a temporary Horse placeholder; preserve that migration. */
+    if(speciesId==='pig')speciesId='horse';
+    const newIndex=ANI.findIndex(a=>a.id===speciesId);if(newIndex<0)return;
+    const target=ANI[newIndex].coop,zone=zones[target];if(!zone)return;
+    const capacity=SANCTUARY_ZONES[target].baseCapacity;
+    const used=new Set(zone.animals.map(a=>a.slot));let slot=Number.isInteger(animal.slot)&&animal.slot>=0&&animal.slot<capacity&&!used.has(animal.slot)?animal.slot:0;
+    while(slot<capacity&&used.has(slot))slot++;if(slot>=capacity)return;
+    animal.t=newIndex;animal.slot=slot;if(!animal.favoriteFood)animal.favoriteFood=sanctuaryFavoriteFood(animal);
+    zone.animals.push(animal);
+  });
+  const built=existing&&typeof existing.built==='boolean'?existing.built:Object.values(zones).some(z=>z.animals.length>0);
+  let active=existing&&existing.active;if(!SANCTUARY_ZONES[active])active='meadow';
+  state.sanctuaries={...(existing||{}),animalSchema:2,active,built,zones};
   state.barn=[];
   return state.sanctuaries;
 }
@@ -281,8 +355,10 @@ window.RPGSanctuaries={
   feed:SANCTUARY_FEED,
   death:SANCTUARY_DEATH,
   diets:SANCTUARY_DIETS,
+  slaughter:SANCTUARY_SLAUGHTER,
   buildStatus:sanctuaryBuildStatus,
   isUnlocked:sanctuaryUnlocked,
+  isAnimalUnlocked:sanctuaryAnimalUnlocked,
   find:(id,slot)=>migrateSanctuaries(S).zones[sanctuaryZone(id).id].animals.find(animal=>animal.slot===slot)||null
 };
 migrateSanctuaries(S);sanctuaryBarnAdapter(S);
@@ -324,7 +400,7 @@ const wInt=()=>Math.max(.25,cm('spd')*item('w').sp*(1-.06*S.up.boots)/(on('spd')
 const critCh=()=>Math.min(80,cm('cr')+item('w').cr+(item('a').cr||0)+eqBonus('cr')+3*S.up.charm+L('combat')/10+(on('crit')?20:0)+2*(S.story?.skills?.focus||0));
 const atkPow=()=>cm('atk')*(1+.06*S.up.fury)*(item('w').atk+eqBonus('atk')+L('combat')/10)*(1+.08*S.up.whet)*(on('atk')?1.35:1)*(1+.035*(S.story?.skills?.power||0))*CAB.mul('atk');
 const critMul=()=>2+.05*L('combat')+CAB.add('cdm');
-const catOf=id=>ORES.some(o=>o.id===id)?'mine':FISH.some(f=>f.id===id)?'fish':['egg','feather','wool','milk','honey','manure','hay','clover','corn','truffle','gmilk','duckegg','pelt','llama'].includes(id)?'barn':id==='herb'?'farm':'combat';
+const catOf=id=>ORES.some(o=>o.id===id)?'mine':FISH.some(f=>f.id===id)?'fish':['egg','feather','wool','milk','honey','manure','hay','clover','corn','truffle','gmilk','duckegg','pelt','llama','meat','chicken_meat','rabbit_meat','rabbit_hide','turtle_egg','algae','turtle_shell','goat_meat','goat_hide','goat_horn','duck_meat','sheep_meat','beef','cow_hide','horse_hair','horse_hide','spider_venom','spider_scales','turkey_meat','llama_meat','musk','deer_meat','deer_antler','deer_hide','snake_egg','snake_venom','snake_fang','snake_scale','lizard_egg','magic_scales','claws','magic_venom'].includes(id)?'barn':id==='herb'?'farm':'combat';
 const earn=(n,k)=>Math.round(n*(1+.08*S.up.ring)*(1+.005*(k?L(k):0))*(1+.04*(S.story?.skills?.fortune||0)));
 const nm=id=>(MATS[id]||ORES.find(o=>o.id===id)||FISH.find(f=>f.id===id)||ALLR.find(p=>p.id===id)||FERTS.find(f=>f.id===id)||TRADE.find(t=>t.id===id)||{}).n||id;
 let oIcon=(o,cl)=>icon('ore',o.col,cl);

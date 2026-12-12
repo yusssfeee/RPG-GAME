@@ -11,3 +11,137 @@
 #rpg-item-tooltip-v2 .stats span{border:1px solid #ffffff20;border-radius:6px;padding:3px 6px;color:#f4d99e;font-size:10px}
 #rpg-item-tooltip-v2 .foot{border-top:1px solid #ffffff20;margin-top:8px;padding-top:6px;color:#d7bd82;font-size:10.5px}
 #pane .sq[data-a="info"],#pane .rec[data-a="equip"],#pane .slot[data-a="info"],#pane .slot[data-a="info"]{cursor:help}
+
+/* Interactive knife mode and compact yield previews. */
+#sanctuary-scene.slaughter-mode{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cdefs%3E%3ClinearGradient id='b' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%23ffffff'/%3E%3Cstop offset='.48' stop-color='%23dce6ee'/%3E%3Cstop offset='1' stop-color='%2396a9b9'/%3E%3C/linearGradient%3E%3ClinearGradient id='h' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%23bd8053'/%3E%3Cstop offset='1' stop-color='%23754832'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M13 25 Q17 15 25 5 Q29 1 35 4 Q38 6 35 10 L20 28 Q17 31 13 25Z' fill='url(%23b)' stroke='%23231b2d' stroke-width='1.5' stroke-linejoin='round'/%3E%3Cpath d='M13 23 L7 29 Q4 32 7 35 Q10 38 13 35 L20 28Z' fill='url(%23h)' stroke='%23231b2d' stroke-width='1.5' stroke-linejoin='round'/%3E%3Cpath d='M16 26 L10 32' fill='none' stroke='%23e9bd91' stroke-width='1.6' stroke-linecap='round'/%3E%3Cpath d='M22 24 L34 9' fill='none' stroke='%23ffffff' stroke-width='1.2' stroke-linecap='round'/%3E%3C/svg%3E") 7 7,pointer}
+#sanctuary-scene.slaughter-mode *{cursor:inherit}
+#sanctuary-scene.slaughter-mode .sanctuary-animal{cursor:inherit}
+.sanctuary-slaughter-btn.active{background:linear-gradient(180deg,#ffe9a6,#df8b43);box-shadow:0 0 0 3px #ffe98a88,0 0 14px #ffb347aa;transform:translateY(-1px)}
+.sanctuary-info-yields{display:flex;gap:10px;align-items:center;margin:7px 0 2px;padding-top:6px;border-top:1px solid #ffffff25}
+.sanctuary-info-action{position:relative;display:inline-flex;align-items:center;justify-content:center;width:31px;height:29px;border:1px solid #ffffff3a;border-radius:8px;background:#ffffff12;font-size:19px;cursor:help}
+.sanctuary-yield-preview{display:none;position:absolute;left:50%;top:calc(100% + 7px);transform:translateX(-50%);z-index:40;min-width:54px;max-width:230px;padding:7px;gap:5px;flex-wrap:wrap;justify-content:center;border:1px solid #ffe5a0;border-radius:9px;background:#211a32f5;box-shadow:0 5px 15px #0009;pointer-events:none}
+.sanctuary-info-action:hover .sanctuary-yield-preview,.sanctuary-info-action:focus .sanctuary-yield-preview{display:flex}
+.sanctuary-yield-item{display:inline-flex;align-items:center;justify-content:center;width:27px;height:27px;border-radius:6px;background:#ffffff12}
+.sanctuary-yield-item .ic{width:23px;height:23px}
+.sanctuary-animal-yields{display:none;position:absolute;left:50%;top:-34px;transform:translateX(-50%);z-index:35;min-width:30px;max-width:220px;padding:4px;gap:3px;flex-wrap:wrap;justify-content:center;border:1px solid #ffe5a0;border-radius:8px;background:#211a32ee;pointer-events:none}
+#sanctuary-scene.slaughter-mode .sanctuary-animal:hover .sanctuary-animal-yields{display:flex}
+.sanctuary-souls-yield{flex-direction:column;font-size:12px;color:#bde7ff}
+.sanctuary-souls-yield small{font-size:9px;color:#fff}
+.sanctuary-yield-pending{flex-basis:100%;font-size:9px;color:#ffe3a0;text-align:center}
+#sanctuary-scene.slaughter-mode .sanctuary-animal:hover{outline:2px solid #ffcf6b;filter:drop-shadow(0 0 8px #ffb347)}
+.sanctuary-slaughter-btn{position:absolute;right:130px;bottom:14px;z-index:8;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:42px;width:42px;height:40px;margin:0;border:2px solid #241a35;border-radius:11px;background:linear-gradient(180deg,#f1d7c4,#b76b53);color:#2a1720;font-size:21px;line-height:1;box-shadow:inset 0 2px #fff8,0 3px 8px #0005;cursor:pointer;padding:4px}
+@media(max-width:520px){.sanctuary-slaughter-btn{right:124px;bottom:12px;min-width:38px;width:38px;height:38px}}
+.sanctuary-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;max-width:calc(100% - 20px)}
+@media(max-width:520px){.sanctuary-slaughter-btn{flex-basis:38px;width:38px;height:38px}}
+
+/* Animal info window: three mutually exclusive icon tabs and named resource rows. */
+.sanctuary-info-tabs{display:flex;gap:7px;margin:7px 0 8px;padding-bottom:7px;border-bottom:1px solid #ffffff26}
+.sanctuary-info-tab{width:34px;height:32px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #ffffff3a;border-radius:8px;background:#ffffff12;color:#fff;font-size:18px;cursor:pointer;transition:.12s}
+.sanctuary-info-tab.active{background:linear-gradient(180deg,#ffe9a6,#d99a4e);border-color:#ffe6a0;box-shadow:0 0 0 2px #ffe9a044;color:#251a2d}
+.sanctuary-info-panel{max-height:190px;overflow-y:auto;min-width:0}
+.sanctuary-info-panel .sanctuary-food-list{margin:0}
+.sanctuary-yield-list{display:flex;flex-direction:column;gap:4px;padding:2px 1px}
+.sanctuary-yield-row{display:grid;grid-template-columns:27px minmax(0,1fr) auto;align-items:center;gap:7px;min-height:29px;padding:3px 6px;border:1px solid #ffffff18;border-radius:7px;background:#ffffff0b;font-size:11px}
+.sanctuary-yield-icon{display:flex;align-items:center;justify-content:center;width:25px;height:25px}
+.sanctuary-yield-icon .ic{width:23px;height:23px;margin:0}
+.sanctuary-yield-name{overflow-wrap:anywhere;color:#fff5df}
+.sanctuary-yield-amount{color:#ffe39a;font-size:11px;white-space:nowrap}
+.sanctuary-souls-row{border-color:#74c9ff55}
+.sanctuary-souls-row .sanctuary-yield-amount{color:#bde7ff}
+
+/* v7: icon-only slaughter hover preview and named animal-info tabs */
+.sanctuary-animal-yields{align-items:center;gap:5px;min-width:0;max-width:190px;padding:4px 6px}
+.sanctuary-yield-icon-only{display:inline-flex;align-items:center;justify-content:center;width:23px;height:23px;flex:0 0 23px}
+.sanctuary-yield-icon-only .ic,.sanctuary-yield-icon-only img,.sanctuary-yield-icon-only svg{max-width:22px;max-height:22px}
+.sanctuary-info-tabs{display:flex;align-items:stretch;gap:6px}
+.sanctuary-info-tab{width:auto;min-width:0;height:34px;flex:1 1 0;gap:5px;padding:0 8px;font-size:12px;font-weight:700;white-space:nowrap}
+.sanctuary-info-tab-icon{font-size:17px;line-height:1}
+
+/* v8 requested layout: icon-only navigation, panel title belongs to the content area. */
+.sanctuary-info-tabs{justify-content:flex-start;gap:8px}
+.sanctuary-info-tab{width:38px!important;min-width:38px!important;max-width:38px!important;height:36px!important;flex:0 0 38px!important;padding:0!important;gap:0!important;font-size:19px!important}
+.sanctuary-info-tab-icon{font-size:19px;line-height:1}
+.sanctuary-info-heading{display:block;margin:1px 0 7px;padding:0 2px 5px;border-bottom:1px solid #ffffff25;color:#ffe2a0;font-size:12px;font-weight:800;letter-spacing:.2px}
+.sanctuary-food-portal{position:fixed;z-index:2147483000;display:flex;flex-direction:column;gap:4px;max-width:min(260px,calc(100vw - 16px));padding:8px 11px;border:1px solid #ffe2a0;border-radius:9px;background:#120d22f7;color:#fff;font:12px/1.4 system-ui,sans-serif;font-weight:700;box-shadow:0 6px 22px #000c;pointer-events:none;text-align:center}
+.sanctuary-food-portal b{font-size:12px;color:#ffe2a0}.sanctuary-food-portal span{font-size:11px;color:#fff}
+/* v10: use the exact same 🔪 glyph as the slaughter button for the active cursor.
+   The cursor is an SVG text rendering of that same Unicode icon, not a separately drawn knife. */
+#sanctuary-scene.slaughter-mode,
+#sanctuary-scene.slaughter-mode *{
+  cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 36 36'%3E%3Ctext x='1' y='29' font-size='29' font-family='Apple Color Emoji,Segoe UI Emoji,Noto Color Emoji,sans-serif'%3E%F0%9F%94%AA%3C/text%3E%3C/svg%3E") 3 27,pointer!important;
+}
+/* Clear, high-contrast reward strip; every material uses its own light tile. */
+#sanctuary-scene.slaughter-mode .sanctuary-animal-yields{
+  box-sizing:border-box;display:none;flex-direction:row;flex-wrap:nowrap;align-items:center;
+  justify-content:center;gap:5px;width:max-content;min-width:34px;max-width:min(300px,calc(100vw - 24px));
+  padding:6px 8px;left:50%;top:-43px;transform:translateX(-50%);
+  border:2px solid #f3d27b;border-radius:10px;
+  background:linear-gradient(180deg,rgba(255,250,230,.98),rgba(232,211,163,.98));
+  box-shadow:0 3px 0 #76512a,0 5px 14px #000b,inset 0 1px #fff;
+}
+#sanctuary-scene.slaughter-mode .sanctuary-animal:hover .sanctuary-animal-yields{
+  display:flex;flex-wrap:nowrap;
+}
+#sanctuary-scene.slaughter-mode .sanctuary-yield-icon-only{
+  flex:0 0 29px;width:29px;height:29px;box-sizing:border-box;
+  display:inline-flex;align-items:center;justify-content:center;
+  border:1px solid #b79b66;border-radius:7px;
+  background:linear-gradient(145deg,#fff,#f2ead7);
+  box-shadow:inset 0 1px #fff,0 1px 2px #62451f66;
+}
+#sanctuary-scene.slaughter-mode .sanctuary-yield-icon-only .ic,
+#sanctuary-scene.slaughter-mode .sanctuary-yield-icon-only svg,
+#sanctuary-scene.slaughter-mode .sanctuary-yield-icon-only img{
+  display:block;width:25px;height:25px;max-width:25px;max-height:25px;object-fit:contain;
+  filter:drop-shadow(0 1px 1px #392b18aa);
+}
+.sanctuary-yield-unknown{
+  display:inline-flex;align-items:center;justify-content:center;flex:0 0 29px;
+  width:29px;height:29px;border:1px solid #b79b66;border-radius:7px;
+  background:linear-gradient(145deg,#fff,#f2ead7);color:#7a4b19;
+  font:bold 20px/1 system-ui,sans-serif;box-shadow:inset 0 1px #fff,0 1px 2px #62451f66;
+}
+
+/* v9: knife-shaped cursor and a single horizontal row of slaughter-drop icons. */
+#sanctuary-scene.slaughter-mode,
+#sanctuary-scene.slaughter-mode *{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cpath d='M13 25 Q17 15 25 5 Q29 1 35 4 Q38 6 35 10 L20 28 Q17 31 13 25Z' fill='%23dce6ee' stroke='%23231b2d' stroke-width='1.5'/%3E%3Cpath d='M13 23 L7 29 Q4 32 7 35 Q10 38 13 35 L20 28Z' fill='%238b5138' stroke='%23231b2d' stroke-width='1.5'/%3E%3Cpath d='M16 26 L10 32' stroke='%23e9bd91' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") 7 7,pointer!important}
+#sanctuary-scene.slaughter-mode .sanctuary-animal-yields{
+  display:none;flex-direction:row;flex-wrap:nowrap;align-items:center;justify-content:center;
+  width:max-content;min-width:0;max-width:none;white-space:nowrap;gap:5px;
+  padding:4px 6px;left:50%;top:-36px;transform:translateX(-50%);
+}
+#sanctuary-scene.slaughter-mode .sanctuary-animal:hover .sanctuary-animal-yields{
+  display:flex;flex-wrap:nowrap;
+}
+#sanctuary-scene.slaughter-mode .sanctuary-yield-icon-only{flex:0 0 23px;width:23px;height:23px}
+
+/* v10 final override: same Unicode knife glyph as the slaughter button. */
+#sanctuary-scene.slaughter-mode,
+#sanctuary-scene.slaughter-mode *{
+  cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 36 36'%3E%3Ctext x='1' y='29' font-size='29' font-family='Apple Color Emoji,Segoe UI Emoji,Noto Color Emoji,sans-serif'%3E%F0%9F%94%AA%3C/text%3E%3C/svg%3E") 3 27,pointer!important;
+}
+#sanctuary-scene.slaughter-mode .sanctuary-animal-yields{
+  box-sizing:border-box;display:none;flex-direction:row;flex-wrap:nowrap;align-items:center;
+  justify-content:center;gap:5px;width:max-content;min-width:34px;max-width:min(300px,calc(100vw - 24px));
+  padding:6px 8px;left:50%;top:-43px;transform:translateX(-50%);
+  border:2px solid #f3d27b;border-radius:10px;
+  background:linear-gradient(180deg,rgba(255,250,230,.98),rgba(232,211,163,.98));
+  box-shadow:0 3px 0 #76512a,0 5px 14px #000b,inset 0 1px #fff;
+}
+#sanctuary-scene.slaughter-mode .sanctuary-animal:hover .sanctuary-animal-yields{display:flex;flex-wrap:nowrap}
+#sanctuary-scene.slaughter-mode .sanctuary-yield-icon-only{
+  flex:0 0 29px;width:29px;height:29px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;
+  border:1px solid #b79b66;border-radius:7px;background:linear-gradient(145deg,#fff,#f2ead7);
+  box-shadow:inset 0 1px #fff,0 1px 2px #62451f66;
+}
+#sanctuary-scene.slaughter-mode .sanctuary-yield-icon-only .ic,
+#sanctuary-scene.slaughter-mode .sanctuary-yield-icon-only svg,
+#sanctuary-scene.slaughter-mode .sanctuary-yield-icon-only img{
+  display:block;width:25px;height:25px;max-width:25px;max-height:25px;object-fit:contain;filter:drop-shadow(0 1px 1px #392b18aa);
+}
+.sanctuary-yield-unknown{
+  display:inline-flex;align-items:center;justify-content:center;flex:0 0 29px;width:29px;height:29px;
+  border:1px solid #b79b66;border-radius:7px;background:linear-gradient(145deg,#fff,#f2ead7);color:#7a4b19;
+  font:bold 20px/1 system-ui,sans-serif;box-shadow:inset 0 1px #fff,0 1px 2px #62451f66;
+}
+

@@ -1,0 +1,20 @@
+
+/* The progress circle is exactly the same outer diameter as its skill icon. */
+.sk{grid-template-columns:132px minmax(50px,1fr) 56px;gap:9px;min-height:38px}
+.sk>span{gap:7px;min-width:0}
+.sk .ic{width:29px;height:29px;flex:none}
+.rpg-skill-ring{--skill-pct:0%;position:relative;display:inline-grid;place-items:center;flex:none;width:29px;height:29px;min-width:29px;min-height:29px;box-sizing:border-box;border-radius:50%;
+ background:conic-gradient(from -90deg,#f4cf68 var(--skill-pct),rgba(132,148,165,.25) var(--skill-pct));
+ box-shadow:0 0 0 1px rgba(255,226,157,.28),0 2px 7px #0008;isolation:isolate;vertical-align:middle;overflow:visible}
+.rpg-skill-ring:before{content:"";position:absolute;inset:2px;border-radius:50%;background:linear-gradient(145deg,#182638,#0b1420);border:1px solid rgba(255,255,255,.18);z-index:0;pointer-events:none}
+.rpg-skill-ring>.ic{position:relative;z-index:1;width:29px;height:29px;max-width:29px;max-height:29px;object-fit:contain;transition:filter .12s ease,transform .12s ease}
+.rpg-skill-ring .rpg-skill-ring-overlay{position:absolute;inset:0;z-index:3;width:100%;height:100%;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
+ border:2px solid #f2d27e;background:rgba(10,19,31,.76);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);color:#fff4d2;
+ opacity:0;transform:scale(.94);transition:opacity .13s ease,transform .13s ease;pointer-events:none;text-align:center;line-height:1.05;box-sizing:border-box}
+.rpg-skill-ring .rpg-skill-ring-overlay b{font-size:10px;font-weight:900;text-shadow:0 1px 3px #000}
+.rpg-skill-ring .rpg-skill-ring-overlay small{font-size:6px!important;font-weight:800;color:#e8edf5!important;margin-top:2px;white-space:nowrap;text-align:center;line-height:1}
+.rpg-skill-ring:hover>.ic,.rpg-skill-ring:focus-within>.ic{filter:blur(3px) brightness(.65);transform:scale(.96)}
+.rpg-skill-ring:hover .rpg-skill-ring-overlay,.rpg-skill-ring:focus-within .rpg-skill-ring-overlay{opacity:1;transform:scale(1)}
+@media(max-width:620px){.sk{grid-template-columns:124px minmax(35px,1fr) 48px;gap:6px}.rpg-skill-ring{width:27px;height:27px;min-width:27px;min-height:27px}.rpg-skill-ring>.ic{width:27px;height:27px;max-width:27px;max-height:27px}.rpg-skill-ring .rpg-skill-ring-overlay b{font-size:9px}.rpg-skill-ring .rpg-skill-ring-overlay small{font-size:5px!important}}
+@media(hover:none){.rpg-skill-ring:hover>.ic{filter:none;transform:none}.rpg-skill-ring:hover .rpg-skill-ring-overlay{opacity:0;transform:scale(.94)}.rpg-skill-ring:active>.ic{filter:blur(3px) brightness(.65)}.rpg-skill-ring:active .rpg-skill-ring-overlay{opacity:1;transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.rpg-skill-ring,.rpg-skill-ring>.ic,.rpg-skill-ring .rpg-skill-ring-overlay{transition:none}}

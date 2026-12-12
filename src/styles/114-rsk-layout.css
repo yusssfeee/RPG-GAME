@@ -1,0 +1,8 @@
+/*rsk-layout-v3*/
+@media (min-width:1200px){
+html body #rsk-rail#rsk-rail .rsk-ic{width:54px!important;height:54px!important;flex:0 0 54px!important;--d:54px!important}
+html body #rsk-rail#rsk-rail .rsk-ic svg,html body #rsk-rail#rsk-rail .rsk-ic img{width:34px!important;height:34px!important}
+html body #rsk-rail#rsk-rail .rsk-it{min-width:0!important;min-height:0!important;height:auto!important;gap:3px!important;padding:6px 2px 3px!important}
+html body #rsk-rail#rsk-rail .rsk-label{display:block!important;font-size:10px!important;line-height:1.1!important;max-width:82px!important;overflow:hidden!important;text-overflow:ellipsis!important}
+html body #rsk-rail#rsk-rail .rsk-hover{display:none!important}
+}

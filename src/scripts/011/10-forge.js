@@ -45,5 +45,5 @@ function anvilAct(){
 }
 function equip(id){const it=IT.find(x=>x.id===id);if(cnt(id)>0&&S.eq[it.c]!==id){S.eq[it.c]=id;say('Equipped '+it.n+'.');SFX.forge()}}
 function sellItem(id){const it=IT.find(x=>x.id===id),free=cnt(id)-(S.eq[it.c]===id?1:0);if(!it.v||free<1){say('You can only sell spare copies.');SFX.err();return}S.items[id]--;const m=earn(it.v*(1+.04*S.up.furnace),'smith');S.coins+=m;say('Sold '+it.n+' for '+m+' coins.');SFX.coin()}
-function sellMat(id,all){const n=all?inv(id):Math.min(1,inv(id));if(!n)return;S.inv[id]-=n;const m=earn(n*VAL[id]*(catOf(id)==='mine'?1+.04*S.up.cart:1),catOf(id));S.coins+=m;say('Sold '+n+' '+nm(id)+' for '+m+' coins.');SFX.coin()}
+function sellMat(id,all){const n=all?inv(id):Math.min(1,inv(id));if(!n)return;if(!(VAL[id]>0)){say(nm(id)+' has no assigned use or sale value yet.');SFX.err();return}S.inv[id]-=n;const m=earn(n*VAL[id]*(catOf(id)==='mine'?1+.04*S.up.cart:1),catOf(id));S.coins+=m;say('Sold '+n+' '+nm(id)+' for '+m+' coins.');SFX.coin()}
 
