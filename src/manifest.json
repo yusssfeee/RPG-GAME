@@ -741,6 +741,12 @@
       "tag": "script",
       "attrs": " id=\"sanctuary-lab-render-hook\"",
       "file": "scripts/095-sanctuary-lab-render-hook.js"
+    },
+    {
+      "n": 116,
+      "tag": "script",
+      "attrs": " id=\"rpg-combat-panels-v1\"",
+      "file": "scripts/116-rpg-combat-panels-v1.js"
     }
   ],
   "blobs": [

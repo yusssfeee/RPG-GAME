@@ -1,4 +1,9 @@
 /*rsk-layout-v3*/
+/*rsk-frame-v1: Adventuring frames A/B/C share one size (940x430), desktop only*/
+@media (min-width:901px){
+html:not([data-device="mobile"]) #pane .stage.rpg-road-stage,html:not([data-device="mobile"]) #pane #stg[data-a="dgdoor"],html:not([data-device="mobile"]) #pane #stg[data-a="dgchest"],html:not([data-device="mobile"]) #pane #stg[data-a="camp"]{height:430px;min-height:430px;max-height:430px}
+}
+
 @media (min-width:1200px){
 html body #rsk-rail#rsk-rail .rsk-ic{width:54px!important;height:54px!important;flex:0 0 54px!important;--d:54px!important}
 html body #rsk-rail#rsk-rail .rsk-ic svg,html body #rsk-rail#rsk-rail .rsk-ic img{width:34px!important;height:34px!important}
