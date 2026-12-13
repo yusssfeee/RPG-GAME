@@ -4,9 +4,10 @@
   var MAX=200,armed=0;
   function get(){var b=S.blog;if(!b||typeof b!=='object')b=S.blog={n:0,xp:0,coins:0,items:{},last:[],events:[]};if(!b.items)b.items={};if(!Array.isArray(b.last))b.last=[];if(!Array.isArray(b.events))b.events=[];return b}
   function push(text,kind){
-    try{var b=get(),d=new Date(),stamp=d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'});b.events.unshift({text:String(text),kind:kind||'info',time:stamp});if(b.events.length>MAX)b.events.length=MAX;if(window.RCP)RCP.draw('battle')}catch(e){}
+    try{var b=get(),d=new Date(),stamp=d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'});b.events.unshift({text:String(text),kind:kind||'info',time:stamp});if(b.events.length>MAX)b.events.length=MAX;safeSave();if(window.RCP)RCP.draw('battle')}catch(e){}
   }
   function safe(fn,fallback){try{return fn()}catch(e){return fallback}}
+  function safeSave(){try{save()}catch(e){}}
   function snapshot(){return safe(function(){return fight},null)}
   function wrap(name,fn){
     try{var old=window[name];if(typeof old!=='function'||old.__rclWrapped)return;var w=function(){return fn.call(this,old,arguments)};w.__rclWrapped=true;window[name]=w}catch(e){}
@@ -16,7 +17,6 @@
     var text=args[0],type=args[1],side=args[2],crit=!!args[3],f=snapshot();
     var result=old.apply(this,args);
     if(side==='foe'&&f&&typeof text==='number')push((crit?'CRIT · ':'')+(f.n||'Monster')+' took '+Math.round(text)+' '+String(type||'')+' damage.','damage');
-    else if(side==='me'&&typeof text==='string'&&/^[-−]/.test(text))push('You received '+text.replace(/^[-−]/,'')+' damage.','taken');
     else if(side==='me'&&String(text).toLowerCase().indexOf('dodge')>=0)push('You dodged the attack.','defense');
     else if(side==='foe'&&String(text).toLowerCase().indexOf('miss')>=0)push('Your attack missed.','miss');
     else if(type==='heal'&&side==='me')push('You were healed: '+String(text).replace(/^\+/,'')+'.','heal');
@@ -30,9 +30,9 @@
   });
   ['attack','power','guardAct','focusAct','eat','flee'].forEach(function(name){
     wrap(name,function(old,args){
-      var e0=safe(function(){return en},null),f0=snapshot(),hp0=f0?f0.hp:null;
-      var result=old.apply(this,args),spent=e0!=null&&safe(function(){return en},e0)<e0;
-      if(spent||name==='attack'&&f0&&f0.hp!==hp0)push(({attack:'You used a basic attack.',power:'You used Power Strike.',guardAct:'You activated Guard.',focusAct:'You activated Focus.',eat:'You used food to recover.',flee:'You attempted to flee.'})[name],'action');
+      var e0=safe(function(){return en},null),f0=snapshot(),hp0=f0?f0.hp:null,ph0=safe(function(){return S.hp},null);
+      var result=old.apply(this,args),spent=e0!=null&&safe(function(){return en},e0)<e0,healed=name==='eat'&&ph0!=null&&safe(function(){return S.hp},ph0)>ph0;
+      if(spent||healed||name==='attack'&&f0&&f0.hp!==hp0)push(({attack:'You used a basic attack.',power:'You used Power Strike.',guardAct:'You activated Guard.',focusAct:'You activated Focus.',eat:'You used food to recover.',flee:'You attempted to flee.'})[name],'action');
       return result;
     });
   });
