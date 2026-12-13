@@ -99,7 +99,7 @@
     var spaceL=pr.left-GAP-HND-4,spaceR=cw-pr.right-GAP-HND-4;
     var freeL=pr.left-GAP-HND-((lr&&lr.right<=pr.left)?lr.right+8:8);
     var freeR=(rr?window.innerWidth-17-210-8:cw-8)-(pr.right+GAP+HND);
-    var H=Math.max(260,Math.min(560,window.innerHeight-top-14));
+    var H=Math.max(260,window.innerHeight-top-12);/*rpx-v1: full height*/
     [['l',spaceL,freeL],['r',spaceR,freeR]].forEach(function(a){
       var k=a[0],space=a[1],free=a[2],r=roots[k];
       if(space<MINW){r.style.display='none';return}

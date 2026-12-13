@@ -807,6 +807,12 @@
       "tag": "script",
       "attrs": " id=\"rpg-character-panel-v1\"",
       "file": "scripts/126-rpg-character-panel-v1.js"
+    },
+    {
+      "n": 127,
+      "tag": "script",
+      "attrs": " id=\"rpg-panel-extras-v1\"",
+      "file": "scripts/127-rpg-panel-extras-v1.js"
     }
   ],
   "blobs": [
