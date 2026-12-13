@@ -789,6 +789,24 @@
       "tag": "style",
       "attrs": " id=\"rpg-ui-fixes-v1\"",
       "file": "styles/123-rpg-ui-fixes-v1.css"
+    },
+    {
+      "n": 124,
+      "tag": "script",
+      "attrs": " id=\"rpg-combat-events-v1\"",
+      "file": "scripts/124-rpg-combat-events-v1.js"
+    },
+    {
+      "n": 125,
+      "tag": "script",
+      "attrs": " id=\"rpg-monster-panel-v1\"",
+      "file": "scripts/125-rpg-monster-panel-v1.js"
+    },
+    {
+      "n": 126,
+      "tag": "script",
+      "attrs": " id=\"rpg-character-panel-v1\"",
+      "file": "scripts/126-rpg-character-panel-v1.js"
     }
   ],
   "blobs": [

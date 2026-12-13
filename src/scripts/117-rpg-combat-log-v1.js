@@ -41,7 +41,7 @@
       '<button type="button" class="rcl-reset">'+(armed>Date.now()?'Click again to clear':'Reset log')+'</button>';
   }
   function draw(){
-    var el=document.querySelector('#rcp-l .rcp-pane[data-t="log"]');if(!el)return;
+    var el=document.querySelector('#rcp-loot .rcp-pane[data-t="log"]');if(!el)return;
     var h=html(S.blog&&S.blog.items?S.blog:{n:0});
     if(h===shown&&el.firstChild&&!el.querySelector('.rcp-soon:only-child'))return;
     el.innerHTML=shown=h;
