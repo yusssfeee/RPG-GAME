@@ -331,9 +331,10 @@ var XSEL='.rpg-xp-flash,.rsk-side-xp,[data-xk]',pendX={};
 function xnum(el){var m=el&&(el.textContent||'').match(/\+\s*([\d,.]+)\s*XP/i);return m?parseFloat(m[1].replace(/,/g,'')):null;}
 function xKey(e){var m=(e.id||'').match(/^(?:rpg-xp-flash|rsk-side-xp)-(.+)$/);return m?m[1]:((e.getAttribute&&e.getAttribute('data-xk'))||null);}
 function applyXp(k){
-  var f=rows[k]&&rows[k].__f;if(!f)return;
-  var base=xnum(document.getElementById('rpg-xp-flash-'+k)),total=xnum(document.getElementById('rsk-side-xp-'+k));
-  if(total==null)total=xnum(document.querySelector('.v4x[data-xk="'+k+'"] b'));
+  var x=k==='fight'?'combat':k,a=k==='combat'?'fight':k;/*xp-key-alias*/
+  var f=(rows[k]&&rows[k].__f)||(rows[a]&&rows[a].__f)||(rows[x]&&rows[x].__f);if(!f)return;
+  var base=xnum(document.getElementById('rpg-xp-flash-'+a)||document.getElementById('rpg-xp-flash-'+x)),total=xnum(document.getElementById('rsk-side-xp-'+x)||document.getElementById('rsk-side-xp-'+a));
+  if(total==null)total=xnum(document.querySelector('.v4x[data-xk="'+x+'"] b'));
   if(base==null&&total==null)return;
   if(base==null)base=total;if(total==null)total=base;
   setGain(f,Math.max(total,base),Math.max(0,total-base));

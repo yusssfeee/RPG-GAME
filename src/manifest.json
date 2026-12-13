@@ -747,6 +747,24 @@
       "tag": "script",
       "attrs": " id=\"rpg-combat-panels-v1\"",
       "file": "scripts/116-rpg-combat-panels-v1.js"
+    },
+    {
+      "n": 117,
+      "tag": "script",
+      "attrs": " id=\"rpg-combat-log-v1\"",
+      "file": "scripts/117-rpg-combat-log-v1.js"
+    },
+    {
+      "n": 118,
+      "tag": "script",
+      "attrs": " id=\"rpg-combat-fit-v1\"",
+      "file": "scripts/118-rpg-combat-fit-v1.js"
+    },
+    {
+      "n": 119,
+      "tag": "style",
+      "attrs": " id=\"rpg-no-toasts-v1\"",
+      "file": "styles/119-rpg-no-toasts-v1.css"
     }
   ],
   "blobs": [
