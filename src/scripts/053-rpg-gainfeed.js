@@ -13,7 +13,7 @@
  function iconOf(kind,id){
    try{
      if(kind==='coin')return icon('coin','#ffd15a');
-     if(kind==='gear'){const it=IT.find(x=>x.id===id);if(it)return iIcon(it)}
+     if(kind==='gear'){const it=IT.find(x=>x.id===id);if(it)return iIcon(it)||icon('chest','#d6ad62')}
      return gIcon(id);
    }catch(e){try{return icon('chest','#d6ad62')}catch(_){return ''}}
  }

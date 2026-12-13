@@ -765,6 +765,18 @@
       "tag": "style",
       "attrs": " id=\"rpg-no-toasts-v1\"",
       "file": "styles/119-rpg-no-toasts-v1.css"
+    },
+    {
+      "n": 120,
+      "tag": "style",
+      "attrs": " id=\"rpg-no-spoils-v1\"",
+      "file": "styles/120-rpg-no-spoils-v1.css"
+    },
+    {
+      "n": 121,
+      "tag": "style",
+      "attrs": " id=\"rpg-no-v4n-v1\"",
+      "file": "styles/121-rpg-no-v4n-v1.css"
     }
   ],
   "blobs": [

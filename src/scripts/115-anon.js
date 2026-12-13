@@ -442,9 +442,9 @@ function update(){
   var rmap=ringMap(d.sk),ring=null;if(rmap.__n===1){for(var rk in rmap){if(rk!=='__n')ring=rmap[rk];}}
   var actL=d.sk.filter(function(s){return isActive(s.it);}),actKey=null,picked=!!pick&&Date.now()-pickT<1500;
   if(picked)actKey=d.sk.some(function(s){return s.k===pick;})?pick:'-';
-  else if(ring)actKey=ring.k;
-  else if(actL.length===1)actKey=actL[0].k;
-  if(picked&&ring&&ring.k===pick)pick=null;
+  else if(ring&&ring.vis)actKey=ring.k;
+  else if(actL.length===1)actKey=actL[0].k;else if(ring)actKey=ring.k;
+  if(picked&&ring&&ring.k===pick)pick=null;if(ring&&!ring.vis&&actKey&&actKey!=='-'&&ring.k!==actKey)ring=null;/*glow-fix-v1*/
   lastXp=xpInfo(d.sk,actKey,ring);
   d.sk.forEach(function(s){
     var c=tchips[s.k],r=rows[s.k],f=r.__f,cf=c.__f,xp=rmap[s.k]||(lastXp&&lastXp.k===s.k?lastXp:null),p=pct(s.it);

@@ -29,7 +29,7 @@
 
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function name(id){try{var it=IT.find(function(x){return x.id===id});return it?it.n:nm(id)}catch(e){return id}}
-  function ico(id){try{var it=IT.find(function(x){return x.id===id});return '<i class="rcl-ic">'+(it?iIcon(it):gIcon(id))+'</i>'}catch(e){try{return '<i class="rcl-ic">'+icon('chest','#d6ad62')+'</i>'}catch(x){return ''}}}
+  function ico(id){try{var it=IT.find(function(x){return x.id===id});return '<i class="rcl-ic">'+((it?iIcon(it):gIcon(id))||icon('chest','#d6ad62'))+'</i>'}catch(e){try{return '<i class="rcl-ic">'+icon('chest','#d6ad62')+'</i>'}catch(x){return ''}}}
   function num(n){return Math.round(n).toLocaleString('en-US')}
   function html(b){
     if(!b.n)return '<p class="rcp-soon">No victories yet.</p>';
