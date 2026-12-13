@@ -106,7 +106,7 @@
       var w=Math.max(MINW,Math.min(MAXW,free>=MINW?free:Math.min(240,a.space)));
       var totalH=Math.max(220,Math.min(560,window.innerHeight-top-14)),split=opened.length>1,gap=split?8:0,h=split?Math.max(150,(totalH-gap)/2):totalH;
       a.keys.forEach(function(k,i){
-        var r=roots[k];r.style.display=a.space<MINW?'none':'flex';r.style.setProperty('--rcp-w',Math.round(Math.min(w,a.space))+'px');r.style.top=(top+(split?i*(h+gap):0))+'px';r.style.height=h+'px';
+        var r=roots[k];r.style.display=a.space<MINW?'none':'flex';r.style.setProperty('--rcp-w',Math.round(Math.min(w,a.space))+'px');var y=split?top+i*(h+gap):(st[k].open?top:(opened.length?top+112:top+i*112));r.style.top=y+'px';r.style.height=h+'px';
         if(side==='l'){r.style.left=Math.round(pr.left-GAP-HND-Math.min(w,a.space))+'px';r.style.right='auto'}else{r.style.left=Math.round(pr.right+GAP)+'px';r.style.right='auto'}
         r.setAttribute('data-mode',m);
       });
