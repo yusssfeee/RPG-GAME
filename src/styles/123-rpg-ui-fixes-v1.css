@@ -93,3 +93,71 @@
 @media (prefers-reduced-motion:reduce){
   #rcp-char .rcp-tab{transition:none !important}
 }
+
+
+/* Inventory backpack crystal-glass skin — applies only while the Inventory view is rendered. */
+#pane:has(.inv) .ttl{
+  color:#dff8ff !important;
+  text-shadow:0 0 10px rgba(72,218,255,.22);
+  border-bottom:1px solid rgba(91,210,239,.28);
+  padding-bottom:5px;
+}
+#pane:has(.inv) .hero{
+  background:linear-gradient(145deg,rgba(20,53,72,.88),rgba(7,22,36,.94)) !important;
+  border:1px solid rgba(91,218,246,.48) !important;
+  border-radius:13px !important;
+  box-shadow:inset 0 1px rgba(220,250,255,.08),0 0 13px rgba(28,190,230,.10) !important;
+}
+#pane:has(.inv) .inv{
+  padding:9px !important;
+  border:1px solid rgba(91,210,239,.34) !important;
+  border-radius:13px !important;
+  background:linear-gradient(155deg,rgba(10,28,43,.88),rgba(5,17,29,.94)) !important;
+  box-shadow:inset 0 0 18px rgba(34,170,205,.07) !important;
+}
+#pane:has(.inv) .inv .sq{
+  position:relative;
+  min-height:58px;
+  border:1px solid rgba(92,191,220,.42) !important;
+  border-radius:9px !important;
+  background:linear-gradient(145deg,rgba(25,58,77,.92),rgba(9,27,43,.96)) !important;
+  box-shadow:inset 0 1px rgba(224,250,255,.08),0 2px 7px rgba(0,0,0,.20) !important;
+  transition:border-color .16s,box-shadow .16s,transform .16s;
+}
+#pane:has(.inv) .inv .sq:not(.empty):hover{
+  border-color:rgba(113,226,255,.88) !important;
+  box-shadow:inset 0 0 12px rgba(55,190,225,.12),0 0 10px rgba(55,190,225,.16) !important;
+  transform:translateY(-1px);
+}
+#pane:has(.inv) .inv .sq.empty{
+  border:1px dashed rgba(88,157,181,.20) !important;
+  background:rgba(7,22,35,.42) !important;
+  box-shadow:none !important;
+}
+#pane:has(.inv) .inv .sq .cnt{
+  color:#fff0c7 !important;
+  background:rgba(4,14,25,.88) !important;
+  border:1px solid rgba(217,185,116,.48);
+  border-radius:7px;
+  text-shadow:0 1px 2px #000;
+}
+#pane:has(.inv) .rowd{
+  gap:6px;
+  margin-bottom:6px;
+  padding:5px;
+  border:1px solid rgba(87,183,211,.26);
+  border-radius:10px;
+  background:linear-gradient(120deg,rgba(17,44,61,.78),rgba(7,23,37,.88));
+}
+#pane:has(.inv) .rowd .rec{
+  border-color:rgba(91,195,222,.28) !important;
+  border-radius:8px !important;
+  background:rgba(13,36,52,.62) !important;
+}
+#pane:has(.inv) .rowd .tag{
+  color:#ffe1a0 !important;
+}
+@media (prefers-reduced-motion:reduce){
+  #pane:has(.inv) .inv .sq{transition:none !important}
+  #pane:has(.inv) .inv .sq:not(.empty):hover{transform:none}
+}
