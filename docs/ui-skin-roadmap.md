@@ -1,206 +1,319 @@
-# UI Skin Roadmap — RPG Visual Identity
+# خارطة طريق تطوير الهوية البصرية للواجهة (UI Skin Roadmap) — أسلوب Adventuring الخيالي المزخرف
 
-> **Purpose:** This is the canonical, AI-readable plan for the visual redesign of the RPG game's interface. It records the owner's approved references, visual goals, implementation stages, constraints, and review process. Update this file as work progresses. Do not treat it as permission to change gameplay or functionality.
+> هذا الملف مرجع التطوير الرئيسي للهوية البصرية للعبة، وموجّه للمطورين وأي AI يتابع المشروع. يشرح الهدف والمراجع والقيود والمراحل ومعايير القبول. يُحدَّث بعد كل مرحلة، ولا تُعلَّم أي مرحلة كمكتملة إلا بعد اختبارها وموافقة صاحب المشروع.
+> المسار المعتمد: `docs/ui-skin-roadmap.md`. هذه الخطة لا تعني البدء بتغيير كل الواجهة دفعة واحدة؛ التنفيذ تدريجي، لوحة/مجموعة واحدة في كل مرة.
 
-## 1. Overall vision
+## الهدف العام والاتجاه الفني المعتمد
 
-Create a coherent, polished fantasy-RPG visual identity across the whole game UI. The interface should feel like part of the illustrated game world: layered, ornate, atmospheric, and compatible with the visual style of the animated monsters.
+تطوير هوية بصرية موحّدة للعبة RPG، ثم تطبيقها تدريجياً على اللوحات والخانات والأشرطة والنوافذ. المطلوب ليس نسخ واجهة مرجعية حرفياً، بل نقل روحها الفنية إلى بقية اللعبة مع تكييف كل قسم بما يناسب وظيفته وشخصيته.
 
-The goal is **inspired consistency, not identical panels**. Each game section may have its own contextual details, but all sections should clearly belong to the same game.
+**المرجع الأساسي:** لوحات قسم **Adventuring** في الملف `Project X-phase15.html`، وبالتحديد أسلوبها البصري: معالجة الألوان، دقة التفاصيل، الإطارات، الحواف، توزيع الزخارف، التباين، وترتيب المحتوى. هذا المرجع يخص أسلوب اللوحات الجانبية في Adventuring، ولا يُعد مرجعاً لإعادة تصميم اللعبة كلها أو تغيير تخطيطها.
 
-## 2. Owner-approved visual references
+**المرجع الفني الإضافي:** الصورة التي قدمها صاحب المشروع وتُظهر معالجة أكثر زخرفة وتداخلاً. يُستفاد منها في أطراف اللوحات، الزوايا، الحواف المزخرفة، الطبقات المتداخلة، والفواصل والعناصر الزخرفية. يجب أن تبدو الزخارف جزءاً من عالم اللعبة، لا إطارات جاهزة منفصلة.
 
-### Reference A — `Project X-phase15.html`: Adventuring side panels only
+**مرجع الرسم:** أسلوب رسم الوحوش ذات الأنيميشن في اللعبة. تُستلهم منه نعومة الخطوط، الأشكال الخيالية المصقولة، تدرجات الألوان، الظلال، اللمسات اليدوية، والتفاصيل المرحة. لا نريد زخارف واقعية فوتوغرافية أو رسوماً تختلف عن عالم اللعبة.
 
-Use the side panels shown in the Adventuring area of this HTML build as the reference for panel styling and craft:
-- Dark, refined navy and deep-blue surfaces.
-- Restrained cyan/blue highlights and warm gold accents.
-- Fine, crisp borders and clean panel edges.
-- Clear, readable headings and text hierarchy.
-- Compact, organized content with balanced spacing.
-- Carefully controlled depth, highlights, and shadows.
+### مبادئ التصميم الملزمة
 
-**Scope clarification:** Phase15 is a reference only for the **Adventuring side panels' visual language**. It is not a reference for copying the entire screen, global navigation, skill bars, layout, or unrelated UI wholesale. The owner supplied this HTML file in the conversation; it was not found in the repository tree during the latest audit. Do not assume it exists in the repository or silently substitute another build.
+1. **وحدة الهوية مع اختلاف شخصية الأقسام:** كل الخانات تنتمي إلى العالم البصري نفسه، لكن لا يجب أن تكون نسخاً متطابقة. تتغير الزخارف والرموز الثانوية واللمسات بحسب وظيفة القسم.
+2. **زخرفة متقنة ومتداخلة باعتدال:** حواف ذات طبقات، زوايا منمّقة، فواصل مزخرفة، تفاصيل عضوية/خيالية، وتداخل بصري محسوب بين الإطار والخلفية. لا تحجب النصوص أو الأزرار أو مساحة اللعب.
+3. **ألوان مستمدة من المرجعين:** اعتمد لوحة ألوان متناسقة مع لوحات Adventuring في Phase15 والصورة الإضافية. لا تُفرض قيم الألوان القديمة في هذا الملف إذا تعارضت مع المرجعين؛ تُستخرج القيم الدقيقة من الملفات/الصور المرجعية قبل اعتماد Design Tokens.
+4. **لا تجعل الزجاج الأزرق هو الهوية:** التوجه السابق "glowing glass + enchanted forest" ليس مواصفة التصميم الحالية. لا تُطبّق ألواحاً زجاجية شفافة أو تمويهاً أزرق عاماً على كل الواجهة. يمكن استخدام العمق أو اللمعان الموضعي فقط إذا كان موجوداً في المرجع ويخدم العنصر.
+5. **التوافق مع الوحوش المتحركة:** يجب أن تتناغم الزخارف والأيقونات والرسوم المضافة مع أسلوب الوحوش المتحركة. لا تستبدل أيقونات اللعبة الحالية أو تعِد رسمها دون موافقة.
+6. **وضوح الاستخدام أولاً:** تبقى النصوص والأرقام ومؤشرات XP والأزرار سهلة القراءة. التفاصيل الزخرفية لا تنافس المعلومات ولا تقلل مساحة المحتوى.
+7. **الحفاظ على تخطيط اللعبة:** لا تغيّر مواضع العناصر أو أحجامها أو تدفق الاستخدام لمجرد تطبيق المظهر. أي تغيير تخطيطي يحتاج موافقة منفصلة.
+8. **المظهر فقط:** لا تغيّر منطق اللعبة أو قيم البيانات أو سلوك المهارات أو نظام XP أو وظائف الأزرار ضمن مهمة UI Skin.
 
-### Reference B — Owner's fantasy-cavern UI screenshot (2026-12-14): ornamental integration
+### توزيع الهوية على أقسام اللعبة
 
-Use the screenshot as inspiration for:
-- Organic, curved, shaped outer edges rather than plain rectangular boxes everywhere.
-- Layered and interlocking panel silhouettes that feel integrated with the game frame.
-- Decorative corner and edge treatments.
-- Subtle foliage, vines, leaves, crystals, and magical environmental motifs.
-- Deep blue/cyan/teal atmosphere with selective gold emphasis.
-- An immersive, visually rich composition while keeping the central content legible.
+- **Adventuring:** يُحافظ على طابعه الحالي في Phase15 ويُستخدم مرجعاً بصرياً؛ لا يُعاد تصميمه من الصفر.
+- **Character وInventory:** تُكيّف لهما لغة الإطارات والزوايا والفواصل والتفاصيل المستوحاة من Adventuring، مع ملاءمة كثافة المعلومات وطبيعة كل لوحة.
+- **الخانات والمهارات الأخرى:** تُطبّق الهوية نفسها مع زخارف مناسبة للوظيفة، لا زخرفة موحدة عشوائية. أمثلة إرشادية: نباتات/أوراق للزراعة، موجات/عناصر مائية للصيد، معادن/صخور للتعدين، وأدوات الحرفة للأقسام المهنية.
+- **الخانات المهنية والحرفية:** Cooking وBlacksmith وCarpenter وLeather وTailor وArcana وAlchemy وغيرها تحصل على معالجة متناسقة، مع لمسات بصرية تميّز كل تخصص.
+- **الأشرطة والقوائم والنوافذ:** تُربط بصرياً بالهوية العامة بعد اعتماد شكل اللوحات، دون جعلها أكثر ازدحاماً أو تغيير وظائفها.
+- **الأيقونات والرسوم:** تُحافظ على أصول اللعبة الحالية ما لم يوافق المالك على تطوير أصل محدد. أي أصل جديد يجب أن ينسجم مع أسلوب الوحوش المتحركة.
 
-The screenshot is a style reference, not a request to reproduce its exact dungeon scene, screen layout, control arrangement, text, or measurements.
+### قاعدة التنفيذ
 
-### Reference C — Existing animated monster art: illustration compatibility
+نعمل على فرع التطوير المخصص، مع نسخة احتياطية/تراجع آمن. ننفّذ عنصراً واحداً أو مجموعة صغيرة مترابطة، نبني نسخة اختبار، ثم يتفحصها صاحب المشروع. **لا ننتقل إلى اللوحة أو المرحلة التالية قبل موافقته الصريحة.** لا تُعدّ صورة مولّدة أو لقطة تصميم بديلاً عن اختبارها داخل اللعبة.
 
-New UI illustrations, icons, decorative assets, and ornamental motifs should harmonize with the game's animated monster art:
-- Hand-crafted fantasy-game illustration.
-- Colorful but controlled palette.
-- Soft painterly forms and clean readable silhouettes.
-- Consistent lighting, material highlights, and visual weight.
-- A playful/adventurous game-art sensibility.
+## المراجع والأصول المطلوبة
 
-Do not redraw, replace, or regenerate existing monster sprites or animations merely to style the interface. Use existing game art as a style guide, not as permission to alter those assets.
+- `Project X-phase15.html`: مرجع بصري للوحات Adventuring الجانبية فقط. يجب الرجوع إلى الملف نفسه عند فحص درجات الألوان والحواف والتفاصيل؛ لا تعتمد على وصف نصي وحده إذا كان الملف متاحاً.
+- الصورة الإضافية التي أرسلها صاحب المشروع: مرجع للزخرفة المتداخلة، أطراف اللوحات، الزوايا، وطريقة دمج التفاصيل.
+- رسوم الوحوش المتحركة وأصول اللعبة: مرجع لطابع الرسم والتلوين والظلال.
+- ملفات اللعبة الحالية: المرجع التقني الوحيد لصحة المحددات والبنية والسلوك.
 
-## 3. Visual design principles
+إذا لم يكن أحد المراجع متاحاً في جلسة التطوير، يجب التصريح بذلك وطلبه أو استخدام نسخة موثوقة موجودة في المستودع؛ لا تخترع تفاصيله ولا تدّعِ فحصه.
 
-### Palette and lighting
-- Main surfaces: midnight navy, deep blue, blue-teal.
-- Magical/active accents: cyan, turquoise, cool blue.
-- Important emphasis: warm gold, used selectively.
-- Text: readable cool white and softer blue-white secondary text.
-- Gradients, glows, bloom, and shadows should be restrained and purposeful, not applied indiscriminately.
+## قيود يجب مراعاتها في كل مرحلة
 
-### Panels and frames
-- Use layered surfaces, fine borders, subtle inner highlights, controlled shadows, and gently shaped or curved edges.
-- Use consistent header treatments, title alignment, spacing, and border quality.
-- Allow panels to have distinct silhouettes and contextual ornaments while retaining a common design language.
-- Avoid generic translucent blue glass cards as the default treatment.
+- [ ] **لا تغيير وظيفي:** لا تغيّر JavaScript أو منطق اللعبة أو بياناتها أو أحداثها أو أسماء العناصر إلا إذا تطلب التنفيذ ذلك بموافقة منفصلة.
+- [ ] **لا تفترض أن CSS وحده يكفي دائماً:** الأفضل تنفيذ المظهر بأقل تغيير تقني ممكن. إذا تطلبت الزخارف طبقة رسومية إضافية أو عنصراً زخرفياً، يجب أن يكون غير تفاعلي (`pointer-events:none`) وألا يغيّر بنية المحتوى إلا بموافقة.
+- [ ] **احترام الأجهزة:** لا تغيّر تجربة الهاتف/الشاشات الصغيرة تلقائياً. افحص نقاط التوقف الحالية، ولا تحصر الحل في سطح المكتب إذا كان المطلوب لاحقاً دعمه على الهاتف. أي اختلاف responsive يجب أن يُختبر.
+- [ ] **الأولوية في CSS:** افحص الأنماط المحقونة وقت التشغيل وترتيب تحميل ملفات CSS قبل كتابة المحددات. لا تستخدم `!important` أو محددات واسعة إلا عند الضرورة المثبتة.
+- [ ] **عدم كسر ما أُصلح:** حافظ على منطق توهج القسم النشط، ومزامنة XP وفقاعاته، و`fitLeft` وارتفاع الشريط الأيسر، وقص الفائض الجانبي، وزر Reset log الثابت، والكتل المخفية المشار إليها أدناه. أعد اختبار ما ينطبق بعد كل مرحلة.
+- [ ] **الأداء:** تجنّب الإفراط في `backdrop-filter` والظلال والطبقات والصور الكبيرة. لا تضف مؤثرات متحركة مستمرة أو ثقيلة دون حاجة واختبار.
+- [ ] **حجم الأصول:** استخدم SVG/CSS أو أصولاً نقطية مضغوطة عند الحاجة. لا تضف صوراً كبيرة أو أصولاً مكررة. حدّد ميزانية الحجم قبل إضافة مجموعة أصول.
+- [ ] **الخطوط:** أبقِ الخطوط الحالية ما لم يكن هناك قرار واضح بتغييرها. يجب أن تعمل اللعبة محلياً من `file:///` دون الاعتماد على Google Fonts أو اتصال إنترنت.
+- [ ] **نسخة احتياطية وتراجع آمن:** أنشئ نسخة احتياطية قبل تعديل الملفات. يجب أن تكون أدوات التعديل قابلة لإعادة التشغيل بأمان (idempotent)، وألا تستبدل تغييرات سابقة بصمت.
+- [ ] **الفحص:** افحص الصياغة والبناء، واستخدم `node --check` للسكربتات التي تتغير فقط. اختبر النسخة المبنية داخل المتصفح.
+- [ ] **لا تخمين لبنية الواجهة:** أي محدد CSS أو اسم كلاس جديد يجب تأكيده من الكود أو من Console.
+- [ ] **الفرع:** العمل على `ui-skin-redesign-v3` أو فرع تطوير متفق عليه؛ لا ترفع تغييرات UI إلى `main` مباشرة.
+- [ ] **موافقة المالك:** توقف بعد كل مرحلة وأرسل اسم الملفات التي تغيرت ونسخة الاختبار وملخصاً بصرياً ووظيفياً، وانتظر الموافقة.
 
-### Ornament and world integration
-- Use decorative elements around panel edges and corners: foliage, vines, crystals, stone, metal, runes, or magical motifs where appropriate.
-- Keep decoration at the perimeter or in reserved spaces; do not obscure text, controls, item art, or gameplay.
-- Make panels feel attached to the surrounding game frame through layering and overlap, but preserve clear content boundaries and predictable z-index behavior.
-- Decoration must not reduce usable content space excessively.
+## بنود حُسمت مع صاحب المشروع
 
-### Typography, layout, and readability
-- Maintain clear hierarchy between titles, labels, body text, metadata, and values.
-- Preserve legibility, contrast, comfortable spacing, and compact information density.
-- Avoid clutter, excessive ornament, overly bright outlines, and excessive glow.
-- Preserve responsive behavior and usable hit targets.
+- [x] المرجع الأساسي هو أسلوب اللوحات الجانبية لقسم Adventuring في `Project X-phase15.html`، وليس تصميم اللعبة بأكملها.
+- [x] نستخدم هذا الأسلوب لإلهام بقية اللوحات والخانات مع تكييفه، وليس نسخه حرفياً.
+- [x] نضيف الزخرفة المتداخلة والأطراف والزوايا المنمّقة من الصورة الإضافية.
+- [x] نراعي أسلوب رسم الوحوش المتحركة عند تصميم الزخارف والأصول الجديدة.
+- [x] الهدف هو تعميم الهوية البصرية على بقية الخانات واللوحات والأشرطة تدريجياً.
+- [x] نحافظ على الوظائف الحالية، ونختبر كل مرحلة قبل الانتقال إلى التالية.
+- [x] لا نعتمد التوجه الزجاجي الأزرق السابق كهوية عامة.
+- [ ] تُستخرج Design Tokens النهائية من المراجع الفعلية أثناء مرحلة U0، لا من أرقام الألوان القديمة في هذه الوثيقة.
 
-### Interaction and motion
-- Keep active, hover, focus, selected, disabled, and progress states visually distinct.
-- Use small, purposeful transitions and restrained glow.
-- Avoid animations that distract from gameplay or harm performance.
-- Maintain keyboard and pointer usability where already supported.
+## خريطة المكوّنات (المحدّدات)
 
-### Contextual styling — shared identity, different personalities
-Do not copy one frame onto every section. Adapt details to the activity:
-- Farming: leaves, roots, crops, natural wood, and earthy details.
-- Fishing: water, ripples, aquatic details, and cool highlights.
-- Husbandry: animals, pasture, natural materials.
-- Mining: stone, ore, metal, and crystal facets.
-- Woodworking/Carpenter: carved wood, grain, and crafted joinery.
-- Cooking: warm culinary details, cookware, herbs, and food motifs.
-- Blacksmith: forged metal, anvils, rivets, and controlled ember/gold accents.
-- Leather/Tailor: stitched leather, fabric, thread, and textile details.
-- Arcana/Alchemy: runes, potions, magical symbols, glass vessels, and luminous reagents.
-- Adventuring: stone, dungeon, monster, treasure, and exploration motifs.
-- Character/Inventory: equipment/material cues appropriate to the content, framed by the shared visual language.
+**مؤكَّدة من الكود:**
 
-These are design directions, not a requirement to add literal clip-art or large illustrations to every panel.
+| المكوّن | المحدّد |
+|---|---|
+| الشريط العلوي وأزراره | `#rsk-top`، `.rt-chip`، `.rt-chip.on`، `.rt-ic`، `.rt-nm` |
+| الشريط الأيسر | `#rsk-left`، `.lf-row`، `.lf-row.on`، `.lf-ic`، `.lf-core`، `.lf-lv`، `.lf-xp`، `.lf-bar`، `.lf-fill`، `.lf-pc` |
+| فقاعة XP بجانب الشريط | `#rsk-gl`، `.rt-gain` |
+| اللوحة اليمنى (عرضها 208px) | `#rsk-right`، `.rr-grid`، `#rsk-coin`، `#rsk-gear2` |
+| شريط المكاسب تحت Settings | `#rsk-feed`، `.rf-i`، `.rf-ic`، `.rf-tx` |
+| اللوحتان الجانبيتان | `#rcp-l`، `#rcp-r`، `.rcp-clip`، `.rcp-body`، `.rcp-head`، `.rcp-tabs`، `.rcp-tab`، `.rcp-tab.on`، `.rcp-panes`، `.rcp-pane`، `.rcp-h` (المقبض) |
+| سجلّ المعارك | `.rcl-sum`، `.rcl-h`، `.rcl-row`، `.rcl-f`، `.rcl-reset` |
+| منطقة اللعب | `#pane` (نحو 940px)، `#stg` (ساحة القتال 940×430) |
+| شريط الصحة والدرع والطاقة | `.hud` |
+| أزرار Eat food / Heal potion / Leave dungeon | `.btns` |
+| ترويسة القسم ("Adventuring 37" مع الحلقة) | `.sk` |
 
-## 4. Explicit non-goals and guardrails
+**تقديرية من اللقطات (تُقاس قبل الاعتماد):** ارتفاع الشريط العلوي نحو 72px، وعرض الشريط الأيسر نحو 215px، وعرض اللوحتين الجانبيتين الافتراضي 240px بحد أقصى 260px (من `--rcp-w`).
 
-- Do not turn the whole UI into generic blue glassmorphism.
-- Do not make every panel identical or copy the Phase15 Adventuring layout into every tab.
-- Do not redesign unrelated parts of the screen when only a panel's styling is in scope.
-- Do not change gameplay logic, progression, XP calculations, inventory data, saves, item IDs, navigation behavior, or panel functionality during visual-only work.
-- Do not remove, replace, or regenerate existing art assets or monster animations without explicit owner approval.
-- Do not introduce a new framework, dependency, or broad architecture rewrite for styling convenience.
-- Do not sacrifice readability, responsive behavior, performance, accessibility, or usable space for decoration.
-- Do not infer missing requirements from screenshots; ask the owner when a structural or functional decision is genuinely necessary.
+## المرحلة U0 — استكشاف المراجع والحالة الحالية
 
-## 5. Staged implementation roadmap
+**الهدف:** إنشاء خط أساس بصري وتقني قبل أي تعديل.
 
-Work in small checkpoints. Build and show the owner each checkpoint. **Stop and wait for the owner's review and approval before moving to the next stage or panel group.**
+- [ ] فحص `Project X-phase15.html` وتوثيق ملامح لوحات Adventuring: الألوان، درجات الحدود، أشكال الزوايا، الترويسات، الفواصل، الظلال، كثافة الزخرفة، وأسلوب البطاقات.
+- [ ] فحص الصورة الإضافية وتحديد العناصر القابلة للاستخدام: التداخل، الزخارف، نهايات الإطارات، الزوايا، الطبقات، ونمط الخطوط.
+- [ ] فحص رسوم الوحوش المتحركة وأصول اللعبة لاستخراج قواعد الرسم والتلوين والظلال المناسبة.
+- [ ] التقاط لقطات "قبل" للوحة المستهدفة في حالات الاستخدام المختلفة، وعلى أحجام الشاشة التي يدعمها المشروع.
+- [ ] فحص ملفات CSS وJavaScript التي تنشئ اللوحة المستهدفة، وتأكيد المحددات وترتيب تحميل الأنماط.
+- [ ] قياس الأبعاد الحالية وتسجيل أي سلوك حساس: التمرير، القص، التثبيت، الفتح/الإغلاق، التفاعل، ومؤشرات XP.
+- [ ] تحديد أفضل طريقة لتنفيذ كل زخرفة (CSS أو SVG أو صورة شفافة) وحجم الأصول المتوقع.
 
-### Stage 0 — Audit and reference alignment
-- [ ] Inspect the current branch, source files, styles, and current rendered UI before changing anything.
-- [ ] Identify the exact Adventuring side-panel visual details in the Phase15 reference available to the owner.
-- [ ] Compare those details with the owner's cavern UI screenshot and existing animated monster art.
-- [ ] Identify existing style tokens, panel components, CSS entry points, and any legacy overrides.
-- [ ] Record the current UI baseline and create a recoverable checkpoint before risky edits.
-- [ ] Separate shared visual tokens from section-specific decoration.
-- **Exit condition:** a clear map of what should be shared, what should vary by section, and which files can be safely changed.
+**معيار الإنجاز:** ملاحظات مرجعية قابلة للتطبيق، لقطات قبل، قائمة محددات مؤكدة، وخطة تنفيذ صغيرة للوحة الأولى.
 
-### Stage 1 — Character and Inventory pilot
-- [ ] Continue with Character and Inventory as the first pilot panels.
-- [ ] Bring their color palette, borders, header styling, precision, depth, and ornamentation into the approved visual family.
-- [ ] Add subtle shaped/curved edges or edge details where they fit the panel and do not reduce content space.
-- [ ] Keep the two panels visually related but allow their content and motifs to differ.
-- [ ] Preserve all existing buttons, tabs, equipment/inventory interactions, and data behavior.
-- [ ] Build a dedicated test HTML and inspect both panels at normal and constrained viewport sizes.
-- [ ] Verify no unrelated screen or navigation regresses.
-- **Exit condition:** owner confirms the pilot looks aligned with the references and all existing behavior still works. Do not proceed without approval.
+## المرحلة U1 — تأسيس نظام الهوية البصرية
 
-### Stage 2 — Remaining side panels
-- [ ] Apply the approved shared visual language to the remaining side panels in small groups.
-- [ ] Adapt edge ornaments and contextual motifs to each panel's purpose.
-- [ ] Preserve consistent title hierarchy, borders, spacing, surface depth, and interaction states.
-- [ ] Build and test each group separately.
-- [ ] Wait for owner approval after every group.
-- **Exit condition:** all agreed side panels share a coherent identity without becoming visually identical.
+**الهدف:** ترجمة المرجعين إلى قواعد تصميم قابلة لإعادة الاستخدام.
 
-### Stage 3 — Main game tabs and profession screens
-- [ ] Apply contextual styling to Farming, Fishing, Husbandry, Mining, Wood, Cooking, Blacksmith, Carpenter, Leather, Tailor, Arcana, Alchemy, Adventuring, Trading, Shop, Skill Tree, Adventurer, Rebirth, Backpack, Chronicle, Progress, and other existing sections as applicable.
-- [ ] Give each area a small number of relevant visual motifs, not an overload of decorative assets.
-- [ ] Preserve each screen's layout and interactions unless a separate owner-approved task explicitly changes them.
-- [ ] Test each section after styling and wait for owner review at checkpoints.
-- **Exit condition:** the main game sections feel like parts of one illustrated fantasy world, with recognizable section-specific character.
+- [ ] استخراج لوحة الألوان من المرجع الأساسي والصورة الإضافية، وتوثيق الألوان الأساسية والثانوية وألوان الحالات.
+- [ ] تحديد قواعد الإطارات: سماكة الحدود، الحواف، الزوايا، الطبقات، الزخارف، والانتقالات بين الإطار والخلفية.
+- [ ] تحديد قواعد الترويسات والفواصل والبطاقات والأزرار والتبويبات ومؤشرات التحديد.
+- [ ] تحديد أسلوب الظلال والإضاءة واللمعان الموضعي دون فرض زجاج/تمويه عام.
+- [ ] تحديد قواعد الرسوم والزخارف بما ينسجم مع أسلوب الوحوش المتحركة.
+- [ ] تعريف CSS variables أو tokens مشتركة للألوان والمسافات والحدود والظلال حيث يكون ذلك مناسباً.
+- [ ] التأكد من وضوح النصوص والأرقام في الحالات العادية والنشطة والمعطلة.
 
-### Stage 4 — Global navigation and supporting UI
-- [ ] Harmonize top navigation, bottom bar, side navigation, buttons, tabs, cards, tooltips, notifications, progress indicators, and settings.
-- [ ] Retain owner-approved ordering, labels, icon meanings, skill levels, XP displays, and other established behaviors.
-- [ ] Use the same border quality, lighting logic, palette, typography hierarchy, and interaction states.
-- [ ] Ensure global UI supports the content rather than competing with it.
-- **Exit condition:** navigation and supporting components visually belong to the same system as the panels and game tabs.
+**معيار الإنجاز:** دليل أسلوب مختصر وقيم تصميم مستخرجة من المراجع، مع نموذج صغير قابل للمعاينة قبل تعميمه.
 
-### Stage 5 — World-frame integration and final polish
-- [ ] Refine outer frame edges, corner ornaments, layered transitions, and contextual decorative details.
-- [ ] Ensure the UI feels integrated with the game world without hiding or shrinking gameplay.
-- [ ] Check desktop and narrower/mobile layouts.
-- [ ] Check text clipping, contrast, scrolling, click targets, z-index, overlap, and focus states.
-- [ ] Check animation smoothness and performance; remove unnecessary effects.
-- [ ] Resolve inconsistencies while preserving the personality of individual sections.
-- **Exit condition:** final owner review and approval.
+## المرحلة U2 — Character وInventory
 
-## 6. Required workflow for every AI/developer
+**الهدف:** تطبيق الهوية الجديدة على أول لوحتين مستهدفتين، دون تغيير وظائفهما.
 
-1. Read this roadmap and the repository's `AGENTS.md`, `HANDOFF.md`, and relevant project instructions before editing.
-2. Work only on the owner-designated UI branch. Current branch: `ui-skin-redesign-v3`. Never commit this work directly to `main`.
-3. Inspect the actual current source and rendered UI. Do not guess selectors, component structure, or data sources.
-4. Keep a recoverable checkpoint/backup before risky changes. Use small, focused commits.
-5. Prefer isolated CSS/style changes. Touch JavaScript only when a visual state cannot be achieved otherwise; explain why and preserve behavior.
-6. Do not bundle visual redesign with gameplay changes, refactors, data migrations, or unrelated cleanup.
-7. Build a clearly named test HTML for each checkpoint using the project's established build process.
-8. Report exactly what changed, which files changed, what was built, and which tests were actually run. Never claim an unrun test passed.
-9. Give the owner one clear PowerShell action at a time when local testing is needed.
-10. Wait for explicit owner feedback before proceeding to another panel/group or stage.
-11. If the owner says a reference applies only to one part of the UI, respect that scope. In particular, Phase15 is the style reference for Adventuring side panels only; the broader game should be inspired by that craft, not copied from its complete screen.
-12. If requirements conflict or a change would alter layout/functionality beyond the visual scope, stop and ask the owner.
+- [ ] مراجعة النسخة الحالية من Character وInventory وتحديد ما يجب الحفاظ عليه.
+- [ ] تطوير الإطار والترويسة والزوايا والفواصل والبطاقات وفق الهوية الجديدة.
+- [ ] إضافة الزخارف المتداخلة بصورة محسوبة، مع تجنب تغطية المحتوى أو النقرات.
+- [ ] تكييف كثافة الزخرفة مع طبيعة كل لوحة؛ لا يلزم أن تكونا متطابقتين.
+- [ ] الحفاظ على الأزرار والتبويبات والتمرير والمحتوى كما هي وظيفياً.
+- [ ] بناء نسخة اختبار مستقلة، وفحصها بصرياً ووظيفياً.
 
-## 7. Checkpoint acceptance checklist
+**معيار الإنجاز:** موافقة صاحب المشروع على Character وInventory بعد اختبارهما. لا تنتقل الخطة قبل الموافقة.
 
-For every stage or panel group, confirm:
+## المرحلة U3 — بقية لوحات Adventuring واللوحات العامة
 
-- [ ] The design visibly follows the approved visual identity.
-- [ ] Phase15 influence is limited to its Adventuring side-panel styling.
-- [ ] The cavern screenshot's ornate edges, layered shapes, and decorative integration are interpreted appropriately, not copied literally.
-- [ ] Art direction is compatible with the existing animated monster artwork.
-- [ ] The section retains its own contextual identity.
-- [ ] Text, values, icons, and controls remain clear and uncluttered.
-- [ ] Existing interactions and data behavior remain intact.
-- [ ] No unrelated panels or screens regress.
-- [ ] Responsive layout, scrolling, overlap, and click targets are acceptable.
-- [ ] The build succeeds and tests are reported accurately.
-- [ ] The owner has reviewed and approved the checkpoint before the next stage begins.
+**الهدف:** توسيع الهوية على اللوحات ذات الصلة بعد تثبيت النموذج.
 
-## 8. Current project status and next action
+- [ ] مراجعة كل لوحة مستهدفة وتوثيق محتواها وسلوكها قبل تعديلها.
+- [ ] تطبيق قواعد الإطار والترويسة والفواصل والبطاقات مع تكييفها حسب محتوى اللوحة.
+- [ ] عدم إعادة تصميم Adventuring لمجرد توحيده؛ يبقى مرجعاً بصرياً ويُعدّل فقط إذا طلب المالك ذلك.
+- [ ] اختبار حالات الفتح والإغلاق والتبويبات والتمرير والتفاعل.
+- [ ] مراجعة عدم تكرار الزخارف أو تضاربها بين اللوحات المفتوحة معاً.
 
-**Status recorded 2026-12-14:**
-- The owner clarified that `Project X-phase15.html` is a reference for the Adventuring side panels only, specifically their UI style, precision, colors, and finish.
-- The owner approved extending that visual language across the rest of the game in an inspired, adapted way rather than making every area identical.
-- The owner additionally supplied a fantasy-cavern UI screenshot and approved its ornate/curved outer edges, decorative corners, layered/interlocking surfaces, and immersive framing as further visual inspiration.
-- The owner wants the UI styling to harmonize with the visual style of the game's animated monsters.
-- A previous Character/Inventory test build was generated after removing later blue-glass CSS overrides. That test has not yet been confirmed as approved under this clarified broader direction.
+**معيار الإنجاز:** اللوحات المحددة في هذه المرحلة متناسقة ومختبرة وموافق عليها.
 
-**Next action:** review the current Character and Inventory panels against this roadmap, identify the smallest safe styling adjustment needed, build a new test version, and stop for the owner's review. Do not proceed to other panels until the owner approves this pilot.
+## المرحلة U4 — الخانات والمهارات والأقسام المهنية
+
+**الهدف:** نقل الهوية إلى بقية خانات اللعبة مع طابع خاص لكل تخصص.
+
+- [ ] إعداد قائمة الأقسام الفعلية الموجودة في المشروع وتحديد ترتيب التنفيذ مع المالك.
+- [ ] تكييف التفاصيل لكل قسم دون تغيير تخطيطه أو وظائفه.
+- [ ] استخدام رموز زخرفية مناسبة لطبيعة القسم فقط عند الحاجة، وبأسلوب الرسم نفسه المستخدم في عالم اللعبة.
+- [ ] اختبار الأيقونات والنصوص ومستويات المهارة وXP ومؤشرات التقدم.
+- [ ] التأكد من أن اختلاف الزخارف لا يخل بوحدة الهوية.
+
+**معيار الإنجاز:** الأقسام التي تمت الموافقة عليها تعكس عائلة بصرية واحدة مع اختلافات مناسبة لكل قسم.
+
+## المرحلة U5 — الأشرطة والقوائم والنوافذ المشتركة
+
+**الهدف:** ربط عناصر الواجهة المشتركة بالهوية المعتمدة.
+
+- [ ] الشريط العلوي وعناصر التنقل وحالات القسم النشط.
+- [ ] الشريط الجانبي ومؤشرات المستوى وXP وحالات التحديد.
+- [ ] الشريط السفلي وأيقوناته وتسميات المهارات ومؤشرات التقدم.
+- [ ] اللوحة اليمنى والأزرار والعملة والإعدادات وبطاقات المكاسب.
+- [ ] النوافذ المنبثقة والتنبيهات والقوائم المشتركة.
+- [ ] الحفاظ على ترتيب العناصر وسلوكها الحالي ما لم تصدر موافقة منفصلة على تغيير وظيفي.
+
+**معيار الإنجاز:** العناصر المشتركة منسجمة مع اللوحات دون التضحية بالوضوح أو سهولة الاستخدام.
+
+## المرحلة U6 — الأصول الفنية والزخارف النهائية
+
+**الهدف:** إضافة أو تحسين الأصول المرسومة التي تضيف قيمة فعلية.
+
+- [ ] البدء بزخرفة واحدة أو أصل واحد واختباره داخل اللعبة قبل إنتاج مجموعة كاملة.
+- [ ] مطابقة الأصول لأسلوب الوحوش المتحركة وللمرجعين البصريين.
+- [ ] تفضيل SVG أو CSS عندما يعطيان الجودة المطلوبة، واستخدام صور شفافة مضغوطة عند الحاجة.
+- [ ] اختبار الحواف والشفافية والتناظر والقص على خلفيات مختلفة.
+- [ ] التأكد من أن الطبقات الزخرفية لا تعترض النقرات ولا تغطي النصوص.
+- [ ] الاحتفاظ بالأصول المصدرية وتوثيق أحجام الملفات ومواقعها.
+
+**معيار الإنجاز:** الأصول معتمدة بصرياً، خفيفة، ولا تسبب تداخلاً أو مشاكل أداء.
+
+## المرحلة U7 — الصقل والاختبار النهائي
+
+- [ ] اختبار كل الأقسام التي تم تحديثها في حالات الاستخدام الأساسية.
+- [ ] اختبار أحجام الشاشات ونقاط التوقف المدعومة، بما فيها الهاتف إن كان ضمن نطاق التعديل.
+- [ ] اختبار فتح عدة لوحات معاً والتمرير والقص والتثبيت والضغط على جميع الأزرار.
+- [ ] إعادة اختبار توهج القسم النشط ومزامنة XP وفقاعاته وارتفاع الأشرطة.
+- [ ] التأكد من بقاء النصوص والأرقام ومؤشرات الصحة/الدرع/الطاقة/XP مقروءة.
+- [ ] قياس الأداء ومقارنته بخط الأساس في U0.
+- [ ] مراجعة حجم الأصول وعدم وجود ملفات غير مستخدمة أو نسخ مكررة.
+- [ ] بناء نسخة نهائية، وفحص الصياغة والوظائف، ثم تحديث هذه الخارطة بعلامات الإنجاز الفعلية.
+- [ ] Commit وpush إلى فرع التطوير بعد موافقة صاحب المشروع.
+
+**معيار الإنجاز:** هوية بصرية متناسقة على النطاق المتفق عليه، دون انحدار وظيفي أو بصري، مع بقاء التراجع ممكناً.
 
 ---
 
-*This roadmap is the source of truth for the UI visual redesign. When the owner approves a change or a stage is completed, update the status and checklist here so future AI agents can continue without guessing.*
+# البرومبتات وإرشادات الـ AI
+
+> هذه البرومبتات إرشادية وتُستخدم بعد الرجوع إلى المراجع الفعلية. لا تُعامل أي صورة مولّدة على أنها بديل عن اختبار الواجهة داخل اللعبة.
+
+## البرومبت 1 — وصف الهوية البصرية
+
+```text
+Create a cohesive visual direction for a 2D fantasy RPG game UI.
+Primary visual reference: the side panels in the game's Project X-phase15.html,
+specifically their visual language, colors, fine detailing, borders, panel
+treatment and decorative finish. Use this reference for the Adventuring side
+panels' style only, not as a mandate to redesign the whole game layout.
+
+Secondary reference: the owner's supplied ornate UI image. Study its layered,
+interwoven decorative edges, corner treatments, ornamental framing and
+integrated details. Adapt these ideas rather than copying them literally.
+
+Art-style reference: the game's animated monster illustrations. Match their
+polished fantasy-game rendering, friendly hand-painted feel, color richness,
+soft shading and clean stylized edges.
+
+Extend this visual identity to other panels and game sections while giving
+each section a restrained motif related to its function. Keep the existing
+game layout, content, icons and interactions. Prioritize legibility and
+functional clarity. Avoid generic blue glass panels, excessive blur, heavy
+glow, photorealistic ornaments, visual clutter and unrelated art styles.
+```
+
+## البرومبت 2 — دليل أسلوب يُرفق مع كل أصل فني
+
+```text
+STYLE GUIDE:
+A polished, decorative fantasy RPG game art direction based on the actual
+Adventuring side-panel UI from Project X-phase15.html, enriched with the
+owner's ornate layered/interwoven border reference and the game's animated
+monster art style. Use carefully coordinated colors sampled from the actual
+references. Refined ornamental edges, shaped corners, subtle layered depth,
+purposeful decorative flourishes, clean readable surfaces, soft hand-painted
+shading and crisp stylized details. Keep the result cohesive with the game's
+existing art assets. Avoid generic glassmorphism, excessive cyan glow,
+photorealism, noisy textures, tiny illegible details, text, logos or watermarks.
+```
+
+## البرومبت 3 — زخرفة زاوية للوحة
+
+```text
+Using the supplied fantasy RPG UI references and the game's animated-monster
+art style, create one refined ornamental corner piece for a game interface.
+The decoration should have layered, interwoven contours and carefully shaped
+edges, with a few fantasy details that feel native to the game's world.
+Match the reference palette and hand-painted rendering. Keep the ornament
+concentrated at the corner and let it taper cleanly toward the panel interior.
+Transparent background, clean silhouette, no text, no logo, no watermark.
+The ornament must remain readable at small UI scale and must not look
+photorealistic or like generic glass UI.
+```
+
+## البرومبت 4 — فاصل مزخرف لترويسة لوحة
+
+```text
+Create a slim ornamental divider for a fantasy RPG panel header. It should
+feel related to the game's Adventuring side-panel style and animated-monster
+art direction. Use a restrained central motif, refined layered edges and
+the coordinated reference palette. Keep the center and silhouette balanced,
+the detail crisp at small size, and the overall shape wide and shallow.
+Transparent background, no text, no logo, no watermark.
+```
+
+## البرومبت 5 — برومبت للـ AI الذي يكتب الكود
+
+```text
+You are working on the RPG game's UI skin roadmap.
+
+Before editing, read docs/ui-skin-roadmap.md and inspect the actual source files.
+Use Project X-phase15.html as the visual reference for the Adventuring side
+panels only. Use the owner's supplied ornate image for interwoven decorative
+edges, corners and layered ornament. Match the art style of the game's
+animated monsters for any new illustrated assets.
+
+The goal is to extend this visual identity to other panels, tabs, skills,
+professions and shared UI, adapting each section to its function. Do not
+copy the Adventuring panel literally everywhere. Do not use the obsolete
+generic blue-glass/enchanted-forest direction as the global design.
+
+Preserve gameplay logic, data, interactions, DOM structure and layout unless
+the owner explicitly approves a separate change. Inspect selectors and
+runtime-injected styles before editing; never guess. Prefer the smallest
+reversible implementation. Keep backups and make patches idempotent.
+Build a separate test artifact. Test the actual UI, readability, clicks,
+scrolling, clipping, responsive behavior and performance.
+
+Work only on the agreed development branch, never directly on main.
+Implement one panel or small coherent group at a time. Stop after each stage,
+report changed files and test results, provide the test build, and wait for
+the owner's explicit approval before continuing.
+```
+
+## ملاحظات تنفيذ الأصول
+
+- لا تُنتج مجموعة زخارف كاملة دفعة واحدة؛ اختبر أصلاً واحداً داخل اللعبة أولاً.
+- لا تفترض أن خلفية الصورة شفافة فعلاً؛ افحص الحواف والشفافية على خلفيات فاتحة وداكنة.
+- لا تضع زخرفة في موضع قد يغطي زرّاً أو نصاً أو يمنع النقر.
+- لا تُضمّن نصوصاً أو أرقاماً داخل الأصول الفنية؛ تُعرض نصوص اللعبة من عناصرها الحقيقية.
+- احتفظ بالأصول المصدرية، وسجّل الصيغة والحجم ومكان الاستخدام.
+- إذا لم يطابق الأصل أسلوب الوحوش أو المراجع، لا تدمجه لمجرد أنه جميل بمفرده.
+
+## سجل التغييرات
+
+- [x] استبدال التوجه القديم "الزجاج المتوهج + الغابة السحرية" بالهوية المتفق عليها.
+- [x] توضيح أن Phase15 مرجع للوحات Adventuring الجانبية فقط.
+- [x] إضافة الصورة المزخرفة مرجعاً للأطراف والزوايا والتداخل.
+- [x] إضافة أسلوب الوحوش المتحركة مرجعاً للرسم والأصول الجديدة.
+- [x] توسيع نطاق الخطة إلى بقية اللوحات والخانات والأشرطة تدريجياً.
+- [x] إضافة مبدأ اختلاف شخصية كل قسم ضمن هوية بصرية واحدة.
+- [x] إضافة مراحل وموافقة إلزامية بعد كل مرحلة.
+- [x] إزالة التعليمات القديمة التي كانت تفرض glassmorphism أو CSS patch واحداً حصرياً.
+- [ ] تحديث علامات المراحل U0–U7 فقط بعد تنفيذها واختبارها فعلياً.
