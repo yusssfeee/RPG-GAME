@@ -20,7 +20,7 @@
       var tip=it?it.n+' \u00B7 '+safe(function(){return stat(it)},''):m[0]+' (empty)';
       return '<div class="rch-s'+(it?'':' e')+'" title="'+esc(tip)+'"'+(col?' style="border-color:'+esc(col)+'"':'')+'><span class="rch-i">'+ico+'</span><small>'+esc(it?it.n:m[0])+'</small></div>';
     }).join('');
-    return '<div class="rch-g">'+cells+'</div>';
+    return '<div class="rch-st">'+stats()+'</div><div class="rch-g">'+cells+'</div>';
   }
   function stats(){
     var cn=safe(function(){return CLS[S.cls].n},safe(function(){return S.cls},'Adventurer'));
@@ -51,7 +51,7 @@
     return h;
   }
   var VIEWS_={gear:gear,stats:stats,klass:klass};
-  var MAP=[['gear','gear'],['stats','stats'],['class','klass']];
+  var MAP=[['gear','gear'],['class','klass']];
   function draw(){
     MAP.forEach(function(m){
       var el=document.querySelector('#rcp-char .rcp-pane[data-t="'+m[0]+'"]');if(!el)return;
@@ -60,7 +60,7 @@
     });
   }
   var tag=document.createElement('style');
-  tag.textContent='.rch-g{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.rch-s{min-width:0;height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:3px;background:#132238;border:1px solid #8a704966;border-radius:9px;box-sizing:border-box}.rch-s.e{opacity:.55}.rch-i{width:30px;height:30px;display:flex;align-items:center;justify-content:center;font-size:20px}.rch-i svg,.rch-i img{width:28px;height:28px}.rch-s small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:9px;color:#b7cde0;font-weight:600}.rch-r{display:flex;justify-content:space-between;gap:6px;padding:5px 0;border-bottom:1px solid #8a704933;font-size:11px}.rch-r:last-child{border-bottom:0}.rch-r span{color:#9fb6cc}.rch-r b{color:#f8d99b;text-align:right}.rch-cn{font:700 14px Georgia,serif;color:#fff7df;margin-bottom:4px}.rch-h{margin:8px 0 4px;color:#f8d99b;font-weight:700;font-size:11px;border-bottom:1px solid #8a704966;padding-bottom:3px}.rch-l{font-size:11px;color:#cfe3f5;padding:2px 0}.rch-a{display:flex;justify-content:space-between;gap:6px;align-items:center;padding:5px 7px;margin-top:4px;background:#132238;border:1px solid #8a704944;border-radius:7px;font-size:11px;color:#cfe3f5}.rch-a span{color:#9fb6cc}.rch-a.cls{border-color:#d7b16988}.rch-a.free{justify-content:center;border-style:dashed;color:#6f879d;background:transparent}';
+  tag.textContent='.rch-st{display:grid;grid-template-columns:1fr 1fr;column-gap:10px;margin-bottom:8px;padding:0 2px 4px;border-bottom:1px solid #8a704966}.rch-st .rch-r{padding:3px 0;font-size:10px;border-bottom:0}.rch-g{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.rch-s{min-width:0;height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:3px;background:#132238;border:1px solid #8a704966;border-radius:9px;box-sizing:border-box}.rch-s.e{opacity:.55}.rch-i{width:30px;height:30px;display:flex;align-items:center;justify-content:center;font-size:20px}.rch-i svg,.rch-i img{width:28px;height:28px}.rch-s small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:9px;color:#b7cde0;font-weight:600}.rch-r{display:flex;justify-content:space-between;gap:6px;padding:5px 0;border-bottom:1px solid #8a704933;font-size:11px}.rch-r:last-child{border-bottom:0}.rch-r span{color:#9fb6cc}.rch-r b{color:#f8d99b;text-align:right}.rch-cn{font:700 14px Georgia,serif;color:#fff7df;margin-bottom:4px}.rch-h{margin:8px 0 4px;color:#f8d99b;font-weight:700;font-size:11px;border-bottom:1px solid #8a704966;padding-bottom:3px}.rch-l{font-size:11px;color:#cfe3f5;padding:2px 0}.rch-a{display:flex;justify-content:space-between;gap:6px;align-items:center;padding:5px 7px;margin-top:4px;background:#132238;border:1px solid #8a704944;border-radius:7px;font-size:11px;color:#cfe3f5}.rch-a span{color:#9fb6cc}.rch-a.cls{border-color:#d7b16988}.rch-a.free{justify-content:center;border-style:dashed;color:#6f879d;background:transparent}';
   document.head.appendChild(tag);
   function start(){setInterval(function(){try{draw()}catch(e){console.error('character panel',e)}},400)}
   if(document.readyState==='complete')start();else window.addEventListener('load',start);

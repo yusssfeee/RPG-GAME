@@ -113,7 +113,7 @@
  let active=null,timer=null,longShown=false;
  function show(b){if(!b?.isConnected||!b.dataset.i)return;active=b;const d=getDetails(b.dataset.i),c=d.rarity?.[1]||'#c6a56a';tip.style.setProperty('--tip-rarity',c);tip.innerHTML='<div class="head"><span class="ico">'+d.ico+'</span><div><b style="color:'+esc(c)+'">'+esc(d.name)+'</b><small>'+(d.rarity?esc(d.rarity[0]):'Item')+' · Owned ×'+d.qty+'</small></div></div><div class="desc">'+esc(d.desc)+'</div><div class="stats">'+d.chips.join('')+'</div><div class="foot">'+(d.price?'Estimated sell value: '+d.price+' coins each':'No direct sell value')+'</div>';tip.classList.add('show');place(b)}
  function hide(){clearTimeout(timer);timer=null;tip.classList.remove('show');active=null;longShown=false}
- const target=e=>e.target.closest?.('#pane .sq[data-a="info"],#pane .rec[data-a="equip"],#pane .slot[data-a="info"]');
+ const target=e=>e.target.closest?.('#pane .sq[data-a="info"]:not([data-gear]),#pane .rec[data-a="equip"],#pane .slot[data-a="info"]');
  pane.addEventListener('pointerover',e=>{if(e.pointerType==='touch')return;const b=target(e);if(b&&!b.contains(e.relatedTarget))show(b)});
  pane.addEventListener('pointerout',e=>{if(e.pointerType==='touch')return;const b=target(e);if(b&&active===b&&!b.contains(e.relatedTarget))hide()});
  pane.addEventListener('pointerdown',e=>{const b=target(e);if(!b||e.pointerType==='mouse')return;clearTimeout(timer);longShown=false;active=b;timer=setTimeout(()=>{show(b);longShown=true},430)});

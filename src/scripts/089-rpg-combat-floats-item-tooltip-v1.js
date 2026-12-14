@@ -56,7 +56,7 @@
  }
  function show(anchor){
   if(!anchor||!anchor.isConnected)return;
-  const id=anchor.dataset.i;if(!id)return;
+  const id=anchor.dataset.i;if(!id||anchor.dataset.gear)return;
   active=anchor;
   const m=getMeta(id),color=(m.r&&m.r[1])||'#c6a56a';
   tip.style.setProperty('--rarity',color);

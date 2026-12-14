@@ -7,7 +7,7 @@
   var DEF={
     blog:{title:'Battle log',pane:'events',soon:'Fight details are coming in the next update.'},
     loot:{title:'Loot history',pane:'log',soon:'No victories yet.'},
-    char:{title:'Character',tabs:[['gear','Gear'],['stats','Stats'],['class','Class']]},
+    char:{title:'Character',tabs:[['gear','Gear'],['class','Class']]/*rcp-s12*/},
     mon:{title:'Monster',pane:'foe',soon:'Monster details are coming soon.'}
   };
   var st={blog:{open:false},loot:{open:false},char:{open:false,tab:'gear'},mon:{open:false}};

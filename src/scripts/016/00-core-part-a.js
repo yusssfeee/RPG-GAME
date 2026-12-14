@@ -282,14 +282,19 @@ VIEWS.adv=()=>{
    +'<div class="ttl">Skills and perks</div>'+perk;
 };
 VIEWS.pack=()=>{
-  const gear=IT.filter(i=>cnt(i.id)>0).map(i=>{const e=S.eq[i.c]===i.id,free=cnt(i.id)-(e?1:0);return '<div class="rowd"><button class="rec'+(e?' eq':'')+'" data-a="equip" data-i="'+i.id+'">'+iIcon(i)+'<div><b>'+i.n+' ×'+cnt(i.id)+'</b><small>'+stat(i)+'</small></div><span class="tag">'+(e?'Equipped':'Equip')+'</span></button>'+(i.v&&free>0?'<button class="btn alt" data-a="selli" data-i="'+i.id+'">Sell '+earn(i.v*(1+.04*S.up.furnace),'smith')+'</button>':'')+'</div>'}).join('');
+  /*s14-bag*/
+  const tab=window.__bagTab||'all';
   const ids=[...ORES.map(o=>o.id),...Object.keys(MATS),...FISH.map(f=>f.id),...POTS.map(p=>p.id),...FERTS.filter(f=>f.r).map(f=>f.id),...TRADE.map(t=>t.id)].filter((id,i,a)=>a.indexOf(id)===i&&inv(id)>0);
-  const cells=ids.map(id=>'<button class="sq" data-a="info" data-i="'+id+'" style="border-color:'+rar(id)[1]+'66">'+gIcon(id)+'<span class="cnt">'+inv(id)+'</span></button>');
+  const kind=id=>POTS.some(p=>p.id===id)||FISH.some(f=>f.id===id)||(MATS[id]&&MATS[id].heal)?'use':ORES.some(o=>o.id===id)||MATS[id]?'mat':'other';
+  const gear=IT.filter(i=>cnt(i.id)>0);
+  const cells=(tab==='all'||tab==='gear'?gear.map(i=>'<button class="sq" data-a="info" data-gear="1" data-i="'+i.id+'" aria-label="'+i.n+'" style="border-color:'+rar(i.id)[1]+'">'+iIcon(i)+'<span class="cnt">'+(S.eq[i.c]===i.id?'E'+(cnt(i.id)>1?' '+cnt(i.id):''):cnt(i.id))+'</span></button>'):[])
+    .concat(ids.filter(id=>tab==='all'||tab===kind(id)).map(id=>'<button class="sq" data-a="info" data-i="'+id+'" style="border-color:'+rar(id)[1]+'66">'+gIcon(id)+'<span class="cnt">'+inv(id)+'</span></button>'));
   while(cells.length<30)cells.push('<div class="sq empty"></div>');
-  return '<div class="hero" style="padding:8px"><div class="info"><div><b>Coins</b> '+S.coins+' · '+ids.length+' item types</div><div class="bar2 hp"><i id="php"></i></div><div id="pht"></div></div></div>'
-   +'<div class="ttl">Backpack</div><div class="inv">'+cells.join('')+'</div><p class="h">Tap an item to see what it is and what it sells for. '+buffText()+'</p>'
-   +'<div class="ttl">Gear in your bag</div><div class="col">'+gear+'</div>';
+  const tabs=[['all','All'],['use','Consumables'],['mat','Materials'],['gear','Equipment'],['other','Others']].map(t=>'<button type="button" class="btn'+(t[0]===tab?'':' alt')+'" data-bag="'+t[0]+'">'+t[1]+'</button>').join('');
+  return '<div class="hero" style="padding:8px"><div class="info"><div><b>Coins</b> '+S.coins+' · '+(ids.length+gear.length)+' item types</div><div class="bar2 hp"><i id="php"></i></div><div id="pht"></div></div></div>'
+   +'<div class="ttl">Backpack</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">'+tabs+'</div><div class="inv">'+cells.join('')+'</div><p class="h">Tap an item to list it in your Shop. Equip gear from the Adventurer screen. '+buffText()+'</p>';
 };
+$('pane').addEventListener('click',e=>{const b=e.target.closest('[data-bag]');if(b){window.__bagTab=b.dataset.bag;render()}});
 $('pane').addEventListener('click',e=>{
   const b=e.target.closest('[data-v4]');if(!b)return;
   if(b.dataset.v4==='cls'){clsPicker(true);return}

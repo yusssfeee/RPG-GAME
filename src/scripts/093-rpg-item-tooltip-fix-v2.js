@@ -42,7 +42,7 @@
  }
  function show(anchor){
   if(!anchor||!anchor.isConnected)return;
-  const id=anchor.dataset.i;if(!id)return;
+  const id=anchor.dataset.i;if(!id||anchor.dataset.gear)return;
   active=anchor;
   const d=details(id),color=d.rarity&&d.rarity[1]?d.rarity[1]:'#c6a56a';
   tip.style.setProperty('--tip-rarity',color);
@@ -256,6 +256,10 @@
       if(typeof ORES!=='undefined')ORES.slice(0,4).forEach(o=>pool.push({id:o.id,n:o.n,q:3+Math.floor(Math.random()*6)}));
       if(typeof FISH!=='undefined')FISH.slice(0,4).forEach(f=>pool.push({id:f.id,n:f.n,q:2+Math.floor(Math.random()*5)}));
       if(typeof IT!=='undefined')IT.slice(0,6).forEach(g=>pool.push({id:g.id,n:g.n,q:1,gear:true}));
+      /*s14: often one trader asks for spare gear you own, weapons first*/
+      let mine=typeof IT!=='undefined'?IT.filter(g=>g.v&&ownedCount(g.id)>0):[];
+      if(mine.some(g=>g.c==='w'))mine=mine.filter(g=>g.c==='w');
+      const want=mine.length&&Math.random()<0.7?mine[Math.floor(Math.random()*mine.length)]:null;
       const names=['Alden the Merchant','Mira the Collector','Borin the Smith','Lyra the Alchemist'];
       const picked=[];
       for(let i=0;i<3&&pool.length;i++){
@@ -269,6 +273,8 @@
           haggles:0,exp:now+180000
         });
       }
+      if(want&&picked.length&&!picked.some(t=>t.id===want.id))picked[0]={trader:names[Math.floor(Math.random()*names.length)],id:want.id,n:want.n,q:1,gear:true,
+        offer:Math.max(2,Math.round(unitPrice(want.id)*(1.3+Math.random()*0.4))),haggles:0,exp:now+180000};
       S.shopTraders=picked;
     }
     return S.shopTraders;
@@ -277,7 +283,9 @@
   function ownedCount(id){
     const invQ=(typeof S!=='undefined'&&S.inv&&S.inv[id])||0;
     const itQ=(typeof S!=='undefined'&&S.items&&S.items[id])||0;
-    return invQ+itQ;
+    const g=typeof IT!=='undefined'?IT.find(x=>x.id===id):null;
+    const worn=g&&S.eq&&S.eq[g.c]===id?1:0;/*s14: never sell the equipped copy*/
+    return Math.max(0,invQ+itQ-worn);
   }
 
   function takeOwned(id,q){

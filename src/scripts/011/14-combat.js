@@ -62,7 +62,7 @@ function foeDown(){
   if(S.dg){S.dg.room++;if(f.fin)S.dg.chest=true}
   return true;
 }
-function playerDown(){const was=!!S.dg;CAB.reset();S.hp=Math.ceil(maxHp()/2);S.sh=0;S.coins=Math.floor(S.coins*.8);fight=null;S.dg=null;dot.t=0;say('You were knocked out and lost 20% of your coins.'+(was?' The dungeon run is over.':''));render()}
+function playerDown(){const was=!!S.dg;CAB.reset();S.hp=Math.ceil(maxHp()/2);S.sh=0;/*s13: no coin loss*/fight=null;S.dg=null;dot.t=0;say('You were knocked out.'+(was?' The dungeon run is over.':''));render()}
 function strike(mult,heavy){
   const f=fight;if(!f||f.dead||f.hp<=0)return false;
   const crit=focus||Math.random()*100<critCh();focus=false;
