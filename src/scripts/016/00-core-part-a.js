@@ -281,20 +281,53 @@ VIEWS.adv=()=>{
    +'<div class="ttl">Stats</div><div class="slots">'+st+'</div><p class="h">'+buffText()+'</p>'
    +'<div class="ttl">Skills and perks</div>'+perk;
 };
+/*s15-bagsync: remember the order things entered the bag (stored in S.bagOrder, saved with the game)*/
+const BAG_SORTS=[['time','Pickup order'],['new','Newest first'],['alpha','A\u2013Z'],['zeta','Z\u2013A'],['type','Type'],['rarity','Rarity'],['qty','Quantity'],['value','Value']];
+function bagIds(){return [...ORES.map(o=>o.id),...Object.keys(MATS),...FISH.map(f=>f.id),...POTS.map(p=>p.id),...FERTS.filter(f=>f.r).map(f=>f.id),...TRADE.map(t=>t.id)].filter((id,i,a)=>a.indexOf(id)===i&&inv(id)>0)}
+function bagSync(){
+  try{
+    if(!S||typeof S!=='object')return;
+    const have=[];IT.forEach(i=>{if(cnt(i.id)>0)have.push('g:'+i.id)});bagIds().forEach(id=>have.push('i:'+id));
+    const set=new Set(have),old=Array.isArray(S.bagOrder)?S.bagOrder:[],seen=new Set(),keep=[];
+    old.forEach(k=>{if(set.has(k)&&!seen.has(k)){seen.add(k);keep.push(k)}});
+    const add=have.filter(k=>!seen.has(k));
+    if(!Array.isArray(S.bagOrder)||keep.length!==old.length||add.length)S.bagOrder=keep.concat(add);
+  }catch(e){}
+}
+if(!window.__bagWatch)window.__bagWatch=setInterval(bagSync,300);
 VIEWS.pack=()=>{
-  /*s14-bag*/
-  const tab=window.__bagTab||'all';
-  const ids=[...ORES.map(o=>o.id),...Object.keys(MATS),...FISH.map(f=>f.id),...POTS.map(p=>p.id),...FERTS.filter(f=>f.r).map(f=>f.id),...TRADE.map(t=>t.id)].filter((id,i,a)=>a.indexOf(id)===i&&inv(id)>0);
+  /*s15-bag*/
+  bagSync();
+  const tab=window.__bagTab||'all',sort=S.bagSort||'time';
   const kind=id=>POTS.some(p=>p.id===id)||FISH.some(f=>f.id===id)||(MATS[id]&&MATS[id].heal)?'use':ORES.some(o=>o.id===id)||MATS[id]?'mat':'other';
-  const gear=IT.filter(i=>cnt(i.id)>0);
-  const cells=(tab==='all'||tab==='gear'?gear.map(i=>'<button class="sq" data-a="info" data-gear="1" data-i="'+i.id+'" aria-label="'+i.n+'" style="border-color:'+rar(i.id)[1]+'">'+iIcon(i)+'<span class="cnt">'+(S.eq[i.c]===i.id?'E'+(cnt(i.id)>1?' '+cnt(i.id):''):cnt(i.id))+'</span></button>'):[])
-    .concat(ids.filter(id=>tab==='all'||tab===kind(id)).map(id=>'<button class="sq" data-a="info" data-i="'+id+'" style="border-color:'+rar(id)[1]+'66">'+gIcon(id)+'<span class="cnt">'+inv(id)+'</span></button>'));
+  let list=S.bagOrder.map(k=>{
+    const g=k.charAt(0)==='g',id=k.slice(2),it=g?IT.find(i=>i.id===id):null;if(g&&!it)return null;
+    return {g:g,id:id,it:it,n:g?it.n:nm(id),t:g?({w:0,a:1,p:2}[it.c]!==undefined?{w:0,a:1,p:2}[it.c]:3):10+({use:0,mat:1,other:2}[kind(id)])};
+  }).filter(Boolean).filter(e=>tab==='all'||(tab==='gear'?e.g:!e.g&&kind(e.id)===tab));
+  const qtyOf=e=>e.g?cnt(e.id):inv(e.id),valOf=e=>e.g?(e.it.v||0):(VAL[e.id]||0);
+  if(sort==='alpha')list.sort((a,b)=>String(a.n).localeCompare(String(b.n)));
+  else if(sort==='zeta')list.sort((a,b)=>String(b.n).localeCompare(String(a.n)));
+  else if(sort==='type')list.sort((a,b)=>a.t-b.t);
+  else if(sort==='rarity')list.sort((a,b)=>rar(b.id)[2]-rar(a.id)[2]);
+  else if(sort==='qty')list.sort((a,b)=>qtyOf(b)-qtyOf(a));
+  else if(sort==='value')list.sort((a,b)=>valOf(b)-valOf(a));
+  else if(sort==='new')list.reverse();
+  const cells=list.map(e=>e.g
+    ?'<button class="sq" data-a="info" data-gear="1" data-i="'+e.id+'" aria-label="'+e.it.n+'" style="border-color:'+rar(e.id)[1]+'">'+iIcon(e.it)+'<span class="cnt">'+(S.eq[e.it.c]===e.id?'E'+(cnt(e.id)>1?' '+cnt(e.id):''):cnt(e.id))+'</span></button>'
+    :'<button class="sq" data-a="info" data-i="'+e.id+'" style="border-color:'+rar(e.id)[1]+'66">'+gIcon(e.id)+'<span class="cnt">'+inv(e.id)+'</span></button>');
   while(cells.length<30)cells.push('<div class="sq empty"></div>');
   const tabs=[['all','All'],['use','Consumables'],['mat','Materials'],['gear','Equipment'],['other','Others']].map(t=>'<button type="button" class="btn'+(t[0]===tab?'':' alt')+'" data-bag="'+t[0]+'">'+t[1]+'</button>').join('');
-  return '<div class="hero" style="padding:8px"><div class="info"><div><b>Coins</b> '+S.coins+' · '+(ids.length+gear.length)+' item types</div><div class="bar2 hp"><i id="php"></i></div><div id="pht"></div></div></div>'
-   +'<div class="ttl">Backpack</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">'+tabs+'</div><div class="inv">'+cells.join('')+'</div><p class="h">Tap an item to list it in your Shop. Equip gear from the Adventurer screen. '+buffText()+'</p>';
+  const sortBtn='<label class="bagsort"><span>Sort</span><select data-bagsel="1">'+BAG_SORTS.map(x=>'<option value="'+x[0]+'"'+(x[0]===sort?' selected':'')+'>'+x[1]+'</option>').join('')+'</select></label>';
+  return '<div class="hero" style="padding:8px"><div class="info"><div><b>Coins</b> '+S.coins+' · '+S.bagOrder.length+' item types</div><div class="bar2 hp"><i id="php"></i></div><div id="pht"></div></div></div>'
+   +'<div class="ttl">Backpack</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">'+tabs+sortBtn+'</div><div class="inv">'+cells.join('')+'</div><p class="h">Tap an item to list it in your Shop. Equip gear from the Adventurer screen. New items take the next free slot; Sort only changes how they are shown. '+buffText()+'</p>';
 };
 $('pane').addEventListener('click',e=>{const b=e.target.closest('[data-bag]');if(b){window.__bagTab=b.dataset.bag;render()}});
+$('pane').addEventListener('change',e=>{
+  const s=e.target&&e.target.closest?e.target.closest('[data-bagsel]'):null;if(!s)return;
+  S.bagSort=s.value;
+  try{if(typeof save==='function')save()}catch(_){}
+  render();
+});
 $('pane').addEventListener('click',e=>{
   const b=e.target.closest('[data-v4]');if(!b)return;
   if(b.dataset.v4==='cls'){clsPicker(true);return}

@@ -264,13 +264,13 @@
     var STATS=[['Max HP',function(){return maxHp()},0,''],['Max Shield',function(){return maxSh()},0,''],
       ['Attack Power',function(){return atkPow()},1,''],['Attack Speed',function(){return 1/wInt()},2,'/s'],
       ['Crit Chance',function(){return critCh()},1,'%'],['Defense',function(){return defn()},1,'']];
-    var SEL='.rx-pop .rx-opt[data-id],.rx-pop .rx-un,#req-modal .req-opt[data-eq],#rcp-char .rch-g>[data-slot],#pane .req-slot[data-slot],#pane .sq[data-gear]';
+    var SEL='.rx-pop .rx-opt[data-id],.rx-pop .rx-un,#req-modal .req-opt[data-eq],#rcp-char .rch-g>[data-slot],#pane .req-slot[data-slot]';
     var tip=document.createElement('div');tip.id='cmp-tip';document.body.appendChild(tip);
     var on=null;
     /* gear without art used to draw an empty square: show the slot symbol instead */
     safe(function(){var draw_=iIcon;iIcon=function(it){var h=draw_.apply(this,arguments);
       return h.indexOf('>undefined<')<0?h:h.replace('>undefined<','><text x="32" y="45" font-size="36" text-anchor="middle" stroke="none">'+(ICON[it&&it.c]||'?')+'</text><')}});
-    function desc(it){var t=[it.atk?'ATK +'+it.atk:'',it.def?'DEF +'+it.def:'',it.hp?'HP +'+it.hp:'',it.sh?'SH +'+it.sh:'',it.cr?'CRIT +'+it.cr+'%':''].filter(Boolean).join(' \u00B7 ');
+    function desc(it){var t=[it.atk?'ATK +'+it.atk:'',it.sp?'SPD '+(1/it.sp).toFixed(1)+'/s':'',it.def?'DEF +'+it.def:'',it.hp?'HP +'+it.hp:'',it.sh?'SH +'+it.sh:'',it.cr?'CRIT +'+it.cr+'%':''].filter(Boolean).join(' \u00B7 ');
       return t||safe(function(){return stat(it)},'')}
     function item_(id){return id?safe(function(){return IT.find(function(x){return x.id===id})},null):null}
     function read(){return STATS.map(function(s){return safe(function(){return +s[1]()},0)})}
@@ -292,22 +292,22 @@
       return '<em class="cmp-d '+(v>0?'up':'dn')+'">'+(v>0?'\u25B2+':'\u25BC')+v+unit+'</em>';
     }
     function clearMarks(){[].forEach.call(document.querySelectorAll('.rch-st .cmp-d,.req-stats .cmp-d'),function(x){x.remove()})}
-    function hide(){on=null;tip.style.display='none';clearMarks()}
+    function hide(){on=null;tip.style.display='none';document.body.classList.remove('cmp-on');clearMarks()}
     function show(t){
       var w=safe(function(){return S&&S.eq?what(t):null},null);if(!w){hide();return}
       on=t;if(t.title)t.removeAttribute('title');
       var it=item_(w.id),cur=item_(S.eq[w.slot]),a=read(),b=withGear(w.slot,w.id);
       var same=(w.id||null)===(S.eq[w.slot]||null);
       var rows=STATS.map(function(s,i){
-        if(!a[i]&&!b[i])return '';
         var d=delta(b[i]-a[i],s[2],s[3]);
-        return '<div class="cmp-r'+(d?'':' same')+'"><span>'+s[0]+'</span><i>'+a[i].toFixed(s[2])+s[3]+(d?' \u2192 '+b[i].toFixed(s[2])+s[3]:'')+'</i>'+d+'</div>';
+        return d?'<div class="cmp-r"><span><i class="ic">'+(window.__statIcon?window.__statIcon(s[0]):'')+'</i>'+s[0]+'</span>'+d+'</div>':'';
       }).join('');
-      tip.innerHTML='<b>'+esc(it?it.n:'Empty slot')+'</b>'+
-        (it?'<small>'+esc(desc(it))+'</small>':'')+
-        '<small>'+(same?'Currently equipped':'Compared with: '+esc(cur?cur.n:'empty slot'))+'</small>'+
-        (it&&!canEquip(it)?'<small class="bad">Your class cannot equip this</small>':'')+rows;
-      tip.style.display='block';
+      var card=it&&window.__rpgCardHtml?window.__rpgCardHtml(it.id,{noFoot:true}):'';
+      tip.innerHTML=card?card+(same?'':'<div class="cmpsec"><small>Compared with: '+esc(cur?cur.n:'empty slot')+'</small>'+(rows||'<small class="nochg">No change to your stats</small>')+'</div>'):
+        '<b>'+esc(it?it.n:'Empty slot')+'</b>'+(it?'<small class="own">'+esc(desc(it))+'</small>':'')+
+        (same?'<small>Currently equipped</small>':'<small>Compared with: '+esc(cur?cur.n:'empty slot')+'</small>'+(rows||'<small class="nochg">No change to your stats</small>'))+
+        (it&&!canEquip(it)?'<small class="bad">Your class cannot equip this</small>':'');
+      tip.style.display='block';document.body.classList.add('cmp-on');
       var box=(t.closest('.rx-pop,.rcp-win')||t).getBoundingClientRect(),r=t.getBoundingClientRect();
       var tw=tip.offsetWidth,th=tip.offsetHeight,vw=document.documentElement.clientWidth;
       var x=box.right+8+tw<=vw?box.right+8:box.left-tw-8;
@@ -333,6 +333,52 @@
       '#cmp-tip .cmp-r{display:flex;gap:6px;align-items:baseline;padding:2px 0;border-top:1px solid #ffffff14}#cmp-tip .cmp-r span{flex:1}#cmp-tip .cmp-r i{font-style:normal}#cmp-tip .same{opacity:.55}'+
       '.cmp-d{font-style:normal;font-weight:800;font-size:10px;margin-right:4px;white-space:nowrap}.cmp-d.up{color:#6dff8f}.cmp-d.dn{color:#ff7468}'+'.rch-st .rch-r{gap:4px;white-space:nowrap}.rch-st .rch-r span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}.rch-st .cmp-d{font-size:9px;margin-right:2px}';
     document.head.appendChild(st);
+    var st2=document.createElement('style');
+    st2.textContent='#cmp-tip{width:268px;font-size:13px;padding:11px}#cmp-tip b{font-size:15px}#cmp-tip small{font-size:12px;margin:3px 0}#cmp-tip small.own{color:#ffd9a0;font-size:13px}'+
+      '#cmp-tip .cmp-r{padding:4px 0;font-size:13px}#cmp-tip .cmp-d{font-size:14px;margin:0}.cmp-d{font-size:12px}.rch-st .cmp-d{font-size:11px}'+
+      'body.cmp-on #rpg-item-tooltip,body.cmp-on #rpg-item-tooltip-v2{display:none!important}'+
+      '#rpg-item-tooltip-v2{width:min(320px,calc(100vw - 24px))}#rpg-item-tooltip-v2 b{font-size:15px}#rpg-item-tooltip-v2 small{font-size:12px}#rpg-item-tooltip-v2 .desc{font-size:13.5px}'+
+      '#rpg-item-tooltip-v2 .stats span{font-size:12.5px;padding:5px 8px}#rpg-item-tooltip-v2 .foot{font-size:12px}';
+    document.head.appendChild(st2);
+    var st3=document.createElement('style');
+    st3.textContent='.ic{display:inline-flex;flex:none}.ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}'+
+      '#rpg-item-tooltip-v2 .head{gap:10px}#rpg-item-tooltip-v2 .hn{flex:1;min-width:0}#rpg-item-tooltip-v2 .rar{align-self:flex-start;font-size:11px;font-weight:700;border:1px solid;border-radius:6px;padding:2px 7px;white-space:nowrap}'+
+      '#rpg-item-tooltip-v2 .eqrow{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:9px}'+
+      '#rpg-item-tooltip-v2 .eq{display:flex;align-items:center;gap:6px;padding:6px 7px;border:1px solid #ffffff1c;border-radius:8px;background:#ffffff08;min-width:0;color:#d4af5f}'+
+      '#rpg-item-tooltip-v2 .eq.bad{border-color:#ff7468aa;color:#ff8a7a}#rpg-item-tooltip-v2 .eq .tx{min-width:0}'+
+      '#rpg-item-tooltip-v2 .eq small{font-size:10px;color:#9fb3c8}#rpg-item-tooltip-v2 .eq b{display:block;font-size:12.5px;line-height:1.2;color:#f3e8ce}'+
+      '#rpg-item-tooltip-v2 .note{margin-top:6px;font-size:12px;font-weight:700}#rpg-item-tooltip-v2 .note.bad{color:#ff8a7a}#rpg-item-tooltip-v2 .note.ok{color:#72d6a0}'+
+      '#rpg-item-tooltip-v2 .stats{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}'+
+      '#rpg-item-tooltip-v2 .st{display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid color-mix(in srgb,var(--c) 45%,transparent);border-radius:8px;background:#ffffff08;color:var(--c);min-width:0}'+
+      '#rpg-item-tooltip-v2 .st.wide{grid-column:1/-1}#rpg-item-tooltip-v2 .st .tx{min-width:0}'+
+      '#rpg-item-tooltip-v2 .st em{display:block;font-style:normal;font-size:10.5px;color:#aebccb}#rpg-item-tooltip-v2 .st b{display:block;font-size:14px;color:var(--c);line-height:1.2}'+
+      '#rpg-item-tooltip-v2 .foot{display:flex;align-items:center;gap:7px;color:#d7bd82}#rpg-item-tooltip-v2 .foot .ic svg{width:17px;height:17px}'+
+      '#cmp-tip .cmp-r span{display:flex;align-items:center;gap:6px}#cmp-tip .cmp-r .ic svg{width:16px;height:16px}'+
+      '.bagsort{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#cfd9e4}.bagsort select{background:#101c2a;color:#f3e8ce;border:1px solid #d4af5f88;border-radius:8px;padding:6px 8px;font-size:13px;cursor:pointer}.bagsort option{background:#101c2a;color:#f3e8ce}';
+    document.head.appendChild(st3);
+    var st4=document.createElement('style');
+    var K='html body :is(#rpg-item-tooltip-v2,#cmp-tip)';
+    st4.textContent='html body #rpg-item-tooltip-v2,html body #cmp-tip{width:min(350px,calc(100vw - 24px));box-sizing:border-box;padding:12px}'+
+      K+' .head{display:flex;align-items:center;gap:10px}'+K+' .hn{flex:1;min-width:0}'+
+      K+' .hn b{display:block;font-size:16px;line-height:1.2}'+K+' .hn small{display:block;font-size:12px;color:#9fb3c8;margin-top:2px}'+
+      K+' .rar{align-self:flex-start;font-size:12px;font-weight:700;border:1px solid;border-radius:6px;padding:2px 8px;white-space:nowrap}'+
+      K+' .desc{font-size:14px;margin-top:9px;color:#f3e8ce}'+
+      K+' .eqrow{display:grid;grid-template-columns:1.2fr 1fr .8fr;gap:6px;margin-top:10px}'+
+      K+' .eq{display:flex;align-items:center;gap:6px;padding:7px;border:1px solid #ffffff22;border-radius:8px;background:#ffffff0a;color:#d4af5f;min-width:0;overflow:hidden}'+
+      K+' .eq.bad{border-color:#ff7468aa;color:#ff8a7a}'+K+' .eq .ic svg{width:18px;height:18px}'+K+' .eq .tx{min-width:0}'+
+      K+' .eq small{display:block;font-size:11px;color:#9fb3c8;white-space:nowrap;margin:0}'+
+      K+' .eq b{display:block;font-size:13px;line-height:1.2;color:#f3e8ce;overflow-wrap:anywhere}'+
+      K+' .note{margin-top:7px;font-size:12.5px;font-weight:700}'+K+' .note.bad{color:#ff8a7a}'+K+' .note.ok{color:#72d6a0}'+
+      K+' .stats{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:9px}'+
+      K+' .st{display:flex;align-items:center;gap:8px;padding:7px 9px;border:1px solid color-mix(in srgb,var(--c) 45%,transparent);border-radius:8px;background:#ffffff0a;color:var(--c);min-width:0}'+
+      K+' .st.wide{grid-column:1/-1}'+K+' .st .tx{min-width:0}'+
+      K+' .st em{display:block;font-style:normal;font-size:11.5px;color:#aebccb}'+K+' .st b{display:block;font-size:15px;line-height:1.2;color:var(--c)}'+
+      K+' .foot{display:flex;align-items:center;gap:8px;margin-top:10px;padding-top:8px;border-top:1px solid #ffffff18;color:#d7bd82}'+
+      K+' .foot span{font-size:12.5px}'+K+' .foot .ic svg{width:18px;height:18px}'+
+      'html body #cmp-tip .cmpsec{margin-top:9px;padding-top:7px;border-top:1px solid #ffffff18}'+
+      'html body #cmp-tip .cmpsec small{display:block;font-size:12px;color:#9fb3c8;margin:0 0 3px}'+
+      'html body #cmp-tip .cmp-r{font-size:13.5px}';
+    document.head.appendChild(st4);
   })();
 
   window.RPX={get cur(){return cur},open:openPop,close:closePop,HS:HS};

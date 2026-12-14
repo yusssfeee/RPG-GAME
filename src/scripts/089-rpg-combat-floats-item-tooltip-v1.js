@@ -56,7 +56,7 @@
  }
  function show(anchor){
   if(!anchor||!anchor.isConnected)return;
-  const id=anchor.dataset.i;if(!id||anchor.dataset.gear)return;
+  const id=anchor.dataset.i;return;/*s15: the item card lives in 081*/
   active=anchor;
   const m=getMeta(id),color=(m.r&&m.r[1])||'#c6a56a';
   tip.style.setProperty('--rarity',color);
