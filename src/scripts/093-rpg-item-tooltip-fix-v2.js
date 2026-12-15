@@ -299,6 +299,7 @@
     }
   }
 
+  window.__openSellModal=function(id){return openSellModal(id)};
   function openSellModal(id){
     const have=ownedCount(id);
     if(have<=0)return;
@@ -687,7 +688,7 @@
     const r=_rAdv.apply(this,arguments);
     if(typeof S!=='undefined'&&S.tab==='adv'){
       const pane=document.getElementById('pane');
-      if(pane)renderAdventurerEquipment(pane);
+      if(pane){let done=false;if(window.__rpgAdvScreen){try{window.__rpgAdvScreen(pane);done=true}catch(err){console.error('adventurer screen',err)}}if(!done)renderAdventurerEquipment(pane)}
     }
     return r;
   };

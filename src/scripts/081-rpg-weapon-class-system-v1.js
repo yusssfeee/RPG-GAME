@@ -140,19 +140,41 @@ const chip=(label,value,color)=>'<div class="st'+(label==='Special trait'?' wide
   }
   return {name,rarity,qty,chips,desc,price,ico,equip};
  }
- /*s17*/function cardHtml(d,c,o){
+ /*s17*/function chipsFromDesc(t){
+ if(!t)return [];
+ var M={ATK:['Attack Power','#ffb35a'],DEF:['Defense','#6fb8ff'],HP:['Max HP','#ff7a7a'],SH:['Max Shield','#7fe0ff'],CRIT:['Crit Chance','#ff9a4a']};
+ var out=[];
+ String(t).split(/\s*[\u00B7|,]\s*/).forEach(function(p){
+  var m=/^([A-Za-z]+)\s*([+\-\u2212]?)\s*([\d.]+)(%?)/.exec(p.trim());
+  if(!m)return;
+  var k=M[m[1].toUpperCase()];if(!k)return;
+  out.push('<div class="st" style="--c:'+k[1]+'"><i class="ic">'+(window.__statIcon?window.__statIcon(k[0]):'')+'</i><div class="tx"><em>'+k[0]+'</em><b>'+((m[2]==='-'||m[2]==='\u2212')?'-':'+')+m[3]+m[4]+'</b></div></div>');
+ });
+ return out;
+}
+function cardHtml(d,c,o){
  o=o||{};
  var E=d.equip,ico=function(n){return window.__statIcon?window.__statIcon(n):''};
- var eqHtml=E?'<div class="eqrow"><div class="eq"><i class="ic">'+(window.__slotIcon?window.__slotIcon(E.slot):'')+'</i><div class="tx"><small>Equips in</small><b>'+esc(window.__slotLabel?window.__slotLabel(E.slot):E.slot)+'</b></div></div>'
-  +'<div class="eq'+(E.bad?' bad':'')+'"><i class="ic">'+ico('class')+'</i><div class="tx"><small>Classes</small><b>'+esc(E.classes)+'</b></div></div>'
-  +'<div class="eq"><i class="ic">'+ico('level')+'</i><div class="tx"><small>Min level</small><b>'+E.lvl+'</b></div></div></div>'
-  +(E.bad?'<div class="note bad">Your class cannot equip this</div>':E.worn?'<div class="note ok">Currently equipped</div>':''):'';
- return '<div class="head"><span class="ico">'+d.ico+'</span><div class="hn"><b style="color:'+esc(c)+'">'+esc(d.name)+'</b><small>Owned \u00D7'+d.qty+'</small></div><span class="rar" style="color:'+esc(c)+';border-color:'+esc(c)+'88">'+(d.rarity?esc(d.rarity[0]):'Item')+'</span></div><div class="desc">'+esc(d.desc)+'</div>'+eqHtml+(d.chips.length?'<div class="stats">'+d.chips.join('')+'</div>':'')+(o.noFoot?'':'<div class="foot"><i class="ic">'+ico('coin')+'</i><span>'+(d.price?'Sells for '+d.price+' coins each':'No direct sell value')+'</span></div>');
+ var fb=o.fb;
+ if(!fb&&!d.chips.length&&o.id&&window.__gearDesc){try{fb=window.__gearDesc(o.id)}catch(e){}}
+ var ch=d.chips.length?d.chips:chipsFromDesc(fb);
+ var badges=(E?'<span class="cls'+(E.bad?' bad':'')+'">'+esc(E.classes)+'</span>':'')+'<span class="rar" style="color:'+esc(c)+';border-color:'+esc(c)+'88">'+(d.rarity?esc(d.rarity[0]):'Item')+'</span>';
+ var price=d.price?'<div class="pr" title="Sells for '+d.price+' coins each"><i class="ic">'+ico('coin')+'</i><span>'+d.price+' coins</span></div>':'';
+ var mini=E?'<div class="mini"><span class="mi"><i class="ic">'+(window.__slotIcon?window.__slotIcon(E.slot):'')+'</i>'+esc(window.__slotLabel?window.__slotLabel(E.slot):E.slot)+'</span><span class="mi"><i class="ic">'+ico('level')+'</i>Lv '+E.lvl+'</span></div>':'';
+ var note=E?(E.bad?'<div class="note bad">Your class cannot equip this</div>':E.worn?'<div class="note ok">Currently equipped</div>':''):'';
+ return '<div class="head"><span class="ico">'+d.ico+'</span><div class="hn"><b style="color:'+esc(c)+'">'+esc(d.name)+'</b><small>Owned \u00D7'+d.qty+'</small></div><div class="hr"><div class="bd">'+badges+'</div>'+price+'</div></div>'
+  +(ch.length?'<div class="stats">'+ch.join('')+'</div>':'')
+  +'<div class="more">'+(d.desc?'<div class="desc">'+esc(d.desc)+'</div>':'')+mini+note+'</div>';
 }
-window.__rpgCardHtml=function(id,o){var d=getDetails(id);return cardHtml(d,d.rarity&&d.rarity[1]||'#c6a56a',o)};
+window.__rpgGearReq=function(id){var d=getDetails(id);return d&&d.equip?{bad:!!d.equip.bad,classes:d.equip.classes,lvl:Number(d.equip.lvl)||0}:null};window.__rpgCardHtml=function(id,o){
+ o=o||{};o.id=id;
+ var d=getDetails(id),h=cardHtml(d,d.rarity&&d.rarity[1]||'#c6a56a',o);
+ if(o.cmp&&window.__gearCmpRows&&window.__rpgMerge){try{var r=window.__gearCmpRows(id);if(r)h=window.__rpgMerge(h,r)}catch(e){}}
+ return h;
+};
 function place(anchor){const r=anchor.getBoundingClientRect(),w=Math.min(350,innerWidth-24),h=tip.offsetHeight||150;let x=Math.max(12,Math.min(innerWidth-w-12,r.left+r.width/2-w/2)),y=r.top-h-9;if(y<8)y=Math.min(innerHeight-h-8,r.bottom+9);tip.style.left=x+'px';tip.style.top=Math.max(8,y)+'px'}
  let active=null,timer=null,longShown=false;
- function show(b){if(!b?.isConnected||!b.dataset.i)return;active=b;const d=getDetails(b.dataset.i),c=d.rarity?.[1]||'#c6a56a';tip.style.setProperty('--tip-rarity',c);tip.innerHTML=cardHtml(d,c);tip.classList.add('show');place(b)}
+ function show(b){if(!b?.isConnected||!b.dataset.i)return;active=b;const d=getDetails(b.dataset.i),c=d.rarity?.[1]||'#c6a56a';tip.style.setProperty('--tip-rarity',c);tip.innerHTML=window.__rpgCardHtml?window.__rpgCardHtml(b.dataset.i,{cmp:true}):cardHtml(d,c);tip.classList.add('show');place(b)}
  function hide(){clearTimeout(timer);timer=null;tip.classList.remove('show');active=null;longShown=false}
  const target=e=>e.target.closest?.('#pane .sq[data-a="info"],#pane .rec[data-a="equip"],#pane .slot[data-a="info"]');
  pane.addEventListener('pointerover',e=>{if(e.pointerType==='touch')return;const b=target(e);if(b&&!b.contains(e.relatedTarget))show(b)});
