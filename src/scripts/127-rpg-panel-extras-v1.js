@@ -738,6 +738,156 @@
         '#pane .gq .rq-l{top:3px;left:3px;padding:2px 5px;font-size:10px;background:#b9770ee6}';
       document.head.appendChild(st9);
     })();
+    /*s24*/
+    (function(){
+      var BGS={'Slime Cave':'{{BLOB:b0611.webp}}'};
+      var AX=.508,AY=.638,IW=1672,IH=941;
+      var cur='',bgEl=null,bot=null,saved=[],lastPos='',busy=0;
+      var st10=document.createElement('style');
+      st10.textContent=[
+        '#rpg-bf-bg{position:fixed;left:0;top:0;right:0;bottom:0;z-index:-1;display:none;background-repeat:no-repeat;background-color:#050a14}',
+        '#rpg-bf-bg:after{content:"";position:absolute;left:0;top:0;right:0;bottom:0;background:radial-gradient(ellipse at 50% 58%,rgba(0,0,0,0) 52%,rgba(2,6,16,.62) 100%)}',
+        'body.rpg-bf #rpg-bf-bg{display:block}',
+        'body.rpg-bf #stg{background:transparent!important;border-color:transparent!important;box-shadow:none!important}',
+        'body.rpg-bf #stg:before,body.rpg-bf #stg:after{background:none!important}',
+        'body.rpg-bf .bf-hide{visibility:hidden!important}',
+        'body.rpg-bf #pane{padding-bottom:175px}',
+        'body.rpg-bf .rcp-hs{display:none!important}',
+        'body.rpg-bf .rcp .rcp-win,body.rpg-bf #rcp-bottom .rcp-win{flex-grow:1;visibility:visible!important;pointer-events:auto}',
+        'body.rpg-bf .rcp .rcp-win .rcp-body,body.rpg-bf #rcp-bottom .rcp-body{transform:none!important;opacity:1!important}',
+        'body.rpg-bf .rcp-body{background:linear-gradient(rgba(14,28,58,.88),rgba(6,13,28,.9));border:2px solid #d4a94a;border-radius:10px;box-shadow:0 0 0 1px #2a1d06,inset 0 0 0 1px rgba(248,217,155,.28),0 8px 26px rgba(0,0,0,.6)}',
+        'body.rpg-bf .rcp-head{margin:0 10px;padding:8px 2px 6px;border-bottom:1px solid rgba(212,169,74,.4);color:#ffe3a0;font:700 14px Georgia,serif;letter-spacing:1.2px;text-transform:uppercase}',
+        '#rcp-stats{display:none}',
+        'body.rpg-bf #rcp-l #rcp-stats{display:flex;flex:0 0 auto!important;margin-bottom:8px}',
+        '#rcp-bottom{position:fixed;z-index:86;display:none;pointer-events:none}',
+        'body.rpg-bf #rcp-bottom{display:block}',
+        '#rcp-bottom .rcp-win{height:100%;display:block;overflow:hidden;font:12px/1.35 system-ui,"Segoe UI",Arial,sans-serif;color:#e8f3ff}',
+        '.bf-st{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;padding:8px 12px 10px;font-size:12.5px}',
+        '.bf-st div{display:flex;justify-content:space-between;gap:8px}.bf-st span{color:#9fb6cc}.bf-st b{color:#fff7df}'
+      ].join('\n');
+      document.head.appendChild(st10);
+      document.addEventListener('click',function(e){
+        var b=e.target&&e.target.closest?e.target.closest('[data-a="dgin"]'):null;
+        if(b)window.__rpgDgIn=b.getAttribute('data-i');
+      },true);
+
+      function dgName(){
+        try{
+          if(typeof S==='undefined'||S.tab!=='fight'||!S.dg||typeof DG==='undefined')return '';
+          var v=S.dg,id=(v&&typeof v==='object')?(v.id||v.d||v.dg||v.k||v.key):v;
+          var d=DG.find(function(x){return x.id===id||x.n===id});
+          if(d)return d.n;
+          d=DG.find(function(x){return x.id===window.__rpgDgIn});
+          if(d)return d.n;
+          var js=JSON.stringify(v);
+          d=DG.find(function(x){return BGS[x.n]&&js.indexOf('"'+x.id+'"')>=0});
+          if(d)return d.n;
+          var p=document.getElementById('pane');
+          if(p&&/Slime Cave/.test(p.textContent))return 'Slime Cave';
+        }catch(e){}
+        return '';
+      }
+      function clearBackdrops(){
+        var n=document.getElementById('pane');
+        while(n&&n!==document.body&&n!==document.documentElement){
+          if(!n.__bf){
+            var cs=getComputedStyle(n),c=cs.backgroundColor;
+            if(cs.backgroundImage!=='none'||(c&&c!=='rgba(0, 0, 0, 0)'&&c!=='transparent')){
+              n.__bf=[n.style.getPropertyValue('background'),n.style.getPropertyPriority('background')];
+              n.style.setProperty('background','transparent','important');saved.push(n);
+            }
+          }
+          n=n.parentElement;
+        }
+      }
+      function restoreBackdrops(){
+        saved.forEach(function(n){
+          if(n.__bf&&n.__bf[0])n.style.setProperty('background',n.__bf[0],n.__bf[1]);else n.style.removeProperty('background');
+          n.__bf=null;
+        });
+        saved=[];
+      }
+      function hideStageArt(){
+        var s=document.getElementById('stg');if(!s)return;
+        var sr=s.getBoundingClientRect();if(sr.width<50||sr.height<50)return;
+        [].forEach.call(s.querySelectorAll('*'),function(e){
+          if(e.__bfh)return;e.__bfh=1;
+          var r=e.getBoundingClientRect();
+          if(r.width<sr.width*.9||r.height<sr.height*.9)return;
+          var tag=e.tagName.toLowerCase();
+          if(tag==='svg'||tag==='img'){if(!e.textContent.trim()&&!e.querySelector('button'))e.classList.add('bf-hide');return}
+          if(e.textContent.trim()||e.querySelector('button,img,canvas'))return;
+          if(getComputedStyle(e).backgroundImage!=='none')e.style.setProperty('background-image','none','important');
+        });
+      }
+      function place(){
+        var W=innerWidth,H=innerHeight,s=Math.max(W/IW,H/IH)*1.12,w=IW*s,h=IH*s,tx=W/2,ty=H*.55;
+        var st=document.getElementById('stg'),pn=document.getElementById('pane'),r;
+        if(st&&(r=st.getBoundingClientRect()).width>50){tx=r.left+r.width/2;ty=r.top+r.height*.66}
+        else if(pn&&(r=pn.getBoundingClientRect()).width>50){tx=r.left+r.width/2}
+        var ox=Math.min(0,Math.max(W-w,tx-AX*w)),oy=Math.min(0,Math.max(H-h,ty-AY*h));
+        var k=Math.round(w)+'|'+Math.round(ox)+'|'+Math.round(oy);
+        if(k===lastPos)return;lastPos=k;
+        bgEl.style.backgroundSize=Math.round(w)+'px '+Math.round(h)+'px';
+        bgEl.style.backgroundPosition=Math.round(ox)+'px '+Math.round(oy)+'px';
+      }
+      function statsHtml(){
+        var g=function(f){return safe(f,'-')};
+        var rows=[['Class',g(function(){return CLS[S.cls].n})],['Lv',g(function(){return L('combat')})],
+          ['ATK',g(function(){return atkPow().toFixed(1)})],['DEF',g(function(){return defn().toFixed(1)})],
+          ['SPD',g(function(){return (1/wInt()).toFixed(2)+'/s'})],['Crit',g(function(){return critCh().toFixed(1)+'%'})],
+          ['HP',g(function(){return maxHp()})],['SHD',g(function(){return maxSh()})]];
+        return rows.map(function(r){return '<div><span>'+r[0]+'</span><b>'+r[1]+'</b></div>'}).join('');
+      }
+      function ensureStats(){
+        var w=document.getElementById('rcp-stats');
+        if(!w){
+          var host=document.querySelector('#rcp-l .rcp-wins');if(!host)return;
+          w=document.createElement('div');w.id='rcp-stats';w.className='rcp-win';
+          w.innerHTML='<div class="rcp-body"><div class="rcp-head">Stats</div><div class="bf-st"></div></div>';
+          host.insertBefore(w,host.firstChild);
+        }
+        var b=w.querySelector('.bf-st');if(b)b.innerHTML=statsHtml();
+      }
+      function moveLog(on){
+        var blog=document.getElementById('rcp-blog');if(!blog)return;
+        if(on){
+          if(document.documentElement.clientWidth<901)return;
+          if(!bot){bot=document.createElement('div');bot.id='rcp-bottom';document.body.appendChild(bot)}
+          if(blog.parentNode!==bot)bot.appendChild(blog);
+          var pn=document.getElementById('pane');
+          if(pn){var r=pn.getBoundingClientRect();bot.style.left=Math.round(r.left)+'px';bot.style.width=Math.round(r.width)+'px';}
+          bot.style.bottom='12px';bot.style.height=Math.round(Math.min(160,innerHeight*.2))+'px';
+        }else if(bot&&blog.parentNode===bot){
+          var host=document.querySelector('#rcp-l .rcp-wins');
+          if(host)host.insertBefore(blog,host.firstChild);
+        }
+      }
+      function enter(name){
+        cur=name;lastPos='';
+        if(!bgEl){bgEl=document.createElement('div');bgEl.id='rpg-bf-bg';document.body.insertBefore(bgEl,document.body.firstChild)}
+        bgEl.style.backgroundImage='url("'+BGS[name]+'")';
+        document.body.classList.add('rpg-bf');
+      }
+      function leave(){
+        cur='';document.body.classList.remove('rpg-bf');
+        moveLog(false);restoreBackdrops();
+        [].forEach.call(document.querySelectorAll('.bf-hide'),function(e){e.classList.remove('bf-hide')});
+      }
+      function tick(){
+        if(busy)return;busy=1;
+        try{
+          var n=dgName();
+          if(n&&BGS[n]){
+            if(cur!==n)enter(n);
+            clearBackdrops();hideStageArt();ensureStats();moveLog(true);place();
+          }else if(cur)leave();
+        }catch(e){console.error('battle scene',e)}
+        busy=0;
+      }
+      setInterval(tick,400);
+      window.addEventListener('resize',function(){lastPos='';tick()});
+    })();
   })();
 
   window.RPX={get cur(){return cur},open:openPop,close:closePop,HS:HS};
