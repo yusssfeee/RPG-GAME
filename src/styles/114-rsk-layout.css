@@ -47,6 +47,23 @@ html:not([data-device="mobile"]) body.rpg-bf #pane #stg .v4fxl{overflow:visible!
 html:not([data-device="mobile"]) body.rpg-bf #pane #stg.v4red:after,html:not([data-device="mobile"]) body.rpg-bf #pane #stg.v4tele:after{content:none!important;display:none!important;animation:none!important}
 html:not([data-device="mobile"]) body.rpg-bf #pane #stg.ouch{animation:none!important}
 }
+/*rsk-glassbar-v1: room bar = light glass over the battlefield*/
+.rsk-rbar{background:linear-gradient(180deg,#0b101c4d,#0b101c2e);border:1px solid #ffffff26;-webkit-backdrop-filter:blur(6px) saturate(1.15);backdrop-filter:blur(6px) saturate(1.15);box-shadow:0 4px 18px #00000033,inset 0 1px 0 #ffffff1f;text-shadow:0 1px 3px #000000cc}
+.rsk-rbar .rb-track{background:#00000040;border-color:#ffffff2e}
+.rsk-leave{background:#0000002e;border:1px solid #ffffff2e;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);text-shadow:0 1px 3px #000000cc}
+.rsk-leave:hover{background:#ffffff26}
+/*rsk-hudpos-v1: hero box left, abilities box right, monster bars above the monster (desktop only)*/
+@media (min-width:901px){
+html.rsk-hud-dock #pane .v4hero{width:var(--rsk-hw)!important;height:var(--rsk-hh)!important;gap:10px!important}
+html.rsk-hud-dock #pane .v4av{width:var(--rsk-hh)!important;height:var(--rsk-hh)!important;flex:0 0 var(--rsk-hh)!important}
+html.rsk-hud-dock #pane .v4hb{width:auto!important;flex:1 1 0!important;min-width:0!important}
+html.rsk-hud-dock #pane .v4abar{left:var(--rsk-al)!important;right:auto!important}
+html:not([data-device="mobile"]) body.rpg-bf #pane.v4fighting #stg{position:relative}
+html:not([data-device="mobile"]) body.rpg-bf #pane.v4fighting #stg #etxt{position:absolute!important;left:var(--rsk-mx,50%)!important;top:calc(var(--rsk-mt,120px) - 48px)!important;width:max-content!important;min-width:var(--rsk-mw,210px)!important;margin:0!important;transform:translateX(-50%)!important;text-align:center!important;white-space:nowrap!important;font-size:13px!important;line-height:16px!important;text-shadow:0 1px 3px #000c!important}
+html:not([data-device="mobile"]) body.rpg-bf #pane.v4fighting #stg #etxt~.mbar{position:absolute!important;left:var(--rsk-mx,50%)!important;top:calc(var(--rsk-mt,120px) - 28px)!important;width:var(--rsk-mw,210px)!important;height:9px!important;margin:0!important;transform:translateX(-50%)!important;padding:0!important}
+html:not([data-device="mobile"]) body.rpg-bf #pane.v4fighting #stg #etxt~.mbar~.mbar{top:calc(var(--rsk-mt,120px) - 16px)!important}
+html:not([data-device="mobile"]) body.rpg-bf #pane.v4fighting #stg .mbar .bar2{height:100%!important}
+}
 /*rsk-frame-v1: Adventuring frames A/B/C share one size (940x430), desktop only*/
 @media (min-width:901px){
 html:not([data-device="mobile"]) #pane .stage.rpg-road-stage,html:not([data-device="mobile"]) #pane #stg[data-a="dgdoor"],html:not([data-device="mobile"]) #pane #stg[data-a="dgchest"],html:not([data-device="mobile"]) #pane #stg[data-a="camp"]{height:430px;min-height:430px;max-height:430px}
