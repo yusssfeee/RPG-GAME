@@ -95,7 +95,7 @@
     var el=document.querySelector('#rcp-blog .rcp-pane');if(!el)return;
     var l=log(),arm=armed>Date.now();
     if(!dirty&&seen===l&&was===arm)return;dirty=false;seen=l;was=arm;
-    el.innerHTML=l.length?l.map(function(e){return '<div class="rce rce-'+e[0]+'">'+esc(e[1])+'</div>'}).join('')+'<button type="button" class="rce-x">'+(arm?'Click again to clear':'Clear log')+'</button>':'<p class="rcp-soon">No fights yet.</p>';
+    var sc=el.parentNode,stick=cnt<0||!sc||sc.scrollHeight-sc.scrollTop-sc.clientHeight<30;cnt=l.length;setTimeout(function(){if(stick&&sc)sc.scrollTop=sc.scrollHeight},0);el.innerHTML=l.length?l.slice().reverse().map(function(e){return '<div class="rce rce-'+e[0]+'">'+esc(e[1])+'</div>'}).join('')+'<button type="button" class="rce-x">'+(arm?'Click again to clear':'Clear log')+'</button>':'<p class="rcp-soon">No fights yet.</p>';
   }
   function start(){setTimeout(function(){safe(install)},500)}
   if(document.readyState==='complete')start();else window.addEventListener('load',start);

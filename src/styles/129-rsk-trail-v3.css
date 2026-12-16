@@ -1,0 +1,8 @@
+/*rsk-trail-v3*/
+.sk>.bar2{display:none!important}
+.sk{display:flex!important;align-items:center;gap:14px}
+.sk small{text-align:left}
+body .rsk-trail{top:-4px!important;background:none!important}
+body .rsk-trail::before{content:"";position:absolute;inset:-22px -3%;z-index:-1;pointer-events:none;
+ background:radial-gradient(ellipse closest-side,rgba(7,16,31,.66) 0%,rgba(7,16,31,.42) 45%,rgba(7,16,31,.14) 75%,rgba(7,16,31,0) 100%);
+ -webkit-filter:blur(10px);filter:blur(10px)}

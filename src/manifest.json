@@ -749,6 +749,36 @@
       "file": "scripts/116-rpg-combat-panels-v1.js"
     },
     {
+      "n": 128,
+      "tag": "style",
+      "attrs": " id=\"rsk-trail-v2\"",
+      "file": "styles/128-rsk-trail-v2.css"
+    },
+    {
+      "n": 129,
+      "tag": "style",
+      "attrs": " id=\"rsk-trail-v3\"",
+      "file": "styles/129-rsk-trail-v3.css"
+    },
+    {
+      "n": 130,
+      "tag": "style",
+      "attrs": " id=\"rsk-hide-sk-v1\"",
+      "file": "styles/130-rsk-hide-sk-v1.css"
+    },
+    {
+      "n": 131,
+      "tag": "style",
+      "attrs": " id=\"rsk-panel-fold-v1\"",
+      "file": "styles/131-rsk-panel-fold-v1.css"
+    },
+    {
+      "n": 132,
+      "tag": "script",
+      "attrs": " id=\"rsk-panel-fold-v1-js\"",
+      "file": "scripts/132-rsk-panel-fold-v1-js.js"
+    },
+    {
       "n": 117,
       "tag": "script",
       "attrs": " id=\"rpg-combat-log-v1\"",

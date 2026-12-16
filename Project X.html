@@ -12187,6 +12187,34 @@ body .rsk-trail::before{content:"";position:absolute;inset:-22px -3%;z-index:-1;
 <style id="rsk-hide-sk-v1">/*rsk-hide-sk-v1*/
 body .sk{display:none!important}
 </style>
+<style id="rsk-panel-fold-v1">
+.rcp-win.open.rsk-fold,body.rpg-bf .rcp-win.rsk-fold{flex:0 0 auto!important;height:auto!important;min-height:0!important}
+.rcp-win.rsk-fold .rcp-body{height:auto!important}
+.rcp-win.rsk-fold .rcp-body>:not(.rcp-head){display:none!important}
+.rcp-win.rsk-fold .rcp-head{border-bottom-color:transparent!important;opacity:.6}
+:is(#rcp-stats,#rcp-loot,#rcp-char,#rcp-mon) .rcp-head{cursor:pointer;user-select:none;position:relative;transition:opacity .2s,filter .2s}
+:is(#rcp-stats,#rcp-loot,#rcp-char,#rcp-mon) .rcp-head:hover{filter:brightness(1.2)}
+:is(#rcp-stats,#rcp-loot,#rcp-char,#rcp-mon) .rcp-head::after{content:"\25BE";position:absolute;right:6px;top:50%;margin-top:-8px;font:12px/16px Arial,sans-serif;opacity:.7;pointer-events:none}
+:is(#rcp-stats,#rcp-loot,#rcp-char,#rcp-mon).rsk-fold .rcp-head::after{content:"\25B8"}
+.rcp-body .rce-x{transition:box-shadow .2s,background .2s,color .2s}.rcp-body .rce-x:hover{box-shadow:0 0 9px rgba(215,177,105,.4)!important;background:rgba(215,177,105,.16)!important;color:#fff!important}/*rsk-logorder-v1*/</style>
+<script id="rsk-panel-fold-v1-js">
+(function(){
+  if(window.__RSK_FOLD)return;window.__RSK_FOLD=1;
+  var KEY='rsk-panel-fold-v1',IDS=['rcp-stats','rcp-loot','rcp-char','rcp-mon'],st={};
+  try{var sv=JSON.parse(localStorage.getItem(KEY)||'null');if(sv&&typeof sv==='object')IDS.forEach(function(i){if(sv[i]===true)st[i]=true})}catch(e){}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+  function apply(){IDS.forEach(function(i){var w=document.getElementById(i);if(w&&w.classList.contains('rsk-fold')!==!!st[i])w.classList.toggle('rsk-fold',!!st[i])})}
+  document.addEventListener('click',function(e){
+    var h=e.target.closest&&e.target.closest('.rcp-head');if(!h)return;
+    if(e.target.closest('button,a,input'))return;
+    var w=h.closest('.rcp-win');if(!w||IDS.indexOf(w.id)<0)return;
+    st[w.id]=!st[w.id];save();apply();
+    try{window.RCP&&window.RCP.layout&&window.RCP.layout()}catch(x){}
+  });
+  setInterval(apply,700);
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',apply);else apply();
+})();
+</script>
 <script id="rpg-combat-log-v1">
 /*rcl-v1: combat side panels, step 2 (battle log).*/
 (function(){
@@ -12257,7 +12285,7 @@ body .sk{display:none!important}
   function draw(){
     var el=document.querySelector('#rcp-loot .rcp-pane[data-t="log"]');if(!el)return;
     var h=html(S.blog&&S.blog.items?S.blog:{n:0});
-    if(h===shown&&el.firstChild&&!el.querySelector('.rcp-soon:only-child'))return;
+    if(h===shown&&el.querySelector('.rcl-tabs'))return;
     el.innerHTML=shown=h;
   }
   var tag=document.createElement('style');tag.id='rcl-v1-css';
@@ -12425,7 +12453,7 @@ body .sk{display:none!important}
     var el=document.querySelector('#rcp-blog .rcp-pane');if(!el)return;
     var l=log(),arm=armed>Date.now();
     if(!dirty&&seen===l&&was===arm)return;dirty=false;seen=l;was=arm;
-    el.innerHTML=l.length?l.map(function(e){return '<div class="rce rce-'+e[0]+'">'+esc(e[1])+'</div>'}).join('')+'<button type="button" class="rce-x">'+(arm?'Click again to clear':'Clear log')+'</button>':'<p class="rcp-soon">No fights yet.</p>';
+    var sc=el.parentNode,stick=cnt<0||!sc||sc.scrollHeight-sc.scrollTop-sc.clientHeight<30;cnt=l.length;setTimeout(function(){if(stick&&sc)sc.scrollTop=sc.scrollHeight},0);el.innerHTML=l.length?l.slice().reverse().map(function(e){return '<div class="rce rce-'+e[0]+'">'+esc(e[1])+'</div>'}).join('')+'<button type="button" class="rce-x">'+(arm?'Click again to clear':'Clear log')+'</button>':'<p class="rcp-soon">No fights yet.</p>';
   }
   function start(){setTimeout(function(){safe(install)},500)}
   if(document.readyState==='complete')start();else window.addEventListener('load',start);
