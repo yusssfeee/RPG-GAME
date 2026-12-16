@@ -12196,7 +12196,7 @@ body .sk{display:none!important}
 :is(#rcp-stats,#rcp-loot,#rcp-char,#rcp-mon) .rcp-head:hover{filter:brightness(1.2)}
 :is(#rcp-stats,#rcp-loot,#rcp-char,#rcp-mon) .rcp-head::after{content:"\25BE";position:absolute;right:6px;top:50%;margin-top:-8px;font:12px/16px Arial,sans-serif;opacity:.7;pointer-events:none}
 :is(#rcp-stats,#rcp-loot,#rcp-char,#rcp-mon).rsk-fold .rcp-head::after{content:"\25B8"}
-.rcp-body .rce-x{transition:box-shadow .2s,background .2s,color .2s}.rcp-body .rce-x:hover{box-shadow:0 0 9px rgba(215,177,105,.4)!important;background:rgba(215,177,105,.16)!important;color:#fff!important}/*rsk-logorder-v1*/</style>
+.rcp-body .rce-x{transition:box-shadow .2s,background .2s,color .2s}.rcp-body .rce-x:hover{box-shadow:0 0 9px rgba(215,177,105,.4)!important;background:rgba(215,177,105,.16)!important;color:#fff!important}/*rsk-logorder-v1*/.rce .ri{display:inline-block;vertical-align:-2px;margin-right:4px;line-height:0}.rce .ri svg{display:block}.rce .rb{display:inline-block;width:14px;height:14px;border-radius:50%;box-sizing:border-box;padding:2px;vertical-align:-3px;margin-right:4px;border:1px solid}.rce .rb svg{display:block;width:100%;height:100%}.rce .rb-you{background:#2f6fd6;border-color:#8fb8ff}.rce .rb-foe{background:#b3262e;border-color:#ff9a9a}/*rsk-logicons-v1*/.rce .ri svg{width:15px;height:15px}.rce .rs svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.rce .rb{width:16px;height:16px}/*rsk-logstyle-v1*/</style>
 <script id="rsk-panel-fold-v1-js">
 (function(){
   if(window.__RSK_FOLD)return;window.__RSK_FOLD=1;
@@ -12363,7 +12363,7 @@ body .sk{display:none!important}
   var MAX=200,move=null,src=null,mute=0,foe=null,sh0=0,st0=null,heavy=false,rage=false,dl=null,armed=0,dirty=true;
   function log(){return S.clog||(S.clog=[])}
   function add(c,t){var l=log(),e=[c,String(t)];l.unshift(e);if(l.length>MAX)l.length=MAX;dirty=true;return e}
-  function sync(){if(fight&&fight!==foe){foe=fight;rage=false;dl=null;add('sep','New fight')}return foe}
+  function sync(){if(fight&&fight!==foe){foe=fight;rage=false;dl=null;add('sep','New fight'+(fight.n?': '+fight.n:''))}return foe}
   function end(c,t){dl=null;add(c,t);try{save()}catch(e){}}
   function safe(f){try{f()}catch(e){console.error('battle log',e)}}
   /* one growing line per damage-over-time effect */
@@ -12414,7 +12414,7 @@ body .sk{display:none!important}
     cab('hurt',function(o){return function(d,f){
       var blocked=guardT>0;
       safe(function(){var abs=Math.max(0,Math.round(sh0-S.sh));
-        add('foe',f.n+(heavy?' heavy hit ':' hit ')+d+(blocked?' (blocked)':'')+(abs?', shield '+abs:''))});
+        add('foe',f.n+(heavy?' heavy hit ':' hit ')+d+(blocked?' (blocked)':'')+(abs?' (-'+abs+' shield)':''))});
       src='Thorns';var r;try{r=o.apply(this,arguments)}finally{src=null}
       var was=st0;
       queueMicrotask(function(){safe(function(){if(was&&fight===f&&slowT>was.slow)add('slow','Slowed')})});
@@ -12438,7 +12438,7 @@ body .sk{display:none!important}
     leave('flee');leave('dgLeave');
 
     var tag=document.createElement('style');
-    tag.textContent='.rce{padding:2px 0;border-top:1px solid #8a704933;font-size:11px;overflow-wrap:anywhere}.rce-sep{margin-top:6px;color:#f8d99b;font-weight:700;border-color:#d7b169}.rce-you{color:#e8f3ff}.rce-crit{color:#ffd84d;font-weight:700}.rce-foe{color:#ff6b6b}.rce-heal{color:#7dffa0}.rce-info{color:#9fb6cc}.rce-guard{color:#6ec1ff}.rce-focus{color:#ffd84d}.rce-slow{color:#9fe6ff}.rce-burn{color:#ffb02a;font-weight:700}.rce-psn{color:#7dff6a;font-weight:700}.rce-bleed{color:#ff6a6a;font-weight:700}.rce-end{color:#f8d99b;font-weight:700}.rce-x{position:sticky;bottom:0;width:100%;margin-top:8px;padding:6px;border:1px solid #8a7049;border-radius:8px;background:#132238;color:#cfe3f5;cursor:pointer}';
+    tag.textContent='.rce{padding:2px 0;border-top:1px solid #8a704933;font-size:12px;overflow-wrap:anywhere}.rce-sep{margin-top:6px;color:#f8d99b;font-weight:700;border-color:#d7b169}.rce-you{color:#e8f3ff}.rce-crit{color:#ffd84d;font-weight:700}.rce-foe{color:#ff6b6b}.rce-heal{color:#7dffa0}.rce-info{color:#9fb6cc}.rce-guard{color:#6ec1ff}.rce-focus{color:#ffd84d}.rce-slow{color:#9fe6ff}.rce-burn{color:#ffb02a;font-weight:700}.rce-psn{color:#7dff6a;font-weight:700}.rce-bleed{color:#ff6a6a;font-weight:700}.rce-end{color:#f8d99b;font-weight:700}.rce-x{position:sticky;bottom:0;width:100%;margin-top:8px;padding:6px;border:1px solid #8a7049;border-radius:8px;background:#132238;color:#cfe3f5;cursor:pointer}';
     document.head.appendChild(tag);
     document.addEventListener('click',function(e){
       if(!e.target.closest||!e.target.closest('.rce-x'))return;
@@ -12448,12 +12448,43 @@ body .sk{display:none!important}
     setInterval(function(){safe(draw)},250);
   }
   function esc(s){return s.replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
+  var RI={sword:'<path d="M3 13L12 4" stroke="#dbe8f5" stroke-width="2.2" stroke-linecap="round"/><path d="M4.5 8.5l3 3" stroke="#d7b169" stroke-width="1.8" stroke-linecap="round"/><circle cx="2.8" cy="13.2" r="1.2" fill="#d7b169"/>',crit:'<polygon points="8,1 10,6 15,6.2 11,9.5 12.5,15 8,11.8 3.5,15 5,9.5 1,6.2 6,6" fill="#ffd84d"/>',guard:'<path d="M8 1l6 2v4c0 4-3 7-6 8-3-1-6-4-6-8V3z" fill="#6ec1ff"/>',heal:'<path d="M8 14S1.5 10 1.5 5.8A3.3 3.3 0 0 1 8 4.2 3.3 3.3 0 0 1 14.5 5.8C14.5 10 8 14 8 14z" fill="#7dffa0"/>',focus:'<path d="M1 8s2.7-5 7-5 7 5 7 5-2.7 5-7 5-7-5-7-5z" fill="none" stroke="#ffd84d" stroke-width="1.5"/><circle cx="8" cy="8" r="2.2" fill="#ffd84d"/>',dodge:'<path d="M13 2C7 2 3 6 3 11l-1 3 3-1c5 0 8-5 8-11z" fill="#9fb6cc"/>',miss:'<path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="#9fb6cc" stroke-width="2" stroke-linecap="round"/>',used:'<path d="M9 1L3 9h4l-1 6 7-9H9z" fill="#cfe3f5"/>',claw:'<path d="M3 2l3 12M7.5 2l3 12M12 2l3 12" stroke="#ff6b6b" stroke-width="1.7" stroke-linecap="round"/>',rage:'<path d="M8 1.5L15 14H1z" fill="#ff6b6b"/><rect x="7.2" y="6" width="1.6" height="4.5" fill="#0b131d"/><circle cx="8" cy="12" r="1" fill="#0b131d"/>',skull:'<path d="M8 1.5C4.7 1.5 3 3.8 3 6.4c0 1.7.8 2.8 2 3.4V12h6V9.8c1.2-.6 2-1.7 2-3.4C13 3.8 11.3 1.5 8 1.5z" fill="#f8d99b"/><circle cx="6" cy="6.5" r="1.3" fill="#0b131d"/><circle cx="10" cy="6.5" r="1.3" fill="#0b131d"/>',exit:'<path d="M6 3H3v10h3M7 8h7m-3-3l3 3-3 3" fill="none" stroke="#f8d99b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>',burn:'<path d="M8 1c1 3 4 4.5 4 8a4 4 0 0 1-8 0c0-1.7.8-2.8 1.8-3.6C6 6.8 6.6 7.6 7 8 7.6 5.8 7.6 3.4 8 1z" fill="#ffb02a"/>',psn:'<path d="M7 2C5.2 5.2 3 7 3 9.8a4 4 0 0 0 8 0C11 7 8.8 5.2 7 2z" fill="#7dff6a"/><circle cx="12.5" cy="3.5" r="1.5" fill="none" stroke="#7dff6a" stroke-width="1.2"/><circle cx="13" cy="8" r="1" fill="none" stroke="#7dff6a" stroke-width="1.1"/>',bleed:'<path d="M6.5 2C4.8 5 3 6.8 3 9.4a3.7 3.7 0 0 0 7.4 0C10.4 6.8 8.2 5 6.5 2z" fill="#ff6a6a"/><path d="M12.5 8c-.8 1.4-1.6 2-1.6 3.2a1.6 1.6 0 0 0 3.2 0c0-1.2-.8-1.8-1.6-3.2z" fill="#ff6a6a"/>',slow:'<circle cx="8" cy="8" r="6" fill="none" stroke="#9fe6ff" stroke-width="1.6"/><path d="M8 4.5V8l2.8 1.8" fill="none" stroke="#9fe6ff" stroke-width="1.6" stroke-linecap="round"/>',phys:'<circle cx="8" cy="8" r="3.4" fill="#c8ccd2"/><path d="M8 1v2.4M8 12.6V15M1 8h2.4M12.6 8H15M3 3l1.7 1.7M11.3 11.3L13 13M13 3l-1.7 1.7M4.7 11.3L3 13" stroke="#c8ccd2" stroke-width="1.4" stroke-linecap="round"/>',magic:'<path d="M8 1l1.6 5.4L15 8l-5.4 1.6L8 15l-1.6-5.4L1 8l5.4-1.6z" fill="#b98cff"/>',true:'<path d="M8 1l7 7-7 7-7-7z" fill="#ffffff" stroke="#d7b169" stroke-width="1.2"/>'};
+  var RT={sword:'Your hit',crit:'Critical hit',guard:'Guard',heal:'Healing',focus:'Focus',dodge:'Dodged',miss:'Missed',used:'Ability used',claw:'Monster hit',rage:'Enraged',skull:'End of fight',exit:'Left the fight',burn:'Burning',psn:'Poisoned',bleed:'Bleeding',slow:'Slowed',phys:'Physical damage',magic:'Magic damage','true':'True damage'};
+  var YB='<svg viewBox="0 0 10 10"><circle cx="5" cy="3.2" r="1.8" fill="#fff"/><path d="M1.5 9c0-2 1.5-3.2 3.5-3.2S8.5 7 8.5 9z" fill="#fff"/></svg>',MB='<svg viewBox="0 0 10 10"><path d="M1 2l2 1.5h4L9 2 8.5 6 7 9 5 7.5 3 9 1.5 6z" fill="#fff"/></svg>';
+  function ic(k){return '<span class="ri" title="'+RT[k]+'"><svg viewBox="0 0 16 16" width="13" height="13">'+RI[k]+'</svg></span>'}
+  function bg(f){return f?'<span class="rb rb-foe" title="Monster">'+MB+'</span>':'<span class="rb rb-you" title="You">'+YB+'</span>'}
+  function rowHtml(e){
+    var c=String(e[0]),t=String(e[1]),f={foe:1,slow:1,burn:1,psn:1,bleed:1}[c]===1,k,h=esc(t),m;
+    if(c==='sep')return h;
+    if(c==='end')return ic(/left/.test(t)?'exit':'skull')+h;
+    k={you:'sword',crit:'crit',foe:'claw',heal:'heal',guard:'guard',focus:'focus',slow:'slow',burn:'burn',psn:'psn',bleed:'bleed',info:'used'}[c];
+    if(c==='info')k=/^Missed/.test(t)?'miss':/^Dodged/.test(t)?'dodge':'used';
+    if(c==='foe'&&/^Enraged/.test(t))k='rage';
+    if(!k)return h;
+    if(c==='you'||c==='crit'){m=t.match(/^(.*?) (\d+)(?: (magic|true))?((?: \(crit\))?)$/);if(m)h=esc(m[1])+' '+m[2]+' '+ic(m[3]||'phys')+esc(m[4])}
+    return bg(f)+ic(k)+h;
+  }
+  var DC={phys:'#ff9b45',magic:'#58baff','true':'#ffffff'},DN={phys:'Physical damage',magic:'Magic damage','true':'True damage'},SHC='#72d6a0';
+  var TRUEI='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l9.5 9.5-9.5 9.5L2.5 12z"/><path d="M12 8v8M8 12h8"/></svg>';
+  RI.claw=RI.claw.replace(/#ff6b6b/g,'#ff9b45');
+  function sico(t){var si=window.__statIcon,svg=t==='true'?TRUEI:(si?si(t==='magic'?'magic damage':'physical damage'):'');return svg?'<span class="ri rs" title="'+DN[t]+'" style="color:'+DC[t]+'">'+svg+'</span>':ic(t)}
+  function shico(){var si=window.__statIcon;return si?'<span class="ri rs" title="Absorbed by shield" style="color:'+SHC+'">'+si('shield')+'</span>':ic('guard')}
+  function col(c,h){return '<span style="color:'+c+'">'+h+'</span>'}
+  function rowHtml2(e){
+    var c=String(e[0]),t=String(e[1]),m,ty,sh;
+    if(c==='you'||c==='crit'){m=t.match(/^(.*?) (\d+)(?: (magic|true))?((?: \(crit\))?)$/);
+      if(m){ty=m[3]||'phys';return bg(false)+ic(c==='crit'?'crit':'sword')+col(DC[ty],esc(m[1])+' '+m[2])+' '+sico(ty)+col(DC[ty],esc(m[4]))}}
+    if(c==='foe'){m=t.match(/^(.*? hit )(\d+)(.*?)(?:, shield (\d+)| \(-(\d+) shield\))?$/);
+      if(m){sh=+(m[4]||m[5]||0);return bg(true)+ic('claw')+col(DC.phys,esc(m[1])+m[2])+' '+sico('phys')+col(DC.phys,esc(m[3]))+(sh?' '+col(SHC,'(-'+sh+' ')+shico()+col(SHC,')'):'')}
+      if(/^Enraged/.test(t))return bg(true)+ic('rage')+col('#f8d99b',esc(t))}
+    return rowHtml(e);
+  }
   var seen=null,was=false,cnt=-1;
   function draw(){
     var el=document.querySelector('#rcp-blog .rcp-pane');if(!el)return;
     var l=log(),arm=armed>Date.now();
     if(!dirty&&seen===l&&was===arm)return;dirty=false;seen=l;was=arm;
-    var sc=el.parentNode,stick=cnt<0||!sc||sc.scrollHeight-sc.scrollTop-sc.clientHeight<30;cnt=l.length;setTimeout(function(){if(stick&&sc)sc.scrollTop=sc.scrollHeight},0);el.innerHTML=l.length?l.slice().reverse().map(function(e){return '<div class="rce rce-'+e[0]+'">'+esc(e[1])+'</div>'}).join('')+'<button type="button" class="rce-x">'+(arm?'Click again to clear':'Clear log')+'</button>':'<p class="rcp-soon">No fights yet.</p>';
+    var sc=el.parentNode,stick=cnt<0||!sc||sc.scrollHeight-sc.scrollTop-sc.clientHeight<30;cnt=l.length;setTimeout(function(){if(stick&&sc)sc.scrollTop=sc.scrollHeight},0);el.innerHTML=l.length?l.slice().reverse().map(function(e){return '<div class="rce rce-'+e[0]+'">'+rowHtml2(e)+'</div>'}).join('')+'<button type="button" class="rce-x">'+(arm?'Click again to clear':'Clear log')+'</button>':'<p class="rcp-soon">No fights yet.</p>';
   }
   function start(){setTimeout(function(){safe(install)},500)}
   if(document.readyState==='complete')start();else window.addEventListener('load',start);
