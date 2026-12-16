@@ -83,3 +83,28 @@ html body #rsk-rail#rsk-rail .rsk-hover{display:none!important}
 .rsk-rbar .rb-track{height:12px!important}
 .rsk-rbar .rsk-leave{box-sizing:border-box!important;height:60px!important;margin:0!important;border-radius:10px!important;background:linear-gradient(145deg,#2a2013a6,#16110aa6)!important;border:1px solid #8a7049b3!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;padding:0 14px!important}
 .rsk-rbar .rsk-leave:hover{filter:brightness(1.35)}
+/*rsk-trail-css-v1*/
+.rsk-trail{display:flex;align-items:center;gap:6px;width:100%;box-sizing:border-box;margin:0 0 8px;color:#fff;background:radial-gradient(closest-side,#07101fa6,#07101f66 65%,#07101f00);text-shadow:0 1px 3px #000,0 0 6px #000}
+.rsk-trail .tr-side{width:128px;flex:none;display:flex;justify-content:flex-end}
+.rsk-trail .tr-main{flex:1;min-width:0;text-align:center}
+.rsk-trail .tr-name{font-size:17px;font-weight:800;line-height:1.2}
+.rsk-trail .tr-sub{font-size:11px;opacity:.85;line-height:1.3}
+.rsk-trail .tr-road{position:relative;height:38px;margin-top:2px}
+.rsk-trail .tr-line,.rsk-trail .tr-fill{position:absolute;left:0;top:17px;height:4px;border-radius:4px}
+.rsk-trail .tr-line{left:6%;right:6%;background:#ffffff40}
+.rsk-trail .tr-fill{background:linear-gradient(90deg,#4f9d5d00,#4f9d5d 8%,#7bd88a);box-shadow:0 0 8px #7bd88a99}
+@keyframes trailfill{from{width:var(--a)}}
+@keyframes trailpop{0%{scale:1}50%{scale:1.3}100%{scale:1}}
+.rsk-trail .tr-nodes{position:absolute;inset:0;display:grid;align-items:center;justify-items:center}
+.rsk-trail .tn{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;box-sizing:border-box;background:#0b1424e6;border:2px dashed #ffffff66;color:#ffffff80}
+.rsk-trail .tn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.rsk-trail .tn.big{width:36px;height:36px}
+.rsk-trail .tn.big svg{width:23px;height:23px}
+.rsk-trail .tn.d{border:2px solid #d9ffe0;background:#4f9d5d;color:#fff}
+.rsk-trail .tn.c{border:2px solid #ffd76a;color:#ffd76a;box-shadow:0 0 10px #ffd76acc}
+.rsk-trail .tn.in{animation:trailpop .5s both}
+.rsk-trail .tr-leave{cursor:pointer;font:inherit;font-size:12px;font-weight:700;color:#fff;background:#07101fa6;border:1px solid #ffffff40;border-radius:999px;padding:8px 12px;white-space:nowrap;text-shadow:none}
+.rsk-trail .tr-leave:hover{background:#8a2f2fcc}
+@media (min-width:901px){.rsk-trail{position:relative;z-index:6;top:8px;height:90px;width:calc(100% - 16px);margin:0 auto -98px;pointer-events:none}.rsk-trail .tr-leave{pointer-events:auto}}
+@media (max-width:900px){.rsk-trail{flex-wrap:wrap;justify-content:center}.rsk-trail .tr-side:first-child{display:none}.rsk-trail .tr-main{flex:1 0 100%}.rsk-trail .tn{width:22px;height:22px}.rsk-trail .tn.big{width:28px;height:28px}.rsk-trail .tn svg{width:13px;height:13px}}
+@media (prefers-reduced-motion:reduce){.rsk-trail .tr-fill,.rsk-trail .tn{animation:none!important}}

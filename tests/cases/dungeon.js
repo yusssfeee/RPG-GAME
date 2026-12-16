@@ -5,7 +5,7 @@ module.exports = () => [
   { name: 'dungeon.slime-cave-completes', run: async t => {
       const seed = await H.classSave(t.browser, t.game, 'mage');
       const g = await H.openGame(t.browser, t.game, { seed }); await H.enterGame(g.page); const p = g.page;
-      await p.evaluate(() => { S.dg = { id: 'slime', room: 0 }; S.tab = 'fight'; startFight(mkFoe('Slime', 1)); render(); en = 100; fight.atk = 0; });
+      await p.evaluate(() => { S.dg = { id: 'slime', room: 0 }; S.tab = 'fight'; dgDoor(); render(); en = 100; fight.atk = 0; });
       const coins0 = await p.evaluate(() => S.coins);
       let fights = 0, done = false, exited = false;
       for (let i = 0; i < 40 && !done; i++) {
@@ -14,7 +14,7 @@ module.exports = () => [
         if (!s.dg && !s.fight) { done = true; break; }
         if (s.fight) {
           await p.evaluate(() => { if (fight) fight.atk = 0; });
-          await H.killByClick(p); fights++; await p.waitForTimeout(1600);
+          await p.waitForTimeout(1200); await H.killByClick(p); fights++; await p.waitForTimeout(1600);
           const r = await p.evaluate(() => S.dg && S.dg.room);
           H.assert(r === s.room + 1, 'after fight #' + fights + ' the room counter went ' + s.room + ' -> ' + r + ' (expected +1)');
           continue;
