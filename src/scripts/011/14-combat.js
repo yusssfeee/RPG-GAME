@@ -63,7 +63,7 @@ function foeDown(){
   return true;
 }
 function playerDown(){const was=!!S.dg;CAB.reset();S.hp=Math.ceil(maxHp()/2);S.sh=0;/*s13: no coin loss*/fight=null;S.dg=null;dot.t=0;say('You were knocked out.'+(was?' The dungeon run is over.':''));render()}
-function strike(mult,heavy){
+function strike(mult,heavy){if(window.__rskSumm&&performance.now()<window.__rskSumm)return false;
   const f=fight;if(!f||f.dead||f.hp<=0)return false;
   const crit=focus||Math.random()*100<critCh();focus=false;
   cd=wInt()*(heavy?1.3:1);
@@ -81,7 +81,7 @@ function strike(mult,heavy){
   upd();return false;
 }
 function attack(){if(!fight||cd>0)return false;return strike(1,false)}
-function power(){if(!fight)return false;if(en<30){say('Power Strike needs 30 energy.');SFX.err();return false}en-=30;return strike(2.2,true)}
+function power(){if(!fight)return false;if(window.__rskSumm&&performance.now()<window.__rskSumm)return false;if(en<30){say('Power Strike needs 30 energy.');SFX.err();return false}en-=30;return strike(2.2,true)}
 function guardAct(){if(!fight)return false;if(en<20){say('Guard needs 20 energy.');SFX.err();return false}en-=20;guardT=2.2;say('You raise your guard.');SFX.hit();upd();return false}
 function focusAct(){if(!fight)return false;if(en<40){say('Focus needs 40 energy.');SFX.err();return false}en-=40;focus=true;say('Focused: your next hit is a critical.');SFX.crit();upd();return false}
 function enemyAttack(heavy){

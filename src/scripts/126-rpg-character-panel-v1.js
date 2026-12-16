@@ -20,7 +20,7 @@
       var tip=it?it.n+' \u00B7 '+safe(function(){return stat(it)},''):m[0]+' (empty)';
       return '<div class="rch-s'+(it?'':' e')+'" title="'+esc(tip)+'"'+(col?' style="border-color:'+esc(col)+'"':'')+'><span class="rch-i">'+ico+'</span><small>'+esc(it?it.n:m[0])+'</small></div>';
     }).join('');
-    return '<div class="rch-st">'+stats()+'</div><div class="rch-g">'+cells+'</div>';
+    return /*s25*/'<div class="rch-g">'+cells+'</div>';
   }
   function stats(){
     var cn=safe(function(){return CLS[S.cls].n},safe(function(){return S.cls},'Adventurer'));
