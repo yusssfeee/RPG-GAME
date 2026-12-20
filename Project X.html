@@ -3445,6 +3445,75 @@ window.V4=V4;
 ['cook','carp'].forEach(k=>{if(!SK.includes(k))SK.push(k);if(S.xp[k]==null)S.xp[k]=0});
 SKN.cook='Cooking';SKN.carp='Carpentry';SKN.smith='Blacksmithing';SKN.combat='Adventuring';
 SKI.cook=['spr:basket'];SKI.carp=['spr:hammer2'];
+/*patch80-crafter-shell*/
+try{['craft'].forEach(k=>{if(!SK.includes(k))SK.push(k);if(S.xp[k]==null)S.xp[k]=0});
+SKN.craft='Crafter';SKI.craft=['spr:hammer2'];
+VIEWS.craft=()=>skillBar('craft')+'<div class="card2"><b>Crafter</b><br><small>Coming soon: assemble components into finished gear.</small></div>'}
+catch(e){console.error('patch80 crafter shell:',e)}
+/*patch85-components*/
+try{(function(){
+ const XP_PER_LVL=2,XP_MIN=2;           /* tuning: component xp = 2 x component level (min 2) */
+ const D={};
+ const CC=window.CraftComponents={defs:D,XP_PER_LVL,XP_MIN};
+ CC.reg=d=>{
+  if(!d||!d.id||!d.skill||!(d.lvl>=1)){console.error('CraftComponents.reg: invalid definition',d);return false}
+  const x=D[d.id]=Object.assign({n:d.id,ic:'core',v:0},d);
+  if(typeof MATS!=='undefined'&&!MATS[x.id])MATS[x.id]={n:x.n,ic:x.ic,col:x.col,v:x.v,comp:1};
+  if(typeof VAL!=='undefined'&&VAL[x.id]==null)VAL[x.id]=x.v;
+  return true};
+ CC.isComp=id=>!!D[id];
+ CC.isRaw=id=>!D[id];
+ CC.xpFor=id=>D[id]?Math.max(XP_MIN,Math.round(XP_PER_LVL*D[id].lvl)):0;
+ CC.plan=(rec,qty)=>{qty=Math.max(1,(qty|0)||1);const sk={};
+  (rec.comps||[]).forEach(c=>{const d=D[c.id];if(!d)return;const k=d.skill;sk[k]=(sk[k]||0)+CC.xpFor(c.id)*(c.n||1)*qty});
+  return{skills:sk,craft:Math.max(0,Math.round((rec.xp||0)*qty))}};
+ CC.award=(rec,qty)=>{const p=CC.plan(rec,qty);
+  Object.keys(p.skills).forEach(k=>{if(p.skills[k]>0)addXp(k,p.skills[k])});
+  if(p.craft>0)addXp('craft',p.craft);return p};
+ CC.canCraft=(rec,qty)=>{qty=Math.max(1,(qty|0)||1);const miss=[];
+  if((rec.craftLvl||1)>L('craft'))miss.push({type:'craftLvl',skill:'craft',need:rec.craftLvl});
+  (rec.comps||[]).forEach(c=>{
+   const sk=c.skill||(D[c.id]&&D[c.id].skill),need=c.lvl||(D[c.id]&&D[c.id].lvl)||1;
+   if(sk&&need>L(sk))miss.push({type:'skillLvl',skill:sk,need:need,id:c.id});
+   const want=(c.n||1)*qty;if(inv(c.id)<want)miss.push({type:'item',id:c.id,need:want,have:inv(c.id)})});
+  return{ok:miss.length===0,missing:miss}};
+ CC.selfTest=()=>{const r=[],t=(n,ok)=>{r.push((ok?'PASS ':'FAIL ')+n)};
+  const tid='__t_comp';const had=!!(typeof MATS!=='undefined'&&MATS[tid]);
+  CC.reg({id:tid,n:'Test part',skill:'wood',lvl:5,v:1});
+  t('component registered',CC.isComp(tid)&&!CC.isRaw(tid));
+  t('raw ore is raw',CC.isRaw('iron'));
+  t('xp = 2 x lvl',CC.xpFor(tid)===10);
+  const p=CC.plan({comps:[{id:tid,n:1},{id:'iron',n:2}],xp:3},1);
+  t('raw gives no xp',p.skills.mine==null&&p.skills.wood===10);
+  t('craft xp added',p.craft===3);
+  t('qty scales',CC.plan({comps:[{id:tid,n:1}],xp:3},4).skills.wood===40);
+  t('canCraft reports missing',CC.canCraft({craftLvl:999,comps:[{id:tid,n:1}]}).ok===false);
+  delete D[tid];if(!had&&typeof MATS!=='undefined')delete MATS[tid];if(typeof VAL!=='undefined')delete VAL[tid];
+  console.log(r.join('\n'));return r.every(x=>x.indexOf('PASS')===0)};
+ })()}catch(e){console.error('patch85 components:',e)}
+/*patch86-smith-parts*/
+try{(function(){
+ const CC=window.CraftComponents,CE=window.CraftEngine;
+ if(!CC||!CE||!CE.st||!CE.st.smith||typeof forgeCat==='undefined'){console.warn('patch86: prerequisites missing, skipped');return}
+ const METALS=[['copper','cbar',1,'Copper','#e0833f'],['iron','ibar',3,'Iron','#d6e0ec'],['silver','sbar',6,'Silver','#f2f6ff'],['gold','gbar',7,'Gold','#ffcc33'],['mithril','mbar',10,'Mithril','#7ad8ff']];
+ const KINDS=[['blade','Blade','sword',2],['pickhead','Pick Head','pick',2],['axehead','Axe Head','axe',2],['plate','Armor Plate','plate',3]];
+ const PARTS=[];
+ METALS.forEach(m=>KINDS.forEach(k=>{
+  const id=k[0]+'_'+m[0],v=Math.round(k[3]*((typeof VAL!=='undefined'&&VAL[m[1]])||20)*1.2);
+  const p={id:id,n:m[3]+' '+k[1],lvl:m[2],bar:m[1],nb:k[3]};
+  if(CC.reg({id:id,n:p.n,ic:k[2],col:m[4],skill:'smith',lvl:m[2],v:v}))PARTS.push(p)}));
+ CE.reg({key:'smparts',skill:'smith',view:'smith',verb:'Forged',missName:'Smithing',sfx:'forge',rowCls:'smelt-row',
+  hint:'Forge bars into parts: blades, pick heads, axe heads and armor plates. Assemble them into finished gear at the Crafter. Parts give XP when they are used there.',
+  active:()=>forgeCat==='parts',
+  head:()=>CE.st.smith.head(),
+  speed:()=>CE.st.smith.speed(),
+  recipes:()=>PARTS.map(p=>({id:p.id,name:p.n,lvl:p.lvl,coins:0,reqs:[[p.bar,p.nb]],sec:craftSec(p.lvl),xp:0,out:[[p.id,1]]}))});
+ /* add the "Parts" button next to Tools on every smith sub-screen (idempotent) */
+ const addParts=h=>{if(typeof h!=='string'||h.indexOf('data-i="parts"')>=0)return h;
+  return h.replace(/(<button[^>]*data-a="cat"[^>]*data-i="p"[^>]*>[^<]*<\/button>)/,'$1<button class="btn '+(forgeCat==='parts'?'':'alt')+'" data-a="cat" data-i="parts">Parts</button>')};
+ const _v=VIEWS.smith;VIEWS.smith=()=>addParts(_v());
+ window.__smithParts=PARTS;
+ })()}catch(e){console.error('patch86 smith parts:',e)}
 const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 
 /* ---------- 1. side notifications ---------- */
@@ -9664,6 +9733,7 @@ html body #sanctuary-scene.slaughter-mode,html body #sanctuary-scene.slaughter-m
     ['wood','axe','Wood'],
     ['fight','sword','Adventuring'],
     ['trade','wagon','Trading'],
+    ['craft','spr:hammer2','Crafter'],
     ['market','coin','Shop'],
     ['upg','charm','Skill Tree'],
     ['adv','spr:hero_face','Adventurer'],
@@ -9742,6 +9812,7 @@ html body #sanctuary-scene.slaughter-mode,html body #sanctuary-scene.slaughter-m
     ['wood','axe','Wood','wood'],
     ['fight','sword','Adventuring','combat'],
     ['trade','wagon','Trading','trade'],
+    ['craft','spr:hammer2','Crafter','craft'],
     ['market','coin','Shop',null],
     ['upg','charm','Skill Tree',null],
     ['adv','spr:hero_face','Adventurer',null],
@@ -9749,7 +9820,7 @@ html body #sanctuary-scene.slaughter-mode,html body #sanctuary-scene.slaughter-m
     ['pack','bag','Backpack',null]
   ];
   const xpGains={};/*xp-nav-fix2*/const _fl=document.createElement('style');_fl.textContent='.rpg-xp-flash{position:fixed;z-index:90;padding:2px 6px;border-radius:10px;background:#10251b;border:1px solid #64df9a;color:#9cffbd;font-size:12px;font-weight:900;white-space:nowrap;text-shadow:0 1px 3px #000;pointer-events:none;animation:rpgBottomXp 1.6s ease-out forwards}';document.head.appendChild(_fl);function flash(key,total){try{const btn=document.querySelector('#rpg-sk-bottom .rsk-it[data-sk="'+key+'"]');if(!btn)return;const r=btn.getBoundingClientRect();const old=document.getElementById('rpg-xp-flash-'+key);if(old)old.remove();const g=document.createElement('div');g.id='rpg-xp-flash-'+key;g.className='rpg-xp-flash';g.textContent='+'+total+' XP';g.style.left=(r.left+r.width/2)+'px';g.style.top=(r.top-6)+'px';document.body.appendChild(g);setTimeout(()=>g.remove(),1700);}catch(_){}}
-  const xpKeyMap={farm:'farm',fish:'fish',barn:'barn',mine:'mine',wood:'wood',combat:'fight',trade:'trade'};
+  const xpKeyMap={farm:'farm',fish:'fish',barn:'barn',mine:'mine',wood:'wood',combat:'fight',trade:'trade',craft:'craft'};
   let lastSnapshot='';
   function skillProgress(k){
     const x=Math.max(0,Number(S?.xp?.[k])||0);
