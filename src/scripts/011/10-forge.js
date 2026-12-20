@@ -1,7 +1,7 @@
 /* ---------- forge ---------- */
 let forgeSel=null,forgeHits=0,forgeCat='bar';
 const qEff=q=>Math.max(1,Math.ceil(q*(1-Math.min(.3,.004*L('smith'))-.07*S.up.tongs)));
-const stat=it=>it.c==='w'?'ATK '+it.atk+'  SPD '+(1/it.sp).toFixed(1)+'/s  CRIT '+it.cr+'%':it.c==='a'?'DEF '+it.def+'  Shield '+it.sh+'  HP +'+it.hp+(it.cr?'  CRIT +'+it.cr+'%':''):'Mining power '+it.pw;
+const stat=it=>it.c==='w'?'ATK '+it.atk+'  SPD '+(1/it.sp).toFixed(1)+'/s  CRIT '+it.cr+'%':it.c==='a'?'DEF '+it.def+'  Shield '+it.sh+'  HP +'+it.hp+(it.cr?'  CRIT +'+it.cr+'%':''):it.c==='x'?'DMG '+it.dm+'  SPD '+(1000/it.dl).toFixed(1)+'/s  SHARP '+it.sg+'%':'Mining power '+it.pw;
 /* have-vs-need display shared by every crafting station */
 const hvCls=(h,n)=>h>=n?'ok':'no';
 const reqText=(reqs,q,haveFn,nmFn)=>(reqs||[]).map(x=>{const n=Math.ceil(q?q(x[1]):x[1]),h=haveFn?haveFn(x[0]):inv(x[0]);return '<span class="rqt '+hvCls(h,n)+'">'+n+' '+(nmFn||nm)(x[0])+' <em>(have '+h+')</em></span>'}).join(', ');
@@ -29,7 +29,7 @@ const missMsg=(skillName,skillKey,needLv,reqs,coins,opt)=>{
   }catch(e){return 'You are missing materials or the required level.'}
 };
 const hasMats=it=>it.r.every(x=>inv(x[0])>=qEff(x[1]))&&S.coins>=it.g&&L('smith')>=it.l;
-const sc=it=>it.c==='w'?it.atk/it.sp:it.c==='a'?it.def*2+it.sh/2+it.hp/2+(it.cr||0)*2:it.pw*10;
+const sc=it=>it.c==='w'?it.atk/it.sp:it.c==='a'?it.def*2+it.sh/2+it.hp/2+(it.cr||0)*2:it.c==='x'?it.dm*10:it.pw*10;
 function anvilAct(){
   const it=IT.find(x=>x.id===forgeSel);
   if(!it){say('Choose something to forge from the list below.');SFX.err();return}

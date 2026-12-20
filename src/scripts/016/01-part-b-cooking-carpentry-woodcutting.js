@@ -225,8 +225,18 @@ P['wood:pine']=()=>P['spr:wood']().replace('/>',' style="filter:hue-rotate(70deg
 P['wood:ironwood']=()=>P['spr:wood']().replace('/>',' style="filter:grayscale(.85) brightness(.85)"/>');
 P['wood:elder']=()=>P['spr:wood']().replace('/>',' style="filter:hue-rotate(210deg) saturate(1.3)"/>');
 const GOODS=[
- {id:'plank',n:'Plank',ic:'spr:log',l:1,xp:4,v:5,out:2,r:[['oak',1]]},
- {id:'handle',n:'Tool Handle',ic:'spr:log',col:null,l:2,xp:5,v:8,out:2,r:[['birch',1]]},
+ {id:'plank',n:'Wooden Plank',ic:'spr:log',l:1,xp:4,v:5,out:1,r:[['oak',2]]},
+ {id:'plank_b',n:'Wooden Plank (Birch)',ic:'spr:log',l:1,xp:4,v:5,out:1,r:[['birch',1]],give:'plank'},
+ {id:'plank_hard',n:'Hardwood Plank',ic:'spr:log',l:6,xp:8,v:14,out:1,r:[['maple',2]]},
+ {id:'plank_hard_b',n:'Hardwood Plank (Pine)',ic:'spr:log',l:6,xp:8,v:14,out:1,r:[['pine',1]],give:'plank_hard'},
+ {id:'plank_heart',n:'Heartwood Plank',ic:'spr:log',l:11,xp:14,v:28,out:1,r:[['willow',2]]},
+ {id:'plank_heart_b',n:'Heartwood Plank (Cedar)',ic:'spr:log',l:11,xp:14,v:28,out:1,r:[['cedar',1]],give:'plank_heart'},
+ {id:'plank_iron',n:'Ironheart Plank',ic:'spr:log',l:16,xp:22,v:50,out:1,r:[['ironwood',2]]},
+ {id:'plank_iron_b',n:'Ironheart Plank (Redwood)',ic:'spr:log',l:16,xp:22,v:50,out:1,r:[['redwood',1]],give:'plank_iron'},
+ {id:'plank_elder',n:'Elderwood Plank',ic:'spr:log',l:21,xp:40,v:120,out:1,r:[['elder',5]]},
+ {id:'handle_hard',n:'Hardwood Handle',ic:'spr:log',l:6,xp:10,v:22,out:1,r:[['plank_hard',2]]},
+ {id:'handle_heart',n:'Heartwood Handle',ic:'spr:log',l:11,xp:18,v:45,out:1,r:[['plank_heart',2]]},
+ {id:'handle',n:'Wooden Handle',ic:'spr:log',col:null,l:1,xp:5,v:8,out:1,r:[['plank',2]]},
  {id:'fence',n:'Fence Section',ic:'spr:fence',l:3,xp:8,v:18,out:1,r:[['plank',2]]},
  {id:'gate',n:'Garden Gate',ic:'spr:gate',l:4,xp:11,v:34,out:1,r:[['plank',4]]},
  {id:'barrel',n:'Barrel',ic:'spr:barrel',l:5,xp:14,v:48,out:1,r:[['plank',4],['cbar',1]]},
@@ -235,18 +245,18 @@ const GOODS=[
  {id:'arrows',n:'Arrow Bundle',ic:'feather',l:3,xp:9,v:22,out:1,r:[['birch',1],['feather',3]]},
  {id:'cedarchest',n:'Cedar Chest',ic:'spr:moneybag',l:10,xp:34,v:170,out:1,r:[['cedar',4],['plank',6],['gbar',1]]}
 ];
-GOODS.forEach(g=>addMat(g.id,g.n,g.ic,g.col||null,g.v));
+GOODS.forEach(g=>{if(!g.give)addMat(g.id,g.n,g.ic,g.col||null,g.v)});
 const cLv=()=>Math.max(L('carp'),Math.floor(L('wood')/2));
 const needTxt=r=>r.map(([id,n])=>'<span class="'+(inv(id)>=n?'yes':'no')+'">'+n+' '+nm(id)+' <em>(have '+inv(id)+')</em></span>').join(' · ');
 VIEWS.carp=()=>{
   const gear=IT.filter(i=>i.x==='wood').map(i=>{const ok=cLv()>=i.l,has=i.r.every(x=>inv(x[0])>=x[1])&&S.coins>=i.g;return '<button class="v4r'+(ok?'':' dim')+'" data-v4="cmake" data-i="'+i.id+'">'+iIcon(i)+'<div><b>'+i.n+'</b> <small style="display:inline">('+i.k+') · own ×'+cnt(i.id)+'</small><small>'+stat(i)+'</small><small>'+(ok?needTxt(i.r)+' · <span class="'+(S.coins>=i.g?'yes':'no')+'">'+i.g+' coins <em>(have '+S.coins+')</em></span>':'Requires Carpentry '+i.l)+'</small></div></button>'}).join('');
-  const goods=GOODS.map(g=>{const ok=cLv()>=g.l;return '<button class="v4r'+(ok?'':' dim')+'" data-v4="cgood" data-i="'+g.id+'">'+icon(g.ic,g.col||null)+'<div><b>'+g.n+(g.out>1?' ×'+g.out:'')+'</b> <small style="display:inline">· own ×'+inv(g.id)+' · sells '+g.v+'</small><small>'+(ok?needTxt(g.r):'Requires Carpentry '+g.l)+'</small></div></button>'}).join('');
+  const goods=GOODS.map(g=>{const ok=cLv()>=g.l;return '<button class="v4r'+(ok?'':' dim')+'" data-v4="cgood" data-i="'+g.id+'">'+icon(g.ic,g.col||null)+'<div><b>'+g.n+(g.out>1?' ×'+g.out:'')+'</b> <small style="display:inline">· own ×'+inv(g.give||g.id)+' · sells '+g.v+'</small><small>'+(ok?needTxt(g.r):'Requires Carpentry '+g.l)+'</small></div></button>'}).join('');
   return skillBar('carp')+'<p class="h">Chop logs in the Wood tab, then craft planks, farm gear and class weapons here. Weapons that match your class give +15% damage.</p><div class="ttl">Workshop goods</div><div class="v4rl">'+goods+'</div><div class="ttl">Weapons</div><div class="v4rl">'+gear+'</div>';
 };
 function carpGood(id,btn){
   const g=GOODS.find(x=>x.id===id);if(!g)return;
   if(cLv()<g.l||!g.r.every(([a,n])=>inv(a)>=n)){say(missMsg('Carpentry',null,g.l,g.r,0,{lv:cLv()}));try{SFX.err()}catch(_){}return}
-  V4.timed(btn,650,()=>{g.r.forEach(([a,n])=>S.inv[a]=inv(a)-n);S.inv[g.id]=inv(g.id)+g.out;addXp('carp',g.xp);try{SFX.forge()}catch(_){}save();render()});
+  V4.timed(btn,650,()=>{g.r.forEach(([a,n])=>S.inv[a]=inv(a)-n);S.inv[g.give||g.id]=inv(g.give||g.id)+g.out;addXp('carp',g.xp);try{SFX.forge()}catch(_){}save();render()});
 }
 function carpMake(id,btn){
   const it=IT.find(x=>x.id===id);if(!it)return;

@@ -139,7 +139,7 @@ function carpGood(id,btn){
   if(S.jobs.carp){say('The workbench is busy. Wait or rush the current job.');try{SFX.err()}catch(_){}return}
   if(cLv()<g.l||!g.r.every(([a,n])=>inv(a)>=n)){say(missMsg('Carpentry',null,g.l,g.r,0,{lv:cLv()}));try{SFX.err()}catch(_){}return}
   g.r.forEach(([a,n])=>S.inv[a]=inv(a)-n);
-  startJob('carp',{k:'carp',t:'gd',id:g.id,n:g.n,out:g.out,xp:g.xp,dur:Math.max(4,Math.round((4+g.l*3)*spd('carp')))});
+  startJob('carp',{k:'carp',t:'gd',id:g.give||g.id,n:g.n,out:g.out,xp:g.xp,dur:Math.max(4,Math.round((4+g.l*3)*spd('carp')))});
 }
 function carpMake(id,btn){
   const it=IT.find(x=>x.id===id);if(!it)return;

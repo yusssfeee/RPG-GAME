@@ -129,7 +129,7 @@ const chip=(label,value,color)=>'<div class="st'+(label==='Special trait'?' wide
     if(it.cr)chips.push(chip('Critical chance','+'+it.cr+'%',colors.crit));
     if(it.passive)chips.push(chip('Special trait',it.passive,colors.special));
     desc='Armor · '+(it.allowed?'Class restricted':'General use');
-   }else if(it.c==='p'){chips.push(chip('Mining power','+'+it.pw,colors.special));desc='Mining tool'}
+   }else if(it.c==='x'){chips.push(chip('Axe damage','+'+it.dm,colors.special));chips.push(chip('Swing delay',it.dl+' ms',colors.special));chips.push(chip('Sharpness',it.sg+'%',colors.crit));desc='Woodcutting tool';try{(window.__w5PerkList?window.__w5PerkList(it.id):[]).forEach(function(p){chips.push(chip(p[0],p[1]+'%',colors.special))});desc+=(window.__w5PerkDesc?window.__w5PerkDesc(it.id):'')}catch(_){}}else if(it.c==='p'){chips.push(chip('Mining power','+'+it.pw,colors.special));desc='Mining tool'}
    const allowed=it.allowed?it.allowed.map(k=>CLS[k]?.n||k).join(', '):'All classes';
    equip={slot:it.c,classes:allowed,lvl:it.l||0,worn:!!(S.eq&&S.eq[it.c]===it.id),bad:!!(it.allowed&&S.cls&&!it.allowed.includes(S.cls))};
    if(it.v)price=earn(it.v,'smith');

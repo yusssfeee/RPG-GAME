@@ -4,7 +4,7 @@
   if(window.__RCH_V1)return;window.__RCH_V1=1;
   /* same slot layout and labels as the Adventurer screen */
   var ORDER=[null,'head',null,'amulet','a','offhand','gloves','legs','w','ring','boots','p'];
-  var META={head:['Head','\uD83E\uDE96'],amulet:['Amulet','\uD83D\uDCFF'],offhand:['Offhand','\uD83D\uDEE1\uFE0F'],gloves:['Gloves','\uD83E\uDDE4'],a:['Body','\uD83E\uDDBA'],w:['Weapon','\u2694\uFE0F'],legs:['Legs','\uD83D\uDC56'],ring:['Ring','\uD83D\uDC8D'],boots:['Boots','\uD83E\uDD7E'],p:['Tool','\u26CF\uFE0F']};
+  var META={head:['Head','\uD83E\uDE96'],amulet:['Amulet','\uD83D\uDCFF'],offhand:['Offhand','\uD83D\uDEE1\uFE0F'],gloves:['Gloves','\uD83E\uDDE4'],a:['Body','\uD83E\uDDBA'],w:['Weapon','\u2694\uFE0F'],legs:['Legs','\uD83D\uDC56'],ring:['Ring','\uD83D\uDC8D'],boots:['Boots','\uD83E\uDD7E'],p:['Tool','\u26CF\uFE0F'],x:['Axe','\uD83E\uDE93']};
   var last={};
   function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function safe(f,d){try{return f()}catch(e){return d}}

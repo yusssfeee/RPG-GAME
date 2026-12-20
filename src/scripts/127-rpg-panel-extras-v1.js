@@ -3,8 +3,8 @@
 (function(){
   if(window.__RPX_V1)return;window.__RPX_V1=1;
   var ORDER=[null,'head',null,'amulet','a','offhand','gloves','legs','w','ring','boots','p'];
-  var LABEL={head:'Head',amulet:'Amulet',offhand:'Offhand',gloves:'Gloves',a:'Body',w:'Weapon',legs:'Legs',ring:'Ring',boots:'Boots',p:'Tool'};
-  var ICON={head:'\uD83E\uDE96',amulet:'\uD83D\uDCFF',offhand:'\uD83D\uDEE1\uFE0F',gloves:'\uD83E\uDDE4',a:'\uD83E\uDDBA',w:'\u2694\uFE0F',legs:'\uD83D\uDC56',ring:'\uD83D\uDC8D',boots:'\uD83E\uDD7E',p:'\u26CF\uFE0F'};
+  var LABEL={head:'Head',amulet:'Amulet',offhand:'Offhand',gloves:'Gloves',a:'Body',w:'Weapon',legs:'Legs',ring:'Ring',boots:'Boots',p:'Tool',x:'Axe'};
+  var ICON={head:'\uD83E\uDE96',amulet:'\uD83D\uDCFF',offhand:'\uD83D\uDEE1\uFE0F',gloves:'\uD83E\uDDE4',a:'\uD83E\uDDBA',w:'\u2694\uFE0F',legs:'\uD83D\uDC56',ring:'\uD83D\uDC8D',boots:'\uD83E\uDD7E',p:'\u26CF\uFE0F',x:'\uD83E\uDE93'};
   /* same class/weapon rules as the Adventurer screen (093-rpg-item-tooltip-fix-v2) */
   var CW={
     warrior:['sword','axe','great','hammer','spear','katana','club','shield'],
@@ -36,7 +36,7 @@
     var cn=safe(function(){return CLS[S.cls].n},safe(function(){return S.cls},''));
     var h='<div class="rx-h"><b>'+(ICON[slot]||'')+' '+esc(LABEL[slot]||slot)+' slot</b><button type="button" class="rx-x" aria-label="Close">\u2715</button></div>';
     if(only&&cn)h+='<div class="rx-sub">Showing gear a '+esc(cn)+' can wear</div>';
-    if(eq&&['w','a','p'].indexOf(slot)<0)h+='<button type="button" class="rx-un">Unequip current</button>';
+    if(eq&&['w','a','p','x'].indexOf(slot)<0)h+='<button type="button" class="rx-un">Unequip current</button>';
     if(!list.length){
       h+='<p class="rx-none">'+(only?'You own no gear for this slot that your class can wear.':'No owned gear for this slot yet. Craft gear in Blacksmith or loot it from monsters!')+'</p>';
     }else{
@@ -381,8 +381,8 @@
     document.head.appendChild(st4);
 
     /*s20: Adventurer screen - body figure, equipment slots around it, equipment bag with details*/
-    var ASL={w:'Weapon',a:'Body',p:'Tool',head:'Head',amulet:'Amulet',offhand:'Off-hand',gloves:'Gloves',legs:'Legs',ring:'Ring',boots:'Boots'};
-    var ALEFT=['w','a','gloves','legs','p'],ARIGHT=['head','amulet','offhand','ring','boots'],AKEEP={w:1,a:1,p:1};
+    var ASL={w:'Weapon',a:'Body',p:'Tool',x:'Axe',head:'Head',amulet:'Amulet',offhand:'Off-hand',gloves:'Gloves',legs:'Legs',ring:'Ring',boots:'Boots'};
+    var ALEFT=['w','a','gloves','legs','p'],ARIGHT=['head','amulet','offhand','ring','boots'],AKEEP={w:1,a:1,p:1,x:1};
     var ACC={warrior:'#e0724f',tank:'#5b8def',archer:'#5fbf7a',mage:'#a77bf0',rogue:'#e0b341',healer:'#f0d878'};
     var ASORT=[['time','Pickup order'],['new','Newest first'],['alpha','A\u2013Z'],['zeta','Z\u2013A'],['slot','Slot'],['rarity','Rarity'],['value','Value']];
     var AORDER=['w','a','p','head','amulet','offhand','gloves','legs','ring','boots'];
@@ -399,9 +399,9 @@
       if(how==='new')ord.reverse();
       else if(how==='alpha')ord.sort(function(a,b){return nm_(a).localeCompare(nm_(b))});
       else if(how==='zeta')ord.sort(function(a,b){return nm_(b).localeCompare(nm_(a))});
-      else if(how==='slot')ord.sort(function(a,b){return AORDER.indexOf(gearOf(a).c)-AORDER.indexOf(gearOf(b).c)});
+      else if(how==='slot'){var so=function(id){var c=gearOf(id).c;return AORDER.indexOf(c==='x'?'p':c)*2+(c==='x'?1:0)};ord.sort(function(a,b){return so(a)-so(b)})}
       else if(how==='rarity')ord.sort(function(a,b){return rval(b)-rval(a)});
-      else if(how==='value')ord.sort(function(a,b){return (gearOf(b).v||0)-(gearOf(a).v||0)});var w22=function(id){return eqId(gearOf(id).c)===id?0:1};if(how==='slot')ord.sort(function(a,b){return AORDER.indexOf(gearOf(a).c)-AORDER.indexOf(gearOf(b).c)||w22(a)-w22(b)});else ord=ord.filter(function(id){return w22(id)===0}).concat(ord.filter(function(id){return w22(id)===1}));
+      else if(how==='value')ord.sort(function(a,b){return (gearOf(b).v||0)-(gearOf(a).v||0)});var w22=function(id){return eqId(gearOf(id).c)===id?0:1};if(how==='slot')ord.sort(function(a,b){return so(a)-so(b)||w22(a)-w22(b)});else ord=ord.filter(function(id){return w22(id)===0}).concat(ord.filter(function(id){return w22(id)===1}));
       return ord;
     }
     window.__advBodySvg=function(){return bodySvg()};function bodySvg(){
@@ -432,7 +432,7 @@
     function slotCell(k){
       var id=eqId(k),it=id?gearOf(id):null,col=it?rcol(it.id):'#3c5166';
       var ico=it?safe(function(){return iIcon(it)},''):'<span class="adv-ph">'+window.__slotIcon(k)+'</span>';
-      return '<button type="button" class="req-slot adv-slot'+(it?'':' empty')+(ast.tab===k?' sel':'')+'" data-slot="'+k+'" data-aslot="'+k+'" style="--rc:'+col+'"><span class="ico">'+ico+'</span><small>'+ASL[k]+'</small></button>';
+      return '<button type="button" class="req-slot adv-slot'+(it?'':' empty')+(ast.tab===(k==='x'?'p':k)?' sel':'')+'" '+(k==='x'?'':'data-slot="'+k+'" ')+'data-aslot="'+k+'" style="--rc:'+col+'"><span class="ico">'+ico+'</span><small>'+ASL[k]+'</small></button>';
     }
     function advCmp(it){
       if(eqId(it.c)===it.id)return '';
@@ -454,7 +454,7 @@
       var ids=ownedGear();
       if(ast.id&&ids.indexOf(ast.id)<0&&eqId(gearOf(ast.id)&&gearOf(ast.id).c)!==ast.id)ast.id=null;
       if(!ast.id)ast.id=eqId('w');
-      var shown=ast.tab==='all'?ids:ids.filter(function(id){return gearOf(id).c===ast.tab});
+      var shown=ast.tab==='all'?ids:ids.filter(function(id){var c=gearOf(id).c;return c===ast.tab||(ast.tab==='p'&&c==='x')});
       var cells=shown.map(function(id){
         var it=gearOf(id),worn=eqId(it.c)===id,n=cnt(id);
         return '<button type="button" class="sq gq'+(ast.id===id?' on':'')+'" data-a="info" data-gear="1" data-i="'+id+'" aria-label="'+esc(it.n)+'" style="border-color:'+rcol(id)+'">'+safe(function(){return iIcon(it)},'')+'<span class="cnt">'+(worn?'E'+(n>1?' '+n:''):n)+'</span>'+(window.__reqMarks?window.__reqMarks(id):'')+'</button>';
@@ -466,7 +466,7 @@
         .map(function(r){return '<div class="adv-st"><i class="ic">'+window.__statIcon(r[0])+'</i><span>'+r[0]+'</span><b>'+r[1]+'</b></div>'}).join('');
       pane.innerHTML='<div class="adv2">'
        +'<div class="panel adv-left"><div class="adv-ban"><b>'+esc(cn)+'</b><span>Combat Lv '+safe(function(){return L('combat')},1)+'</span></div>'
-       +'<div class="adv-stage"><div class="adv-col">'+ALEFT.map(slotCell).join('')+'</div><div class="adv-body">'+bodySvg()+'</div><div class="adv-col">'+ARIGHT.map(slotCell).join('')+'</div></div>'
+       +'<div class="adv-stage"><div class="adv-col">'+ALEFT.map(slotCell).join('')+'</div><div class="adv-body">'+bodySvg()+slotCell('x')+'</div><div class="adv-col">'+ARIGHT.map(slotCell).join('')+'</div></div>'
        +'<div class="adv-sts">'+sts+'</div></div>'
        +'<div class="panel adv-right"><div class="adv-bh"><h3>Equipment bag</h3><label class="bagsort"><span>Sort</span><select data-advsort="1">'+ASORT.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===(S.gearSort||'time')?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select></label></div>'
        +'<div class="gtabs">'+tabs+'</div><div class="ggrid">'+cells.join('')+'</div>'
@@ -486,7 +486,7 @@
       var t=e.target;if(!t||!t.closest||typeof S==='undefined'||S.tab!=='adv'||!document.querySelector('#pane .adv2'))return;
       var gr=document.querySelector('#pane .ggrid');if(gr)ast.scroll=gr.scrollTop;
       var g=t.closest('#pane .gq');if(g){e.stopImmediatePropagation();e.preventDefault();var nid=g.getAttribute('data-i'),now=Date.now(),lc=window.__x22;if(lc&&lc.id===nid&&now-lc.t<500){window.__x22=null;var it22=gearOf(nid);if(it22&&eqId(it22.c)!==nid){ast.id=nid;advAct('equip');return}}window.__x22={id:nid,t:now};ast.id=nid;render();return}
-      var sl=t.closest('#pane [data-aslot]');if(sl){e.stopImmediatePropagation();e.preventDefault();var k=sl.getAttribute('data-aslot');ast.tab=ast.tab===k?'all':k;ast.id=eqId(k)||ast.id;ast.scroll=0;render();return}
+      var sl=t.closest('#pane [data-aslot]');if(sl){e.stopImmediatePropagation();e.preventDefault();var k=sl.getAttribute('data-aslot');/*rsk-axe-fix-v70*/var tk=(k==='x'?'p':k);ast.tab=ast.tab===tk?'all':tk;ast.id=eqId(k)||ast.id;ast.scroll=0;render();return}
       var tb=t.closest('#pane [data-advtab]');if(tb){e.stopImmediatePropagation();ast.tab=tb.getAttribute('data-advtab');ast.scroll=0;render();return}
       var bt=t.closest('#pane [data-adv]');if(bt){e.stopImmediatePropagation();e.preventDefault();advAct(bt.getAttribute('data-adv'))}
     },true);

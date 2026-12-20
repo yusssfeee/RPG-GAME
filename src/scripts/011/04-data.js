@@ -47,6 +47,7 @@ Object.assign(MATS,{meat:{n:'Meat',ic:'meat',col:'#b75c4e',v:12},chicken_meat:{n
 const W=(id,n,a,col,atk,sp,cr,l,g,r)=>({id,c:'w',n,a,col,atk,sp,cr,l,g,r});
 const A=(id,n,a,col,def,sh,hp,l,g,r,cr)=>({id,c:'a',n,a,col,def,sh,hp,l,g,r,cr:cr||0});
 const K=(id,n,col,pw,l,g,r)=>({id,c:'p',n,a:'pick',col,pw,l,g,r});
+const X=(id,n,col,dm,dl,sg,l,g,r)=>({id,c:'x',n,a:'axe',col,dm,dl,sg,l,g,r});
 const IT=[
  W('w_rusty','Rusty Sword','sword',0,3,1,5),
  W('w_dagger','Dagger','dagger',1,4,.55,14,1,10,[['copper',4]]),
@@ -76,11 +77,17 @@ const IT=[
  A('a_mithril','Mithril Armor','plate',5,30,60,40,10,520,[['mithril',12],['core',2]]),
  A('a_dragon','Dragon Scale Armor','plate',6,40,80,60,13,1000,[['scale',12],['horn',4],['mithril',4]]),
  K('p_stone','Stone Pick',0,1),
- K('p_copper','Copper Pick',1,1.5,1,10,[['copper',5]]),
- K('p_iron','Iron Pick',2,2,3,40,[['iron',7]]),
- K('p_silver','Silver Pick',4,2.5,6,100,[['silver',8]]),
- K('p_gold','Gold Pick',3,3,7,120,[['gold',10]]),
- K('p_mithril','Mithril Pick',5,3.5,10,400,[['mithril',10],['core',1]])
+ K('p_copper','Copper Pick',1,1.5,1,10,[['copper',5],['handle',1]]),
+ K('p_iron','Iron Pick',2,2,3,40,[['iron',7],['handle',1]]),
+ K('p_silver','Silver Pick',4,2.5,6,100,[['silver',8],['handle_hard',1]]),
+ K('p_gold','Gold Pick',3,3,7,120,[['gold',10],['handle_hard',1]]),
+ K('p_mithril','Mithril Pick',5,3.5,10,400,[['mithril',10],['core',1],['handle_heart',1]]),
+ X('x_stone','Stone Axe',0,1,700,0),
+ X('x_copper','Copper Axe',1,1.5,600,4,1,12,[['copper',6],['plank',3],['handle',1]]),
+ X('x_iron','Iron Axe',2,2.3,520,8,3,48,[['iron',8],['plank',4],['handle',1]]),
+ X('x_silver','Silver Axe',4,3.4,450,12,6,120,[['silver',10],['plank',6],['handle_hard',1]]),
+ X('x_gold','Gold Axe',3,5,390,16,7,150,[['gold',12],['plank',8],['handle_hard',1]]),
+ X('x_mithril','Mithril Axe',5,7.2,330,20,10,480,[['mithril',12],['core',1],['plank',10],['handle_heart',1]])
 ];
 [['w_oakbow','Oak Bow','bow',8,11,.75,14,2,25,[['oak',6],['silk',2]],'archer'],['w_pinebow','Pine Longbow','bow',8,22,.8,18,5,70,[['pine',8],['feather',4]],'archer'],['w_elderbow','Elder Warbow','bow',9,40,.75,24,12,200,[['elder',10],['scale',2]],'archer'],
 ['w_oakstaff','Oak Staff','spear',8,10,1,8,2,25,[['oak',5],['wisp',2]],'mage'],['w_birchstaff','Birch Stave','spear',4,18,.95,10,4,60,[['birch',6],['core',1]],'mage'],['w_elderstaff','Elder Staff','spear',9,42,.9,12,12,220,[['elder',10],['core',3]],'mage'],
@@ -215,7 +222,7 @@ UPG[6][1].push(U('fury','Ember|Blaze|Inferno','sword','+6% damage',90,6,'#ff9a3d
 UPG[3][1].push(U('gemeye','Loupe|Prism|Third Eye','core','+0.5% arcane gem chance, fewer ambushes',110,6,'#b36bff'));
 UPG.splice(8,0,['Woodcutting',[U('axeup','Hatchet|Felling Axe|Giant Axe','axe','Trees fall 8% faster',45,6,'#c9d6e4'),U('sawup','Hand Saw|Bow Saw|Sawmill','hammer','+6% bonus logs per star',60,6,'#b8803f')]]);
 const N=12,START=6;
-let S={coins:10,sel:0,fsel:0,asel:0,plots:[],barn:Array(12).fill(null),xp:Object.fromEntries(SK.map(k=>[k,0])),inv:{},items:{w_rusty:1,a_cloth:1,p_stone:1},eq:{w:'w_rusty',a:'a_cloth',p:'p_stone'},up:Object.fromEntries(UPG.flatMap(g=>g[1].map(u=>[u.k,0]))),buff:{},hp:30,sh:0,tab:'farm',mute:false,kills:0,dg:null,clears:{},trade:{at:'green',to:null,from:null,t0:0,dur:0,pr:null},cost:{},region:'meadow',story:{kills:0,bosses:0,harvests:0,quests:{},points:0,skills:{power:0,ward:0,focus:0,fortune:0},relics:[]}};
+let S={coins:10,sel:0,fsel:0,asel:0,plots:[],barn:Array(12).fill(null),xp:Object.fromEntries(SK.map(k=>[k,0])),inv:{},items:{w_rusty:1,a_cloth:1,p_stone:1,x_stone:1},eq:{w:'w_rusty',a:'a_cloth',p:'p_stone',x:'x_stone'},up:Object.fromEntries(UPG.flatMap(g=>g[1].map(u=>[u.k,0]))),buff:{},hp:30,sh:0,tab:'farm',mute:false,kills:0,dg:null,clears:{},trade:{at:'green',to:null,from:null,t0:0,dur:0,pr:null},cost:{},region:'meadow',story:{kills:0,bosses:0,harvests:0,quests:{},points:0,skills:{power:0,ward:0,focus:0,fortune:0},relics:[]}};
 const S_DEFAULTS=JSON.parse(JSON.stringify(S));
 // Independent campaign slots. Slot 1 also imports the previous single-save format.
 const SAVE_SLOT_COUNT=5;
@@ -287,8 +294,8 @@ function sanctuaryFavoriteFood(animal){
 }
 /* Building the first barn: materials, coins and a Farming level. Checked as a whole before anything is spent. */
 /* Barn build requirements: 800 coins, Farming level 5, 200 oak (the tests set their own numbers). */
-const SANCTUARY_BUILD={coins:800,farmLevel:5,wood:{oak:200}};
-function sanctuaryBuildStatus(){const b=SANCTUARY_BUILD,rows=[{id:'farm',label:'Farming level',have:L('farm'),need:b.farmLevel,hint:'Grow and harvest crops in the Farm tab'},{id:'coins',label:'Coins',have:S.coins,need:b.coins,hint:'Sell your goods in the Trade or Shop tab'}].concat(Object.keys(b.wood).map(id=>({id,label:(MATS[id]&&MATS[id].n)||id,have:inv(id),need:b.wood[id],hint:'Chop trees in the Wood tab'})));return{built:!!migrateSanctuaries(S).built,ok:rows.every(r=>r.have>=r.need),rows}}
+const SANCTUARY_BUILD={coins:800,farmLevel:5,wood:{plank:250}};
+function sanctuaryBuildStatus(){const b=SANCTUARY_BUILD,rows=[{id:'farm',label:'Farming level',have:L('farm'),need:b.farmLevel,hint:'Grow and harvest crops in the Farm tab'},{id:'coins',label:'Coins',have:S.coins,need:b.coins,hint:'Sell your goods in the Trade or Shop tab'}].concat(Object.keys(b.wood).map(id=>({id,label:(MATS[id]&&MATS[id].n)||id,have:inv(id),need:b.wood[id],hint:id==='plank'?'Craft planks at the Carpentry bench (2 Oak logs or 1 Birch log = 1 Wooden Plank)':'Chop trees in the Wood tab'})));return{built:!!migrateSanctuaries(S).built,ok:rows.every(r=>r.have>=r.need),rows}}
 function sanctuaryAnimal(animal,slot){return {...animal,slot:Number.isInteger(animal.slot)?animal.slot:slot}}
 const LEGACY_ANI_IDS=['chicken','sheep','bee','cow','duck','rabbit','goat','pig','llama','moon_fox','wisp_deer','prism_drake','star_owl','phoenix','ember_ram'];
 function migrateSanctuaries(state){
@@ -389,7 +396,7 @@ const L=k=>lvl(S.xp[k]);
 const inv=k=>S.inv[k]||0;
 const cnt=id=>S.items[id]||0;
 const on=k=>(S.buff[k]||0)>Date.now();
-const item=k=>IT.find(i=>i.id===S.eq[k])||IT.find(i=>i.id==={w:'w_rusty',a:'a_cloth',p:'p_stone'}[k]);
+const item=k=>IT.find(i=>i.id===S.eq[k])||IT.find(i=>i.id==={w:'w_rusty',a:'a_cloth',p:'p_stone',x:'x_stone'}[k]);
 const CAB={mul:()=>1,add:()=>0,out:d=>d,fdef:()=>1,match:c=>!!(c.k&&(item('w').k||'')===c.k),dodge:()=>false,inc:d=>d,hurt(){},hit(){},tick(){},reset(){},kill(){},use:()=>false,btn:()=>'',lines:()=>[]};
 const EXTRA_SLOTS=['head','legs','boots','gloves','offhand','ring','amulet'];
 const eqBonus=p=>EXTRA_SLOTS.reduce((t,k)=>{const it=S.eq&&S.eq[k]?IT.find(i=>i.id===S.eq[k]):null;return t+(it&&it[p]?it[p]:0)},0);

@@ -609,9 +609,10 @@
     legs:{label:'Legs',ico:'👖'},
     ring:{label:'Ring',ico:'💍'},
     boots:{label:'Boots',ico:'🥾'},
+    x:{label:'Axe',ico:'🪓'},
     p:{label:'Tool',ico:'⛏️'}
   };
-  const GRID_ORDER=[null,'head',null,'amulet','a','offhand','gloves','legs','w','ring','boots','p'];
+  const GRID_ORDER=[null,'head',null,'amulet','a','offhand','gloves','legs','w','ring','boots','p'];/*rsk-axe-slot-v64*//*rsk-axe-bag-v65*/
 
   function openSlotPicker(slot){
     const meta=SLOT_META[slot]||{label:slot,ico:'📦'};
@@ -619,7 +620,7 @@
     const owned=IT.filter(i=>i.c===slot&&(S.items&&S.items[i.id]>0||eqId===i.id));
     eqModal.className='';
     let html='<div class="req-mcard"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b>'+meta.ico+' '+meta.label+' Slot</b><button type="button" id="req-close" style="background:#263442;color:#fff;border:none;border-radius:6px;padding:4px 9px;cursor:pointer">✕</button></div>';
-    if(eqId&&!['w','a','p'].includes(slot)){
+    if(eqId&&!['w','a','p','x'].includes(slot)){
       html+='<button type="button" id="req-unequip" style="width:100%;padding:7px;border-radius:7px;border:1px solid #c76;background:#3a1d1d;color:#ffd0d0;font-weight:700;cursor:pointer;margin-bottom:6px">Unequip Current</button>';
     }
     if(!owned.length){

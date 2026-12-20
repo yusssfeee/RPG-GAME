@@ -8,3 +8,7 @@ Project X - *v18.HTML
 *.bak-*
 *.bak-*
 *.bak-step*
+
+*.bak*
+
+*.bak*

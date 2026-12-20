@@ -271,7 +271,7 @@ stc.textContent=`
 `;
 document.head.appendChild(stc);
 VIEWS.adv=()=>{
-  const c=CLS[S.cls],eq=[['w','Weapon'],['a','Armor'],['p','Tool']].map(([k,l])=>{const it=item(k);return '<div class="v4es"><i>'+l+'</i>'+iIcon(it)+'<b>'+it.n+'</b><small>'+stat(it)+'</small></div>'}).join('');
+  const c=CLS[S.cls],eq=[['w','Weapon'],['a','Armor'],['p','Tool'],['x','Axe']].map(([k,l])=>{const it=item(k);return '<div class="v4es"><i>'+l+'</i>'+iIcon(it)+'<b>'+it.n+'</b><small>'+stat(it)+'</small></div>'}).join('');
   const st=[['ATK',atkPow().toFixed(1)],['Speed',(1/wInt()).toFixed(1)+'/s'],['Crit',critCh().toFixed(1)+'%'],['Crit dmg','x'+pc(critMul())],['Defense',defn().toFixed(1)],['HP',maxHp()],['Shield',maxSh()],['Kills',S.kills]].map(a=>'<div class="slot"><span>'+a[0]+'</span><b>'+a[1]+'</b></div>').join('');
   const extra=[['wood','Chops '+(1+Math.floor(L('wood')/8))+' damage per swing, '+pc(6*S.up.sawup)+'% bonus logs'],['carp','Better carpentry unlocks bows, staves and fine furniture'],['cook','Dishes heal more at higher levels']];
   const perk=perks().concat(extra).map(p=>'<div class="col" style="gap:2px">'+skillBar(p[0])+'<p class="h" style="margin:0 0 6px">'+p[1]+'</p></div>').join('');
