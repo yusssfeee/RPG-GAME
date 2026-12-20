@@ -28,7 +28,7 @@ const VIEWS={
   const chips='<div class="btns">'+cats.map(c=>'<button class="btn '+(c[0]===forgeCat?'':'alt')+'" data-a="cat" data-i="'+c[0]+'">'+c[1]+'</button>').join('')+'</div>';
   const sel=IT.find(x=>x.id===forgeSel&&x.r);
   const tip=sel?'<div class="tip">Forging '+sel.n+'</div><div class="tip">'+need(sel)+'</div><div class="tip">'+'●'.repeat(forgeHits)+'○'.repeat(hitsNeed(L('smith'))-forgeHits)+'  Tap the anvil to hammer</div>':'<div class="tip">Choose an item below, then tap the anvil</div>';
-  const list=IT.filter(i=>(i.c===forgeCat||(forgeCat==='p'&&i.c==='x'))&&i.r&&!i.x).map(i=>'<button class="rec'+(sel&&sel.id===i.id?' on':'')+(L('smith')>=i.l?'':' dim')+'" data-a="rec" data-i="'+i.id+'">'+iIcon(i)+'<div><b>'+i.n+'</b><small>'+stat(i)+'</small><small>'+needHtml(i)+'</small></div><span class="tag">'+ownTag(cnt(i.id))+'</span></button>').join('');
+  const list=IT.filter(i=>(i.c===forgeCat||(forgeCat==='p'&&i.c==='x'))&&i.r&&!i.x).map(i=>'<button class="rec'+(sel&&sel.id===i.id?' on':'')+(L('smith')>=i.l?'':' dim')+'" data-a="rec" data-i="'+i.id+'">'+iIcon(i)+'<div><b>'+i.n+'</b><small>'+stat(i)+'</small><small>Smithing '+i.l+' '+w6Ings(i.r,qEff,i.g)+'</small></div><span class="tag">'+ownTag(cnt(i.id))+'</span></button>').join('');
   return skillBar('smith')+stage('s-forge','anvil','forge',icon('anvil',0,'art'),'pop',tip)+chips+'<div class="col">'+list+'</div><p class="h">You can craft the same item again and again. Spare copies go to your Pack, where you can sell them.</p>';
  },
  alch(){
@@ -66,7 +66,7 @@ Object.assign(VIEWS,{
  alch(){
   const sel=ALLR.find(p=>p.id===brewSel),fmt=p=>reqText(p.r);
   const tip=sel?'<div class="tip">Brewing '+sel.n+'</div><div class="tip">'+fmt(sel)+'</div><div class="tip">'+'●'.repeat(brewHits)+'○'.repeat(hitsNeed(L('alch'))-brewHits)+'  Tap the cauldron to stir</div>':'<div class="tip">Choose a recipe below, then tap the cauldron</div>';
-  const row=p=>'<div class="rowd"><button class="rec'+(brewSel===p.id?' on':'')+(L('alch')>=p.l?'':' dim')+'" data-a="bsel" data-i="'+p.id+'">'+gIcon(p.id)+'<div><b>'+p.n+'</b><small>'+p.d+'</small><small>Alchemy '+p.l+': '+fmt(p)+'</small></div><span class="tag">'+ownTag(inv(p.id))+'</span></button>'+((p.heal||p.sh||p.buff)&&inv(p.id)?'<button class="btn alt" data-a="drink" data-i="'+p.id+'">Drink</button>':'')+'</div>';
+  const row=p=>'<div class="rowd"><button class="rec'+(brewSel===p.id?' on':'')+(L('alch')>=p.l?'':' dim')+'" data-a="bsel" data-i="'+p.id+'">'+gIcon(p.id)+'<div><b>'+p.n+'</b><small>'+p.d+'</small><small>Alchemy '+p.l+' '+w6Ings(p.r)+'</small></div><span class="tag">'+ownTag(inv(p.id))+'</span></button>'+((p.heal||p.sh||p.buff)&&inv(p.id)?'<button class="btn alt" data-a="drink" data-i="'+p.id+'">Drink</button>':'')+'</div>';
   return skillBar('alch')+'<p class="h">'+buffText()+'</p>'+stage('s-forge','cauldron','brew',icon('cauldron',0,'art'),'pop',tip)+'<div class="ttl">Potions</div><div class="col">'+POTS.map(row).join('')+'</div><div class="ttl">Fertilizers</div><p class="h">Spend them when planting in the Farm tab. Animals make manure, the base ingredient.</p><div class="col">'+FERTS.filter(f=>f.r).map(row).join('')+'</div>';
  },
  market(){

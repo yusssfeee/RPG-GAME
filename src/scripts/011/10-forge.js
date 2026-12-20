@@ -7,6 +7,20 @@ const hvCls=(h,n)=>h>=n?'ok':'no';
 const reqText=(reqs,q,haveFn,nmFn)=>(reqs||[]).map(x=>{const n=Math.ceil(q?q(x[1]):x[1]),h=haveFn?haveFn(x[0]):inv(x[0]);return '<span class="rqt '+hvCls(h,n)+'">'+n+' '+(nmFn||nm)(x[0])+' <em>(have '+h+')</em></span>'}).join(', ');
 const coinText=g=>'<span class="rqt '+hvCls(S.coins,g)+'">'+g+' coins <em>(have '+S.coins+')</em></span>';
 const need=it=>'Smithing '+it.l+', '+reqText(it.r,qEff)+', '+coinText(it.g);
+/*rsk-recipe-ui-v72*/
+function w6Ings(reqs,q,coins){
+  const chip=function(ic,h,n,name,extra){const ok=h>=n;return '<span class="cook-ing '+(ok?'yes':'no')+'">'+ic+'<em>'+h+'/'+n+'</em><span class="cook-tip"><b>'+name+'</b><small>Have '+h+' \u00b7 Need '+n+(extra||'')+'</small></span></span>'};
+  let h=(reqs||[]).map(function(x){const n=Math.ceil(q?q(x[1]):x[1]);let ic='';try{ic=gIcon(x[0])}catch(_){}return chip(ic,inv(x[0]),n,nm(x[0]))}).join('');
+  if(coins!=null&&coins>0)h+=chip(icon('coin'),S.coins,coins,'Coins');
+  return '<span class="cook-ings">'+h+'</span>';
+}
+window.w6Ings=w6Ings;
+(function(){
+  if(document.getElementById('w6-recipe-css'))return;
+  const st=document.createElement('style');st.id='w6-recipe-css';
+  st.textContent='.cook-ings .ic,.cook-ings svg,.cook-ings img{width:20px;height:20px;margin:0;flex:none}.cook-ing em{font-style:normal;font-size:11px}.cook-ing.yes em{color:#8ff0b0}.cook-ing.no em{color:#ff8a7a}.cook-ing .cook-tip{z-index:60}';
+  document.head.appendChild(st);
+})();
 const needHtml=it=>'<span class="reqs">'+it.r.map(x=>{const n=qEff(x[1]),h=inv(x[0]);return '<span class="rq '+hvCls(h,n)+'" title="'+nm(x[0])+': have '+h+', need '+n+'">'+gIcon(x[0])+'<b>'+h+'/'+n+'</b></span>'}).join('')+'<span class="rq '+hvCls(S.coins,it.g)+'" title="Coins: have '+S.coins+', need '+it.g+'">'+icon('coin')+'<b>'+S.coins+'/'+it.g+'</b></span></span>';
 const craftMiss=(label,reqs,coins)=>{
   const miss=[];

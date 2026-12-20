@@ -1,0 +1,133 @@
+# Patch 79 - Generic crafting engine.
+# Replaces the smelter-only block (patches 73-78) with window.CraftEngine, which any crafting station can
+# register with via CraftEngine.reg({...}). The smelter is registered as the first station and must look and
+# behave exactly like after patch 78.  Apply on top of patch 78.
+# Run from the repository root:  python tools\patches\patch79.py
+import os, sys, shutil
+
+P = 'Project X.html'
+MARK = '/* p79 */'
+START = '/* ---------- patch 73: smelter progress bar'
+INPUT_END = "S.cq.smithC=Math.min(v,99999);rr()});"
+
+NEW = r'''/* ---------- patch 79: generic crafting engine (CraftEngine) ---------- */
+(()=>{
+const QS=[1,5,10,50,100,'max'],STK=.005,STKMAX=.35,CAP=99999;
+const CE=window.CraftEngine=window.CraftEngine||{st:{}};
+const cq=()=>S.cq||(S.cq={}),cjs=()=>S.cj||(S.cj={});
+const job=k=>{if(k==='smith'&&S.smJob){cjs().smith=S.smJob;delete S.smJob}return cjs()[k]||null};
+const setJob=(k,j)=>{if(j)cjs()[k]=j;else delete cjs()[k]};
+const mi=k=>QS[cq()[k]]!=null?cq()[k]:0;
+const cust=k=>(cq()[k+'C']|0);
+const fmtNum=v=>{v=Math.floor(+v||0);const a=Math.abs(v);if(a<1000)return ''+v;const u=[[1e9,'B'],[1e6,'M'],[1e3,'K']];for(const [d,sf] of u)if(a>=d){let x=v/d;x=x>=100?Math.floor(x):Math.floor(x*10)/10;return (x%1?x.toFixed(1):''+x)+sf}return ''+v};
+const fmtT=s=>{s=Math.ceil(Math.max(0,s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const leftSec=j=>Math.max(0,(j.t0+j.dur*1000-Date.now())/1000);
+const lbl=j=>fmtT(leftSec(j))+(j.left>1?' \u00b7 '+j.left+' left':'');
+CE.fmt=fmtNum;
+const rec=(c,id)=>c.recipes().find(x=>x.id===id);
+const speed=c=>{try{return c.speed?c.speed():1}catch(_){return 1}};
+const pieceSec=(c,r,k)=>Math.max(1,r.sec*speed(c)*(1-Math.min(STKMAX,STK*k)));
+const lvl=c=>L(c.skill);
+const canMake=(c,r)=>lvl(c)>=r.lvl&&S.coins>=r.coins&&r.reqs.every(x=>inv(x[0])>=x[1]);
+const maxN=(c,r)=>{if(lvl(c)<r.lvl)return 0;let n=1e9;r.reqs.forEach(x=>{n=Math.min(n,Math.floor(inv(x[0])/x[1]))});if(r.coins>0)n=Math.min(n,Math.floor(S.coins/r.coins));return n>=1e9?100:Math.max(0,n)};
+const pend=(c,r)=>{const j=job(c.key);return j&&j.id===r.id?Math.max(0,j.left-(j.on?1:0)):0};
+const avail=(c,r)=>Math.max(0,maxN(c,r)-pend(c,r));
+const eq=(c,r)=>{const u=cust(c.key);if(u>0)return u;const q=QS[mi(c.key)];return q==='max'?Math.max(1,avail(c,r)):q};
+const rr=()=>{const a=document.activeElement,id=a&&a.id&&a.id.indexOf('cftqty-')===0?a.id:'',v=id?a.value:'',ss=id?a.selectionStart:0;render();if(id){const i=document.getElementById(id);if(i){i.value=v;i.focus();try{i.setSelectionRange(ss,ss)}catch(_){}}}};
+const chips=(c,r)=>{const n=eq(c,r),pd=pend(c,r);
+ const rq=(ic,h,d,t)=>{const nd=d*n;return '<span class="rq '+hvCls(h,nd)+'" title="'+t+': have '+h+', need '+nd+' (\u00d7'+n+')">'+ic+'<b>'+fmtNum(h)+'/'+fmtNum(nd)+'</b></span>'};
+ let ci='';try{ci=icon('coin')}catch(e){ci='\u{1FA99}'}
+ try{return '<span class="reqs">'+r.reqs.map(x=>rq(gIcon(x[0]),inv(x[0])-pd*x[1],x[1],nm(x[0]))).join('')+(r.coins>0?rq(ci,S.coins-pd*r.coins,r.coins,'Coins'):'')+'</span>'}
+ catch(e){console.error('craft chips:',e);return '<small>'+reqText(r.reqs)+(r.coins>0?', '+coinText(r.coins):'')+'</small>'}};
+const stepJob=c=>{let ch=0,g=0;const k=c.key;
+ while(job(k)&&g++<500){const j=job(k),r=rec(c,j.id);
+  if(!r){setJob(k,null);ch=1;break}
+  if(!j.on){
+   if(!canMake(c,r)){const d=j.done;setJob(k,null);ch=1;say((d?c.verb+' '+d+' '+r.name+'. ':'')+'Stopped: '+missMsg(c.missName,c.skill,r.lvl,r.reqs,r.coins));try{SFX.err()}catch(_){}break}
+   r.reqs.forEach(x=>S.inv[x[0]]-=x[1]);S.coins-=r.coins;j.dur=pieceSec(c,r,j.k);j.on=1;ch=1}
+  if(Date.now()<j.t0+j.dur*1000)break;
+  (r.out||[[r.id,1]]).forEach(o=>S.inv[o[0]]=inv(o[0])+o[1]);addXp(c.skill,r.xp);j.done++;j.left--;j.k++;j.t0+=j.dur*1000;j.on=0;ch=1;try{SFX[c.sfx||'forge']()}catch(_){}
+  if(j.left<=0){setJob(k,null);say(c.verb+' '+j.done+' '+r.name+'.');break}
+ }
+ if(ch){save();if(S.tab===c.view)rr()}};
+const updRow=c=>{const j=job(c.key);if(!j||!j.on)return;
+ const row=document.querySelector('.cft-row[data-st="'+c.key+'"][data-sr="'+j.id+'"]');if(!row)return;
+ row.style.setProperty('--p',Math.min(100,100*(1-leftSec(j)/j.dur))+'%');
+ const t=row.querySelector('.smt'),s=lbl(j);if(t&&t.textContent!==s)t.textContent=s};
+const cancel=c=>{const j=job(c.key);if(!j)return;const r=rec(c,j.id);
+ if(j.on&&r){r.reqs.forEach(x=>S.inv[x[0]]=inv(x[0])+x[1]);S.coins+=r.coins}
+ const d=j.done;setJob(c.key,null);say(d?'Stopped. '+c.verb+' '+d+' '+(r?r.name:'')+'.':'Cancelled. Materials returned.');save();render()};
+const row=(c,r,j,q,u)=>{const act=!!(j&&j.id===r.id),p=act&&j.on?Math.min(100,100*(1-leftSec(j)/j.dur)):0,
+  lab=u>0?'\u00d7'+fmtNum(u):(q==='max'?'Max ('+fmtNum(avail(c,r))+')':'\u00d7'+q),have=r.have!=null?r.have:inv(r.id);
+ return '<div class="'+(c.rowCls?c.rowCls+' ':'')+'cft-row'+(act?' act':'')+'" data-st="'+c.key+'" data-sr="'+r.id+'" style="--p:'+p+'%"><button class="rec'+(lvl(c)>=r.lvl?'':' dim')+'" data-cx="go" data-st="'+c.key+'" data-i="'+r.id+'">'+(r.icon||gIcon(r.id))+'<div><b>'+r.name+' \u00d7'+fmtNum(have)+'</b><span class="cft-sub"><small>'+c.missName+' '+r.lvl+'</small>'+chips(c,r)+'</span></div><span class="smt">'+(act&&j.on?lbl(j):'')+'</span></button>'
+  +(act?'<button class="btn alt stp" data-cx="stop" data-st="'+c.key+'">Stop</button>':'')
+  +'<button class="btn alt cyc" data-cx="mode" data-st="'+c.key+'" title="Click to change the quantity mode">'+lab+'</button></div>'};
+const view=c=>{const j=job(c.key),q=QS[mi(c.key)],u=cust(c.key);
+ return c.head()+'<div class="cft-q"><label>Custom amount <input id="cftqty-'+c.key+'" type="number" min="1" max="'+CAP+'" step="1" inputmode="numeric" placeholder="e.g. 37" value="'+(u>0?u:'')+'"></label><span>Empty = use the quantity button. Click a recipe to craft.</span></div>'
+  +(c.hint?'<p class="h">'+c.hint+'</p>':'')+'<div class="col">'+c.recipes().map(r=>row(c,r,j,q,u)).join('')+'</div>'};
+CE.reg=c=>{CE.st[c.key]=c;const prev=VIEWS[c.view];
+ VIEWS[c.view]=()=>{try{if(!c.active||c.active())return view(c)}catch(e){console.error('craft view '+c.key+':',e)}return prev()}};
+const css=document.createElement('style');css.id='cftcss';
+css.textContent='.cft-row{display:flex;gap:6px;align-items:stretch;position:relative}.cft-row .rec{flex:1;min-width:0;position:relative;overflow:hidden}.cft-row .btn{flex:none;padding:6px 10px;font-size:12px}'
++'.cft-row.act .rec{background-image:linear-gradient(90deg,rgba(72,214,140,.5) var(--p),rgba(72,214,140,.12) var(--p))!important;border-color:#48d68c!important}'
++'.cft-row .smt{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-weight:800;font-size:13px;color:#ffe9a8;white-space:nowrap;text-shadow:0 1px 2px #000}'
++'.cft-row .cyc{min-width:74px;padding-left:10px;padding-right:10px}.cft-row .stp{background:#6b2a2a!important;border-color:#c0504d!important;color:#ffd9d6}'
++'.cft-sub{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:3px}.cft-sub small{margin:0}.cft-sub .rq{padding:2px 7px;gap:4px}.cft-sub .rq .ic{width:18px;height:18px}.cft-sub .rq b{font-size:12px}'
++'.cft-q{display:flex;align-items:center;gap:12px;margin:6px 0;font-size:12px;color:#9fb3c8}'
++'.cft-q input{width:110px;padding:5px 8px;border-radius:8px;border:1px solid #ffffff33;background:#0b1626;color:#e7f0fa;font-size:13px}';
+document.head.appendChild(css);
+$('pane').addEventListener('click',e=>{const b=e.target.closest('[data-cx]');if(!b)return;const c=CE.st[b.dataset.st];if(!c)return;
+ const a=b.dataset.cx,k=c.key;
+ if(a==='mode'){cq()[k+'C']=0;cq()[k]=(mi(k)+1)%QS.length;save();render();return}
+ if(a==='stop'){cancel(c);return}
+ const r=rec(c,b.dataset.i);if(!r)return;
+ const j=job(k);
+ if(j&&j.id!==r.id){say('This station is busy with another recipe. Press Stop first.');try{SFX.err()}catch(_){}return}
+ const av=avail(c,r);
+ if(av<1){say(j?'Not enough materials to queue more.':missMsg(c.missName,c.skill,r.lvl,r.reqs,r.coins));try{SFX.err()}catch(_){}return}
+ const u=cust(k),q=QS[mi(k)],n=u>0?u:(q==='max'?av:q);
+ if(n>av){say('Not enough materials for '+n+'. You can make '+av+'.');try{SFX.err()}catch(_){}return}
+ if(j){j.left+=n;save();render();return}
+ setJob(k,{id:r.id,left:n,done:0,k:0,t0:Date.now(),dur:0,on:0});
+ try{SFX[c.sfx||'forge']()}catch(_){}
+ stepJob(c);render()});
+$('pane').addEventListener('input',e=>{const t=e.target;if(!t||!t.id||t.id.indexOf('cftqty-')!==0)return;const c=CE.st[t.id.slice(7)];if(!c)return;
+ let v=Math.floor(+t.value);if(!(v>0))v=0;cq()[c.key+'C']=Math.min(v,CAP);rr()});
+const loop=()=>{try{for(const k in CE.st){if(job(k)){stepJob(CE.st[k]);updRow(CE.st[k])}}}catch(e){console.error('craft loop:',e)}requestAnimationFrame(loop)};requestAnimationFrame(loop);
+setInterval(()=>{try{if(document.hidden)for(const k in CE.st){if(job(k))stepJob(CE.st[k])}}catch(e){console.error('craft bg:',e)}},1000);
+/* ---- station: Blacksmith > Smelter ---- */
+CE.reg({key:'smith',skill:'smith',view:'smith',verb:'Smelted',missName:'Smithing',sfx:'forge',rowCls:'smelt-row',
+ hint:'Smelt ore into bars using coal from the Mine. All weapons, armor and tools are forged from bars (1 bar = 2 ore).',
+ active:()=>forgeCat==='bar',
+ head:()=>skillBar('smith')+'<div class="btns">'+[['bar','Smelter'],['w','Weapons'],['a','Armor'],['p','Tools']].map(x=>'<button class="btn '+(x[0]===forgeCat?'':'alt')+'" data-a="cat" data-i="'+x[0]+'">'+x[1]+'</button>').join('')+'</div>',
+ speed:()=>{let m=1;try{m=1-.03*(nl('smeltspeed')||0)}catch(_){}return Math.max(.4,m)},
+ recipes:()=>RB.map(r=>({id:r[0],name:nm(r[0]),lvl:r[2],coins:r[3],reqs:r[4],sec:craftSec(r[2]),xp:4+r[2]*2}))});
+})();/* p79 */'''
+
+def main():
+    if not os.path.exists(P):
+        print('ABORT: run this from the repository root (Project X.html not found).'); sys.exit(1)
+    with open(P, 'r', encoding='utf-8', newline='') as f:
+        s = f.read()
+    if MARK in s:
+        print('ABORT: patch 79 is already applied.'); sys.exit(1)
+    if '/* p78 */' not in s:
+        print('ABORT: patch 78 is not applied. Apply patches 75-78 first.'); sys.exit(1)
+    if s.count(START) != 1 or s.count(INPUT_END) != 1:
+        print('ABORT: block anchors not found exactly once. Nothing was changed.'); sys.exit(1)
+    a = s.index(START)
+    e = s.index(INPUT_END) + len(INPUT_END)
+    t = s.find('})();', e)
+    if t < 0 or t - e > 6 or e < a:
+        print('ABORT: block end not found where expected. Nothing was changed.'); sys.exit(1)
+    b = t + len('})();')
+    nl = '\r\n' if '\r\n' in s else '\n'
+    bak = os.path.join('..', 'Project-X-before-patch79.html')
+    shutil.copyfile(P, bak)
+    s = s[:a] + NEW.replace('\n', nl) + s[b:]
+    with open(P, 'w', encoding='utf-8', newline='') as f:
+        f.write(s)
+    print('OK: patch 79 applied. Backup saved at', os.path.abspath(bak))
+    print('Next: python tools\\sync_src.py "Project X.html"  then  --check')
+
+main()
