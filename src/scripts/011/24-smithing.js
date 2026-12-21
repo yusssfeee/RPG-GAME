@@ -31,8 +31,9 @@ const rec=(c,id)=>c.recipes().find(x=>x.id===id);
 const speed=c=>{try{return c.speed?c.speed():1}catch(_){return 1}};
 const pieceSec=(c,r,k)=>Math.max(1,r.sec*speed(c)*(1-Math.min(STKMAX,STK*k)));
 const lvl=c=>c.lv?c.lv():L(c.skill);
-const canMake=(c,r)=>lvl(c)>=r.lvl&&S.coins>=r.coins&&r.reqs.every(x=>inv(x[0])>=x[1]);
-const maxN=(c,r)=>{if(lvl(c)<r.lvl)return 0;let n=1e9;r.reqs.forEach(x=>{n=Math.min(n,Math.floor(inv(x[0])/x[1]))});if(r.coins>0)n=Math.min(n,Math.floor(S.coins/r.coins));return n>=1e9?100:Math.max(0,n)};
+const okL=(c,r)=>r.gate?r.gate():lvl(c)>=r.lvl;
+const canMake=(c,r)=>okL(c,r)&&S.coins>=r.coins&&r.reqs.every(x=>inv(x[0])>=x[1]);
+const maxN=(c,r)=>{if(!okL(c,r))return 0;let n=1e9;r.reqs.forEach(x=>{n=Math.min(n,Math.floor(inv(x[0])/x[1]))});if(r.coins>0)n=Math.min(n,Math.floor(S.coins/r.coins));return n>=1e9?100:Math.max(0,n)};
 const pend=(c,r)=>{const j=job(c.key);return j&&j.id===r.id?Math.max(0,j.left-(j.on?1:0)):0};
 const avail=(c,r)=>Math.max(0,maxN(c,r)-pend(c,r));
 const eq=(c,r)=>{const u=cust(c.key);if(u>0)return u;const q=QS[mi(c.key)];return q==='max'?Math.max(1,avail(c,r)):q};
@@ -62,12 +63,12 @@ const cancel=c=>{const j=job(c.key);if(!j)return;const r=rec(c,j.id);
  const d=j.done;setJob(c.key,null);say(d?'Stopped. '+c.verb+' '+d+' '+(r?r.name:'')+'.':'Cancelled. Materials returned.');save();render()};
 const row=(c,r,j,q,u)=>{const act=!!(j&&j.id===r.id),p=act&&j.on?Math.min(100,100*(1-leftSec(j)/j.dur)):0,
   lab=u>0?'\u00d7'+fmtNum(u):(q==='max'?'Max ('+fmtNum(avail(c,r))+')':'\u00d7'+q),have=r.have!=null?r.have:inv(r.id);
- return '<div class="'+(c.rowCls?c.rowCls+' ':'')+'cft-row'+(act?' act':'')+'" data-st="'+c.key+'" data-sr="'+r.id+'" style="--p:'+p+'%"><button class="rec'+(lvl(c)>=r.lvl?'':' dim')+'" data-cx="go" data-st="'+c.key+'" data-i="'+r.id+'">'+(r.icon||gIcon(r.id))+'<div><b>'+r.name+' \u00d7'+fmtNum(have)+'</b><span class="cft-sub"><small>'+c.missName+' '+r.lvl+'</small>'+(r.note?'<small>'+r.note+'</small>':'')+chips(c,r)+'</span></div><span class="smt">'+(act&&j.on?lbl(j):'')+'</span></button>'
+ return '<div class="'+(c.rowCls?c.rowCls+' ':'')+'cft-row'+(act?' act':'')+'" data-st="'+c.key+'" data-sr="'+r.id+'" style="--p:'+p+'%"><button class="rec'+(okL(c,r)?'':' dim')+'" data-cx="go" data-st="'+c.key+'" data-i="'+r.id+'">'+(r.icon||gIcon(r.id))+'<div><b>'+r.name+' \u00d7'+fmtNum(have)+'</b><span class="cft-sub"><small>'+c.missName+' '+r.lvl+'</small>'+(r.note?'<small>'+r.note+'</small>':'')+chips(c,r)+'</span></div><span class="smt">'+(act&&j.on?lbl(j):'')+'</span></button>'
   +(act?'<button class="btn alt stp" data-cx="stop" data-st="'+c.key+'">Stop</button>':'')
   +'<button class="btn alt cyc" data-cx="mode" data-st="'+c.key+'" title="Click to change the quantity mode">'+lab+'</button></div>'};
 const view=c=>{const j=job(c.key),q=QS[mi(c.key)],u=cust(c.key);
  return c.head()+'<div class="cft-q"><label>Custom amount <input id="cftqty-'+c.key+'" type="number" min="1" max="'+CAP+'" step="1" inputmode="numeric" placeholder="e.g. 37" value="'+(u>0?u:'')+'"></label><span>Empty = use the quantity button. Click a recipe to craft.</span></div>'
-  +(c.hint?'<p class="h">'+c.hint+'</p>':'')+'<div class="col">'+c.recipes().map(r=>row(c,r,j,q,u)).join('')+'</div>'};
+  +(c.hint?'<p class="h">'+c.hint+'</p>':'')+'<div class="col">'+c.recipes().filter(r=>!r.hidden).map(r=>row(c,r,j,q,u)).join('')+'</div>'};
 CE.reg=c=>{CE.st[c.key]=c;const prev=VIEWS[c.view];
  VIEWS[c.view]=()=>{try{if(!c.active||c.active())return view(c)}catch(e){console.error('craft view '+c.key+':',e)}return prev()}};
 const css=document.createElement('style');css.id='cftcss';
@@ -87,7 +88,7 @@ $('pane').addEventListener('click',e=>{const b=e.target.closest('[data-cx]');if(
  const j=job(k);
  if(j&&j.id!==r.id){say('This station is busy with another recipe. Press Stop first.');try{SFX.err()}catch(_){}return}
  const av=avail(c,r);
- if(av<1){say(j?'Not enough materials to queue more.':missMsg(c.missName,c.skill,r.lvl,r.reqs,r.coins));try{SFX.err()}catch(_){}return}
+ if(av<1){say(r.gate&&!r.gate()?'Requires '+r.need+'.':j?'Not enough materials to queue more.':missMsg(c.missName,c.skill,r.lvl,r.reqs,r.coins));try{SFX.err()}catch(_){}return}
  const u=cust(k),q=QS[mi(k)],n=u>0?u:(q==='max'?av:q);
  if(n>av){say('Not enough materials for '+n+'. You can make '+av+'.');try{SFX.err()}catch(_){}return}
  if(j){j.left+=n;save();render();return}
