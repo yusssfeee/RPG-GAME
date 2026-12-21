@@ -124,10 +124,10 @@ try{(function(){
   ['shaft_elder','Elder Staff Shaft',12,[['elder',8]],150],
   ['hilt_birch','Birch Dagger Hilt',3,[['plank',2]],14],
   ['hilt_ironwood','Ironwood Dagger Hilt',8,[['ironwood',4]],70],
-  ['arrowshaft','Arrow Shaft',3,[['birch',1]],6]
+  ['arrowshaft','Arrow Shaft',3,[['birch',1]],6,10]
  ];
  const PARTS=[];
- P.forEach(p=>{if(CC.reg({id:p[0],n:p[1],ic:'spr:log',col:null,skill:'carp',lvl:p[2],v:p[4]}))PARTS.push({id:p[0],n:p[1],lvl:p[2],reqs:p[3]})});
+ P.forEach(p=>{if(CC.reg({id:p[0],n:p[1],ic:'spr:log',col:null,skill:'carp',lvl:p[2],v:p[4]}))PARTS.push({id:p[0],n:p[1],lvl:p[2],reqs:p[3],out:p[5]||1})});
  let cat='main';
  const tabs=()=>'<div class="btns">'+[['main','Workshop'],['parts','Parts']].map(x=>'<button class="btn '+(x[0]===cat?'':'alt')+'" data-cpcat="'+x[0]+'">'+x[1]+'</button>').join('')+'</div>';
  CE.reg({key:'carpparts',skill:'carp',view:'carp',verb:'Carved',missName:'Carpentry',sfx:'forge',
@@ -135,7 +135,7 @@ try{(function(){
   active:()=>cat==='parts',
   head:()=>skillBar('carp')+tabs(),
   speed:()=>{try{return typeof spd==='function'?spd('carp'):1}catch(_){return 1}},
-  recipes:()=>PARTS.map(p=>({id:p.id,name:p.n,lvl:p.lvl,coins:0,reqs:p.reqs,sec:craftSec(p.lvl),xp:0,out:[[p.id,1]]}))});
+  recipes:()=>PARTS.map(p=>({id:p.id,name:p.n+(p.out>1?' \u00d7'+p.out:''),lvl:p.lvl,coins:0,reqs:p.reqs,sec:craftSec(p.lvl),xp:0,out:[[p.id,p.out||1]]}))});
  /* add the tab buttons to the normal Workshop view (idempotent) */
  const _w=VIEWS.carp;
  VIEWS.carp=()=>{let h=_w();try{if(typeof h==='string'&&h.indexOf('data-cpcat')<0){const k='<p class="h">Chop logs';h=h.indexOf(k)>=0?h.replace(k,tabs()+k):tabs()+h}}catch(e){console.error('patch87 tabs:',e)}return h};
@@ -143,6 +143,91 @@ try{(function(){
  if(pane)pane.addEventListener('click',e=>{const b=e.target&&e.target.closest?e.target.closest('[data-cpcat]'):null;if(!b)return;cat=b.getAttribute('data-cpcat')==='parts'?'parts':'main';render()});
  window.__carpParts=PARTS;
 })()}catch(e){console.error('patch87 carp parts:',e)}
+/*patch88c-mill*/
+try{(function(){
+ if(typeof VIEWS==='undefined'||typeof addMat!=='function'||typeof gIcon!=='function'||typeof inv!=='function'){console.warn('patch88c: prerequisites missing, skipped');return}
+ addMat('salt','Salt Stone','ore','#f4f1ea',6);
+ addMat('ground_salt','Ground Salt','ore','#ffffff',4);
+ /* [input id, input amount, output id, output amount] - later patches push more recipes into window.__millRecipes */
+ const MR=window.__millRecipes=window.__millRecipes||[['salt',1,'ground_salt',3]];
+ const nmOf=id=>(typeof MATS!=='undefined'&&MATS[id]&&MATS[id].n)||id;
+ const maxOf=r=>Math.max(0,Math.floor(inv(r[0])/r[1]));
+ const box='width:44px;height:44px;display:flex;align-items:center;justify-content:center';
+ VIEWS.mill=()=>{
+  const rows=MR.map((r,i)=>{const mx=maxOf(r);
+   const b=(q,l)=>'<button class="btn'+(mx<(q==='max'?1:q)?' alt':'')+'" data-mill="grind" data-i="'+i+'" data-q="'+q+'">'+l+'</button>';
+   return '<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:9px 11px;margin:7px 0;border:1px solid rgba(255,255,255,.14);border-radius:11px;background:rgba(255,255,255,.04)">'
+    +'<span style="'+box+'">'+gIcon(r[0])+'</span>'
+    +'<div style="flex:1;min-width:170px"><b>'+nmOf(r[0])+' \u00d7'+r[1]+' \u2192 '+nmOf(r[2])+' \u00d7'+r[3]+'</b><div style="font-size:12px;opacity:.8">You have '+inv(r[0])+' '+nmOf(r[0])+' \u00b7 '+inv(r[2])+' '+nmOf(r[2])+'</div></div>'
+    +'<span style="'+box+'">'+gIcon(r[2])+'</span>'
+    +'<div style="display:flex;gap:6px;flex-wrap:wrap">'+b(1,'Grind \u00d71')+b(10,'\u00d710')+b('max','All ('+mx+')')+'</div></div>'}).join('');
+  return '<div class="ttl">Mill</div><p class="h">Grind raw materials into ground materials. No level and no XP. More recipes will be added later.</p>'+rows};
+ const pane=document.getElementById('pane');
+ if(pane)pane.addEventListener('click',e=>{const b=e.target&&e.target.closest?e.target.closest('[data-mill="grind"]'):null;if(!b)return;
+  const r=MR[+b.getAttribute('data-i')];if(!r)return;
+  const q=b.getAttribute('data-q'),mx=maxOf(r),n=q==='max'?mx:Math.min(+q||1,mx);
+  if(n<1){try{say('Not enough '+nmOf(r[0])+' to grind.');SFX.err()}catch(_){}return}
+  S.inv[r[0]]=inv(r[0])-n*r[1];S.inv[r[2]]=inv(r[2])+n*r[3];
+  try{say('Ground '+n*r[1]+' '+nmOf(r[0])+' into '+n*r[3]+' '+nmOf(r[2])+'.');SFX.forge()}catch(_){}
+  render()});
+})()}catch(e){console.error('patch88c mill:',e)}
+/*patch88-leather-sizes*/
+try{(function(){
+ const CC=window.CraftComponents,CE=window.CraftEngine;
+ if(!CC||!CE||!CE.reg||typeof VIEWS==='undefined'||!VIEWS.leather||typeof craftSec==='undefined'||typeof skillBar==='undefined'||typeof addMat!=='function'||typeof gIcon!=='function'||typeof inv!=='function'){console.warn('patch88: prerequisites missing, skipped');return}
+ /* leather tiers by animal size (Leather already exists) */
+ [['tough_leather','Tough Leather',18,'#a47c4f'],['heavy_leather','Heavy Leather',30,'#7c5a3a'],['beast_leather','Beast Leather',60,'#5b5f6b']].forEach(m=>addMat(m[0],m[1],'hide',m[3],m[2]));
+ addMat('salt','Salt Stone','ore','#f4f1ea',6);
+ /* tanning moves to the Tanning tab, so the old salt-free recipe is removed from the Workshop list */
+ if(typeof RM!=='undefined'&&RM.leather)RM.leather=RM.leather.filter(r=>r[0]!=='leather');
+ /* [hide id, hide name, leather id, leather name, level, salt] - the row id is the hide id */
+ const T=[
+  ['rabbit_hide','Rabbit Hide','leather','Leather',1,1],
+  ['goat_hide','Goat Hide','tough_leather','Tough Leather',3,1],
+  ['deer_hide','Deer Hide','tough_leather','Tough Leather',3,1],
+  ['cow_hide','Cow Hide','heavy_leather','Heavy Leather',5,2],
+  ['horse_hide','Horse Hide','heavy_leather','Heavy Leather',5,2],
+  ['hide','Monster Hide','beast_leather','Beast Leather',7,3],
+  ['fur','Wolf Fur','beast_leather','Beast Leather',7,3]
+ ];
+ /* parts */
+ const P=[
+  ['lgrip_leather','Leather Grip',1,[['leather',2]],8],
+  ['lstrap_leather','Leather Strap',1,[['leather',1]],5],
+  ['lpanel_leather','Leather Panel',2,[['leather',4]],14],
+  ['llining','Padded Lining',3,[['leather',1],['wool',2]],20],
+  ['lgrip_cured','Cured Leather Grip',4,[['cured',2]],22],
+  ['lstrap_cured','Cured Leather Strap',4,[['cured',1]],14],
+  ['lpanel_tough','Tough Leather Panel',4,[['tough_leather',4]],30],
+  ['lpanel_cured','Cured Leather Panel',5,[['cured',4]],40],
+  ['lpanel_heavy','Heavy Leather Panel',6,[['heavy_leather',4]],58],
+  ['lpanel_beast','Beast Leather Panel',8,[['beast_leather',4]],150]
+ ];
+ const PARTS=[];
+ P.forEach(p=>{if(CC.reg({id:p[0],n:p[1],ic:'hide',col:null,skill:'leather',lvl:p[2],v:p[4]}))PARTS.push({id:p[0],n:p[1],lvl:p[2],reqs:p[3]})});
+ let cat='main';
+ const tabs=()=>'<div class="btns">'+[['main','Workshop'],['tan','Tanning'],['parts','Parts']].map(x=>'<button class="btn '+(x[0]===cat?'':'alt')+'" data-lpcat="'+x[0]+'">'+x[1]+'</button>').join('')+'</div>';
+ CE.reg({key:'tan',skill:'leather',view:'leather',verb:'Tanned',missName:'Leatherworking',sfx:'forge',
+  hint:'Tan hides with Ground Salt (grind Salt Stone at the Mill). Small animals give Leather, medium ones Tough Leather, large ones Heavy Leather. Monster hide and wolf fur give rare Beast Leather.',
+  active:()=>cat==='tan',
+  head:()=>skillBar('leather')+tabs(),
+  speed:()=>1,
+  recipes:()=>T.map(t=>({id:t[0],name:t[3]+' ('+t[1]+')',lvl:t[4],coins:0,reqs:[[t[0],2],['ground_salt',t[5]]],sec:craftSec(t[4]),xp:6+3*t[4],out:[[t[2],1]],have:inv(t[2]),icon:gIcon(t[2])}))});
+ CE.reg({key:'leatherparts',skill:'leather',view:'leather',verb:'Stitched',missName:'Leatherworking',sfx:'forge',
+  hint:'Cut leather into parts: grips, straps, a lining and one armor panel per leather type. Assemble them into finished gear at the Crafter. Parts give XP when they are used there.',
+  active:()=>cat==='parts',
+  head:()=>skillBar('leather')+tabs(),
+  speed:()=>1,
+  recipes:()=>PARTS.map(p=>({id:p.id,name:p.n,lvl:p.lvl,coins:0,reqs:p.reqs,sec:craftSec(p.lvl),xp:0,out:[[p.id,1]]}))});
+ /* add the tab buttons to the normal Workshop view (idempotent) */
+ const _w=VIEWS.leather;
+ VIEWS.leather=()=>{let h=_w();try{if(typeof h==='string'&&h.indexOf('data-lpcat')<0){const k='<p class="h">Tan hides';h=h.indexOf(k)>=0?h.replace(k,tabs()+k):tabs()+h}}catch(e){console.error('patch88 tabs:',e)}return h};
+ const pane=document.getElementById('pane');
+ if(pane)pane.addEventListener('click',e=>{const b=e.target&&e.target.closest?e.target.closest('[data-lpcat]'):null;if(!b)return;const v=b.getAttribute('data-lpcat');cat=v==='parts'?'parts':v==='tan'?'tan':'main';render()});
+ window.__leatherParts=PARTS;window.__leatherTan=T;
+})()}catch(e){console.error('patch88 leather sizes:',e)}
+/*patch88b-salt-material*/
+try{if(typeof addMat==='function')addMat('salt','Salt Stone','ore','#f4f1ea',6)}catch(e){console.error('patch88b salt:',e)}
 anvilAct=function(){
   const it=IT.find(x=>x.id===forgeSel);
   if(!it){say('Choose something to forge from the list below.');try{SFX.err()}catch(_){}return}

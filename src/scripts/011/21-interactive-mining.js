@@ -3,7 +3,7 @@ const ZN=[['Quarry',1,'coal','#8a8070'],['Deep Mine',5,'coal','#5a5a72'],['Cryst
 S.mz=S.mz||0;S.mf=S.mf||1;S.mmode=S.mmode||'pick';let mgrid=null;
 const zOk=i=>L('mine')>=ZN[i][1];
 function newGrid(){const z=ZN[S.mz],pool=[0,1,2,3,4].filter(i=>L('mine')>=ORE_L[i]&&i>=S.mz-1&&i<=S.mz+1+Math.floor(S.mf/4));
- mgrid=Array.from({length:20},()=>{const r=Math.random();let c='stone';if(r<.36){const o=pool[Math.floor(Math.pow(Math.random(),1.3)*pool.length)];c='ore'+(o==null?0:o)}else if(r<.5)c=z[2];else if(r<.54)c='gem';
+ mgrid=Array.from({length:20},()=>{const r=Math.random();let c='stone';if(r<.36){const o=pool[Math.floor(Math.pow(Math.random(),1.3)*pool.length)];c='ore'+(o==null?0:o)}else if(r<.5)c=z[2];else if(r<.54)c='gem';else if(r<.6)c='salt';
   const hp=Math.max(1,Math.round((2+S.mz*2+Math.floor(S.mf/3))*(c.startsWith('ore')?1.5:c==='gem'?2:1)*(1-.08*S.up.gloves)));return{c,hp,max:hp}})}
 function collect(t){let id=null,q=1+(Math.random()<.004*L('mine')+.06*S.up.lantern?1:0),xp=2;
  if(t.c.startsWith('ore')){const k=+t.c.slice(3);id=ORES[k].id;xp=[3,7,11,16,26][k]}else if(t.c==='gem'){id='agem';q=1;xp=20}else if(t.c!=='stone'){id=t.c;xp=5}

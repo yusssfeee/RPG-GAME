@@ -1,6 +1,6 @@
 
 (function(){
- const wanted=[['chronicle','book-open','Chronicle'],['cook','spr:basket','Cooking'],['smith','anvil','Blacksmith'],['carp','spr:hammer2','Carpenter'],['leather','hide','Leather'],['tailor','wool','Tailor'],['arcane','core','Arcana'],['alch','flask','Brew']];
+ const wanted=[['chronicle','book-open','Chronicle'],['cook','spr:basket','Cooking'],['smith','anvil','Blacksmith'],['carp','spr:hammer2','Carpenter'],['leather','hide','Leather'],['tailor','wool','Tailor'],['arcane','core','Arcana'],['alch','flask','Brew'],['mill','spr:wheat','Mill']];
  const removeFromBottom=new Set(['smith','leather','tailor','arcane','alch']);
  const style=document.createElement('style');style.textContent=`
  nav{display:none!important} #app{padding-bottom:24px!important}

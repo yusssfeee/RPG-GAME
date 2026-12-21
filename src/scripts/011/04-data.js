@@ -413,7 +413,7 @@ const nm=id=>(MATS[id]||ORES.find(o=>o.id===id)||FISH.find(f=>f.id===id)||ALLR.f
 let oIcon=(o,cl)=>icon('ore',o.col,cl);
 let fIcon=(f,cl)=>icon(f.ic,f.col,cl);
 let iIcon=(it,cl)=>icon(it.a,TC[it.col],cl);
-const MINE_ART_IDS={copper:1,iron:1,silver:1,gold:1,mithril:1,coal:1,crystal:1,obsidian:1,agem:1,stone:1,tin:1};
+const MINE_ART_IDS={copper:1,iron:1,silver:1,gold:1,mithril:1,coal:1,crystal:1,obsidian:1,agem:1,stone:1,tin:1,salt:1,ground_salt:1};
 let mineIconUid=0;
 const mineIcon=(id,cl)=>window.__oreArt('%s'.replace('%s',id)).replace(/oreSpec([a-z]+)/g,'oreSpec$1_i'+(++mineIconUid)).replace('<svg ','<svg class="'+(cl||'ic')+' ore-art" ');
 const gIcon=(id,cl)=>{if(window.__oreArt&&MINE_ART_IDS[id]&&(MATS[id]||ORES.some(o=>o.id===id)))return mineIcon(id,cl);const m=MATS[id];if(m)return icon(m.ic,m.col,cl);const o=ORES.find(x=>x.id===id);if(o)return oIcon(o,cl);const f=FISH.find(x=>x.id===id);if(f)return fIcon(f,cl);const p=POTS.find(x=>x.id===id);if(p)return icon('flask',p.col,cl);const q=FERTS.find(x=>x.id===id);if(q)return icon(q.id==='manure'?'manure':'sack',q.col,cl);const t=TRADE.find(x=>x.id===id);return icon(t.ic,t.col,cl)};

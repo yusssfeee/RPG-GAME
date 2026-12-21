@@ -1259,7 +1259,7 @@ const nm=id=>(MATS[id]||ORES.find(o=>o.id===id)||FISH.find(f=>f.id===id)||ALLR.f
 let oIcon=(o,cl)=>icon('ore',o.col,cl);
 let fIcon=(f,cl)=>icon(f.ic,f.col,cl);
 let iIcon=(it,cl)=>icon(it.a,TC[it.col],cl);
-const MINE_ART_IDS={copper:1,iron:1,silver:1,gold:1,mithril:1,coal:1,crystal:1,obsidian:1,agem:1,stone:1,tin:1};
+const MINE_ART_IDS={copper:1,iron:1,silver:1,gold:1,mithril:1,coal:1,crystal:1,obsidian:1,agem:1,stone:1,tin:1,salt:1,ground_salt:1};
 let mineIconUid=0;
 const mineIcon=(id,cl)=>window.__oreArt('%s'.replace('%s',id)).replace(/oreSpec([a-z]+)/g,'oreSpec$1_i'+(++mineIconUid)).replace('<svg ','<svg class="'+(cl||'ic')+' ore-art" ');
 const gIcon=(id,cl)=>{if(window.__oreArt&&MINE_ART_IDS[id]&&(MATS[id]||ORES.some(o=>o.id===id)))return mineIcon(id,cl);const m=MATS[id];if(m)return icon(m.ic,m.col,cl);const o=ORES.find(x=>x.id===id);if(o)return oIcon(o,cl);const f=FISH.find(x=>x.id===id);if(f)return fIcon(f,cl);const p=POTS.find(x=>x.id===id);if(p)return icon('flask',p.col,cl);const q=FERTS.find(x=>x.id===id);if(q)return icon(q.id==='manure'?'manure':'sack',q.col,cl);const t=TRADE.find(x=>x.id===id);return icon(t.ic,t.col,cl)};
@@ -2030,7 +2030,7 @@ const ZN=[['Quarry',1,'coal','#8a8070'],['Deep Mine',5,'coal','#5a5a72'],['Cryst
 S.mz=S.mz||0;S.mf=S.mf||1;S.mmode=S.mmode||'pick';let mgrid=null;
 const zOk=i=>L('mine')>=ZN[i][1];
 function newGrid(){const z=ZN[S.mz],pool=[0,1,2,3,4].filter(i=>L('mine')>=ORE_L[i]&&i>=S.mz-1&&i<=S.mz+1+Math.floor(S.mf/4));
- mgrid=Array.from({length:20},()=>{const r=Math.random();let c='stone';if(r<.36){const o=pool[Math.floor(Math.pow(Math.random(),1.3)*pool.length)];c='ore'+(o==null?0:o)}else if(r<.5)c=z[2];else if(r<.54)c='gem';
+ mgrid=Array.from({length:20},()=>{const r=Math.random();let c='stone';if(r<.36){const o=pool[Math.floor(Math.pow(Math.random(),1.3)*pool.length)];c='ore'+(o==null?0:o)}else if(r<.5)c=z[2];else if(r<.54)c='gem';else if(r<.6)c='salt';
   const hp=Math.max(1,Math.round((2+S.mz*2+Math.floor(S.mf/3))*(c.startsWith('ore')?1.5:c==='gem'?2:1)*(1-.08*S.up.gloves)));return{c,hp,max:hp}})}
 function collect(t){let id=null,q=1+(Math.random()<.004*L('mine')+.06*S.up.lantern?1:0),xp=2;
  if(t.c.startsWith('ore')){const k=+t.c.slice(3);id=ORES[k].id;xp=[3,7,11,16,26][k]}else if(t.c==='gem'){id='agem';q=1;xp=20}else if(t.c!=='stone'){id=t.c;xp=5}
@@ -2189,7 +2189,7 @@ CE.reg({key:'smith',skill:'smith',view:'smith',verb:'Smelted',missName:'Smithing
 const ZF=[['Pond',1,['sardine','carp'],0,1],['River',4,['bass','trout','salmon','puffer'],25,1],['Sea',8,['puffer','squid','tuna','swordfish'],-45,.9],['Abyss',13,['shark','eel','angler','kraken'],70,.5]];
 S.fz=S.fz||0;
 function poolFish(){const e=FISH.filter(f=>f.l<=L('fish')&&ZF[S.fz||0][2].includes(f.id));return e.length?e:FISH.filter(f=>f.l<=L('fish'))}
-function fishBonus(){const z=S.fz||0,r=Math.random();if(z>=2&&r<.04){S.inv.pearl=inv('pearl')+1;toast('<b style="color:#f4f0ff">Pearl</b> <small>'+rar('pearl')[0]+' find</small>','bonus','#f4f0ff')}else if(r<.04+.01*z){const c=earn(rnd(10,25)*(z+1),'fish');S.coins+=c;toast('Message in a bottle! +'+c+' coins','bonus')}}
+function fishBonus(){const z=S.fz||0,r=Math.random();if(Math.random()<.04+.015*z){const q=Math.random()<.35?2:1;S.inv.salt=inv('salt')+q;toast('<b style="color:#f2f0ea">Salt Stone</b> \u00d7'+q+' <small>washed up</small>','bonus','#f2f0ea')}if(z>=2&&r<.04){S.inv.pearl=inv('pearl')+1;toast('<b style="color:#f4f0ff">Pearl</b> <small>'+rar('pearl')[0]+' find</small>','bonus','#f4f0ff')}else if(r<.04+.01*z){const c=earn(rnd(10,25)*(z+1),'fish');S.coins+=c;toast('Message in a bottle! +'+c+' coins','bonus')}}
 const _fv=VIEWS.fish;VIEWS.fish=()=>{const z=ZF[S.fz||0],h=_fv().replace('<div class="bgs">','<div class="bgs" style="filter:hue-rotate('+z[3]+'deg) brightness('+z[4]+')">');return '<div class="btns">'+ZF.map((q,i)=>'<button class="btn '+(i===(S.fz||0)?'':'alt')+'" data-x="fz" data-i="'+i+'"'+(L('fish')>=q[1]?'':' disabled')+'>'+(L('fish')>=q[1]?q[0]:'Lv '+q[1])+'</button>').join('')+'</div>'+h};
 $('pane').addEventListener('click',e=>{const b=e.target.closest('[data-x="fz"]');if(!b)return;if(L('fish')>=ZF[+b.dataset.i][1])S.fz=+b.dataset.i;save();render()});
 window.__ready=1;
@@ -4452,10 +4452,10 @@ try{(function(){
   ['shaft_elder','Elder Staff Shaft',12,[['elder',8]],150],
   ['hilt_birch','Birch Dagger Hilt',3,[['plank',2]],14],
   ['hilt_ironwood','Ironwood Dagger Hilt',8,[['ironwood',4]],70],
-  ['arrowshaft','Arrow Shaft',3,[['birch',1]],6]
+  ['arrowshaft','Arrow Shaft',3,[['birch',1]],6,10]
  ];
  const PARTS=[];
- P.forEach(p=>{if(CC.reg({id:p[0],n:p[1],ic:'spr:log',col:null,skill:'carp',lvl:p[2],v:p[4]}))PARTS.push({id:p[0],n:p[1],lvl:p[2],reqs:p[3]})});
+ P.forEach(p=>{if(CC.reg({id:p[0],n:p[1],ic:'spr:log',col:null,skill:'carp',lvl:p[2],v:p[4]}))PARTS.push({id:p[0],n:p[1],lvl:p[2],reqs:p[3],out:p[5]||1})});
  let cat='main';
  const tabs=()=>'<div class="btns">'+[['main','Workshop'],['parts','Parts']].map(x=>'<button class="btn '+(x[0]===cat?'':'alt')+'" data-cpcat="'+x[0]+'">'+x[1]+'</button>').join('')+'</div>';
  CE.reg({key:'carpparts',skill:'carp',view:'carp',verb:'Carved',missName:'Carpentry',sfx:'forge',
@@ -4463,7 +4463,7 @@ try{(function(){
   active:()=>cat==='parts',
   head:()=>skillBar('carp')+tabs(),
   speed:()=>{try{return typeof spd==='function'?spd('carp'):1}catch(_){return 1}},
-  recipes:()=>PARTS.map(p=>({id:p.id,name:p.n,lvl:p.lvl,coins:0,reqs:p.reqs,sec:craftSec(p.lvl),xp:0,out:[[p.id,1]]}))});
+  recipes:()=>PARTS.map(p=>({id:p.id,name:p.n+(p.out>1?' \u00d7'+p.out:''),lvl:p.lvl,coins:0,reqs:p.reqs,sec:craftSec(p.lvl),xp:0,out:[[p.id,p.out||1]]}))});
  /* add the tab buttons to the normal Workshop view (idempotent) */
  const _w=VIEWS.carp;
  VIEWS.carp=()=>{let h=_w();try{if(typeof h==='string'&&h.indexOf('data-cpcat')<0){const k='<p class="h">Chop logs';h=h.indexOf(k)>=0?h.replace(k,tabs()+k):tabs()+h}}catch(e){console.error('patch87 tabs:',e)}return h};
@@ -4471,6 +4471,91 @@ try{(function(){
  if(pane)pane.addEventListener('click',e=>{const b=e.target&&e.target.closest?e.target.closest('[data-cpcat]'):null;if(!b)return;cat=b.getAttribute('data-cpcat')==='parts'?'parts':'main';render()});
  window.__carpParts=PARTS;
 })()}catch(e){console.error('patch87 carp parts:',e)}
+/*patch88c-mill*/
+try{(function(){
+ if(typeof VIEWS==='undefined'||typeof addMat!=='function'||typeof gIcon!=='function'||typeof inv!=='function'){console.warn('patch88c: prerequisites missing, skipped');return}
+ addMat('salt','Salt Stone','ore','#f4f1ea',6);
+ addMat('ground_salt','Ground Salt','ore','#ffffff',4);
+ /* [input id, input amount, output id, output amount] - later patches push more recipes into window.__millRecipes */
+ const MR=window.__millRecipes=window.__millRecipes||[['salt',1,'ground_salt',3]];
+ const nmOf=id=>(typeof MATS!=='undefined'&&MATS[id]&&MATS[id].n)||id;
+ const maxOf=r=>Math.max(0,Math.floor(inv(r[0])/r[1]));
+ const box='width:44px;height:44px;display:flex;align-items:center;justify-content:center';
+ VIEWS.mill=()=>{
+  const rows=MR.map((r,i)=>{const mx=maxOf(r);
+   const b=(q,l)=>'<button class="btn'+(mx<(q==='max'?1:q)?' alt':'')+'" data-mill="grind" data-i="'+i+'" data-q="'+q+'">'+l+'</button>';
+   return '<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:9px 11px;margin:7px 0;border:1px solid rgba(255,255,255,.14);border-radius:11px;background:rgba(255,255,255,.04)">'
+    +'<span style="'+box+'">'+gIcon(r[0])+'</span>'
+    +'<div style="flex:1;min-width:170px"><b>'+nmOf(r[0])+' \u00d7'+r[1]+' \u2192 '+nmOf(r[2])+' \u00d7'+r[3]+'</b><div style="font-size:12px;opacity:.8">You have '+inv(r[0])+' '+nmOf(r[0])+' \u00b7 '+inv(r[2])+' '+nmOf(r[2])+'</div></div>'
+    +'<span style="'+box+'">'+gIcon(r[2])+'</span>'
+    +'<div style="display:flex;gap:6px;flex-wrap:wrap">'+b(1,'Grind \u00d71')+b(10,'\u00d710')+b('max','All ('+mx+')')+'</div></div>'}).join('');
+  return '<div class="ttl">Mill</div><p class="h">Grind raw materials into ground materials. No level and no XP. More recipes will be added later.</p>'+rows};
+ const pane=document.getElementById('pane');
+ if(pane)pane.addEventListener('click',e=>{const b=e.target&&e.target.closest?e.target.closest('[data-mill="grind"]'):null;if(!b)return;
+  const r=MR[+b.getAttribute('data-i')];if(!r)return;
+  const q=b.getAttribute('data-q'),mx=maxOf(r),n=q==='max'?mx:Math.min(+q||1,mx);
+  if(n<1){try{say('Not enough '+nmOf(r[0])+' to grind.');SFX.err()}catch(_){}return}
+  S.inv[r[0]]=inv(r[0])-n*r[1];S.inv[r[2]]=inv(r[2])+n*r[3];
+  try{say('Ground '+n*r[1]+' '+nmOf(r[0])+' into '+n*r[3]+' '+nmOf(r[2])+'.');SFX.forge()}catch(_){}
+  render()});
+})()}catch(e){console.error('patch88c mill:',e)}
+/*patch88-leather-sizes*/
+try{(function(){
+ const CC=window.CraftComponents,CE=window.CraftEngine;
+ if(!CC||!CE||!CE.reg||typeof VIEWS==='undefined'||!VIEWS.leather||typeof craftSec==='undefined'||typeof skillBar==='undefined'||typeof addMat!=='function'||typeof gIcon!=='function'||typeof inv!=='function'){console.warn('patch88: prerequisites missing, skipped');return}
+ /* leather tiers by animal size (Leather already exists) */
+ [['tough_leather','Tough Leather',18,'#a47c4f'],['heavy_leather','Heavy Leather',30,'#7c5a3a'],['beast_leather','Beast Leather',60,'#5b5f6b']].forEach(m=>addMat(m[0],m[1],'hide',m[3],m[2]));
+ addMat('salt','Salt Stone','ore','#f4f1ea',6);
+ /* tanning moves to the Tanning tab, so the old salt-free recipe is removed from the Workshop list */
+ if(typeof RM!=='undefined'&&RM.leather)RM.leather=RM.leather.filter(r=>r[0]!=='leather');
+ /* [hide id, hide name, leather id, leather name, level, salt] - the row id is the hide id */
+ const T=[
+  ['rabbit_hide','Rabbit Hide','leather','Leather',1,1],
+  ['goat_hide','Goat Hide','tough_leather','Tough Leather',3,1],
+  ['deer_hide','Deer Hide','tough_leather','Tough Leather',3,1],
+  ['cow_hide','Cow Hide','heavy_leather','Heavy Leather',5,2],
+  ['horse_hide','Horse Hide','heavy_leather','Heavy Leather',5,2],
+  ['hide','Monster Hide','beast_leather','Beast Leather',7,3],
+  ['fur','Wolf Fur','beast_leather','Beast Leather',7,3]
+ ];
+ /* parts */
+ const P=[
+  ['lgrip_leather','Leather Grip',1,[['leather',2]],8],
+  ['lstrap_leather','Leather Strap',1,[['leather',1]],5],
+  ['lpanel_leather','Leather Panel',2,[['leather',4]],14],
+  ['llining','Padded Lining',3,[['leather',1],['wool',2]],20],
+  ['lgrip_cured','Cured Leather Grip',4,[['cured',2]],22],
+  ['lstrap_cured','Cured Leather Strap',4,[['cured',1]],14],
+  ['lpanel_tough','Tough Leather Panel',4,[['tough_leather',4]],30],
+  ['lpanel_cured','Cured Leather Panel',5,[['cured',4]],40],
+  ['lpanel_heavy','Heavy Leather Panel',6,[['heavy_leather',4]],58],
+  ['lpanel_beast','Beast Leather Panel',8,[['beast_leather',4]],150]
+ ];
+ const PARTS=[];
+ P.forEach(p=>{if(CC.reg({id:p[0],n:p[1],ic:'hide',col:null,skill:'leather',lvl:p[2],v:p[4]}))PARTS.push({id:p[0],n:p[1],lvl:p[2],reqs:p[3]})});
+ let cat='main';
+ const tabs=()=>'<div class="btns">'+[['main','Workshop'],['tan','Tanning'],['parts','Parts']].map(x=>'<button class="btn '+(x[0]===cat?'':'alt')+'" data-lpcat="'+x[0]+'">'+x[1]+'</button>').join('')+'</div>';
+ CE.reg({key:'tan',skill:'leather',view:'leather',verb:'Tanned',missName:'Leatherworking',sfx:'forge',
+  hint:'Tan hides with Ground Salt (grind Salt Stone at the Mill). Small animals give Leather, medium ones Tough Leather, large ones Heavy Leather. Monster hide and wolf fur give rare Beast Leather.',
+  active:()=>cat==='tan',
+  head:()=>skillBar('leather')+tabs(),
+  speed:()=>1,
+  recipes:()=>T.map(t=>({id:t[0],name:t[3]+' ('+t[1]+')',lvl:t[4],coins:0,reqs:[[t[0],2],['ground_salt',t[5]]],sec:craftSec(t[4]),xp:6+3*t[4],out:[[t[2],1]],have:inv(t[2]),icon:gIcon(t[2])}))});
+ CE.reg({key:'leatherparts',skill:'leather',view:'leather',verb:'Stitched',missName:'Leatherworking',sfx:'forge',
+  hint:'Cut leather into parts: grips, straps, a lining and one armor panel per leather type. Assemble them into finished gear at the Crafter. Parts give XP when they are used there.',
+  active:()=>cat==='parts',
+  head:()=>skillBar('leather')+tabs(),
+  speed:()=>1,
+  recipes:()=>PARTS.map(p=>({id:p.id,name:p.n,lvl:p.lvl,coins:0,reqs:p.reqs,sec:craftSec(p.lvl),xp:0,out:[[p.id,1]]}))});
+ /* add the tab buttons to the normal Workshop view (idempotent) */
+ const _w=VIEWS.leather;
+ VIEWS.leather=()=>{let h=_w();try{if(typeof h==='string'&&h.indexOf('data-lpcat')<0){const k='<p class="h">Tan hides';h=h.indexOf(k)>=0?h.replace(k,tabs()+k):tabs()+h}}catch(e){console.error('patch88 tabs:',e)}return h};
+ const pane=document.getElementById('pane');
+ if(pane)pane.addEventListener('click',e=>{const b=e.target&&e.target.closest?e.target.closest('[data-lpcat]'):null;if(!b)return;const v=b.getAttribute('data-lpcat');cat=v==='parts'?'parts':v==='tan'?'tan':'main';render()});
+ window.__leatherParts=PARTS;window.__leatherTan=T;
+})()}catch(e){console.error('patch88 leather sizes:',e)}
+/*patch88b-salt-material*/
+try{if(typeof addMat==='function')addMat('salt','Salt Stone','ore','#f4f1ea',6)}catch(e){console.error('patch88b salt:',e)}
 anvilAct=function(){
   const it=IT.find(x=>x.id===forgeSel);
   if(!it){say('Choose something to forge from the list below.');try{SFX.err()}catch(_){}return}
@@ -5915,8 +6000,8 @@ render();window.__v4Ready=true;
   {id:'crystal',n:'Crystal Cavern',lv:9,emoji:'💎',desc:'Crystals and precious veins',pool:['silver','gold','mithril'],extra:'crystal',bg:'#343b70'},
   {id:'magma',n:'Magma Depths',lv:13,emoji:'🌋',desc:'Obsidian and rare minerals',pool:['gold','mithril','obsidian'],extra:'obsidian',bg:'#71372d'}
  ];
- const resIcon=id=>({stone:'🪨',coal:'⚫',crystal:'💠',obsidian:'⬛',agem:'💎'}[id]||'⛏️');
- const oreArt=id=>{const p={stone:['#9ca3af','#596579','#d9e0e8'],coal:['#505563','#202431','#9298a8'],copper:['#e18b55','#87472e','#ffc18a'],tin:['#c5cbd2','#707d8b','#f0f4f7'],iron:['#a5aab5','#4c5667','#e0e5ed'],silver:['#d8e3ee','#778da7','#fff'],gold:['#f6c84b','#98651d','#fff0a1'],mithril:['#65dce9','#286d91','#c1ffff'],crystal:['#b18aff','#5635a6','#eadbff'],obsidian:['#7257a6','#201a36','#c4a8ff'],agem:['#62e6c5','#176d72','#c8fff1']};const c=p[id]||p.stone;return '<svg viewBox="0 0 140 120" aria-label="'+id+' ore"><defs><linearGradient id="oreSpec'+id+'" x1="0" y1="0" x2="1" y2="1"><stop stop-color="'+c[2]+'"/><stop offset=".5" stop-color="'+c[0]+'"/><stop offset="1" stop-color="'+c[1]+'"/></linearGradient></defs><ellipse cx="70" cy="105" rx="48" ry="8" fill="#0008"/><path d="M16 83 27 47 53 24 87 17 119 45 126 79 101 101 40 104Z" fill="url(#oreSpec'+id+')" stroke="#fff8" stroke-width="2"/><path d="m27 48 26-24 15 25-12 48-30-15Z" fill="'+c[0]+'"/><path d="m68 49 19-32 32 28-17 28-25 6Z" fill="'+c[2]+'"/><path d="m68 49 19-32 4 39-23 22Z" fill="#fff8"/><path d="m56 97 12-48 25 24 9 27Z" fill="'+c[1]+'"/></svg>'};
+ const resIcon=id=>({stone:'🪨',coal:'⚫',crystal:'💠',obsidian:'⬛',agem:'💎',salt:'🧂'}[id]||'⛏️');
+ const oreArt=id=>{/*patch88b-salt*/if(id==='ground_salt'){return '<svg viewBox="0 0 140 120" aria-label="ground salt"><defs><linearGradient id="oreSpecgroundsalt" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffffff"/><stop offset=".6" stop-color="#efe7e0"/><stop offset="1" stop-color="#c9b4af"/></linearGradient></defs><ellipse cx="70" cy="105" rx="52" ry="8" fill="#0008"/><path d="M22 100 Q34 60 62 44 Q70 40 78 44 Q106 60 118 100 Z" fill="url(#oreSpecgroundsalt)" stroke="#fff8" stroke-width="3" stroke-linejoin="round"/><path d="M52 74 Q62 62 70 60" stroke="#e8a8a0" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="44" cy="92" r="2.4" fill="#fff"/><circle cx="96" cy="88" r="2.4" fill="#fff"/><circle cx="78" cy="96" r="2" fill="#fff"/><circle cx="60" cy="98" r="2" fill="#fff"/><path d="M104 28l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#fff"/></svg>'}if(id==='salt'){const cube=(tx,ty,s)=>'<g transform="translate('+tx+' '+ty+') scale('+s+')" stroke="#fff8" stroke-width="'+(2/s)+'" stroke-linejoin="round"><path d="M70 28 100 44 70 60 40 44Z" fill="#ffffff"/><path d="M40 44 70 60 70 96 40 80Z" fill="#efe6df"/><path d="M70 60 100 44 100 80 70 96Z" fill="#c4aca8"/><path d="M46 62 62 70" stroke="#e8a8a0" stroke-width="2.5" fill="none"/></g>';return '<svg viewBox="0 0 140 120" aria-label="salt ore"><defs><linearGradient id="oreSpecsalt" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffffff"/><stop offset=".5" stop-color="#f1e9e2"/><stop offset="1" stop-color="#bfa6a2"/></linearGradient></defs><ellipse cx="70" cy="105" rx="48" ry="8" fill="#0008"/>'+cube(0,0,1)+cube(4,52,.55)+cube(84,58,.5)+'<path d="M108 20l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#fff"/></svg>'}const p={stone:['#9ca3af','#596579','#d9e0e8'],coal:['#505563','#202431','#9298a8'],copper:['#e18b55','#87472e','#ffc18a'],tin:['#c5cbd2','#707d8b','#f0f4f7'],iron:['#a5aab5','#4c5667','#e0e5ed'],silver:['#d8e3ee','#778da7','#fff'],gold:['#f6c84b','#98651d','#fff0a1'],mithril:['#65dce9','#286d91','#c1ffff'],crystal:['#b18aff','#5635a6','#eadbff'],obsidian:['#7257a6','#201a36','#c4a8ff'],agem:['#62e6c5','#176d72','#c8fff1']};const c=p[id]||p.stone;return '<svg viewBox="0 0 140 120" aria-label="'+id+' ore"><defs><linearGradient id="oreSpec'+id+'" x1="0" y1="0" x2="1" y2="1"><stop stop-color="'+c[2]+'"/><stop offset=".5" stop-color="'+c[0]+'"/><stop offset="1" stop-color="'+c[1]+'"/></linearGradient></defs><ellipse cx="70" cy="105" rx="48" ry="8" fill="#0008"/><path d="M16 83 27 47 53 24 87 17 119 45 126 79 101 101 40 104Z" fill="url(#oreSpec'+id+')" stroke="#fff8" stroke-width="2"/><path d="m27 48 26-24 15 25-12 48-30-15Z" fill="'+c[0]+'"/><path d="m68 49 19-32 32 28-17 28-25 6Z" fill="'+c[2]+'"/><path d="m68 49 19-32 4 39-23 22Z" fill="#fff8"/><path d="m56 97 12-48 25 24 9 27Z" fill="'+c[1]+'"/></svg>'};
  window.__oreArt=oreArt;
  const resName=id=>{try{return nm(id)}catch(e){return id}};
  // Migrate partial/legacy save data before any view is rendered. Older saves may
@@ -5932,7 +6017,7 @@ render();window.__v4Ready=true;
  // Equipped pickaxes now directly affect every V7 mining strike. The square-root
  // curve keeps upgrades meaningful without letting even endgame tools one-shot veins.
  const miningStrikePower=()=>{const tool=item('p')||{pw:1};const toolPower=Math.max(1,Number(tool.pw)||1);const skillBonus=Math.min(1.5,Math.floor(Math.max(0,L('mine')-1)/15)*.5);return Math.round((toolPower+skillBonus)*10)/10};
- const rollResource=()=>{const c=cave(),d=depth(),pool=c.pool.filter(id=>MATS[id]||ORES.some(o=>o.id===id));let id=pool[Math.floor(Math.random()*pool.length)]||'coal';if(Math.random()<.18)id=c.extra;if(Math.random()<.08)id='agem';const vein=Math.random()<.055,hard={stone:4,coal:4,copper:5,tin:5,iron:6,silver:7,gold:8,mithril:9,crystal:7,obsidian:10,agem:8}[id]||5;const maxHits=hard+(vein?2:0);return{id,vein,qty:vein?rnd(3,5):1+(Math.random()<.13?1:0),maxHits,hits:maxHits,xp:Math.max(3,Math.round((d+L('mine'))*(vein?1.7:1.15)))}};
+ const rollResource=()=>{const c=cave(),d=depth(),pool=c.pool.filter(id=>MATS[id]||ORES.some(o=>o.id===id));let id=pool[Math.floor(Math.random()*pool.length)]||'coal';if(Math.random()<.18)id=c.extra;if(Math.random()<.08)id='agem';else if(Math.random()<.12)id='salt';const vein=Math.random()<.055,hard={stone:4,coal:4,copper:5,tin:5,iron:6,silver:7,gold:8,mithril:9,crystal:7,obsidian:10,agem:8,salt:4}[id]||5;const maxHits=hard+(vein?2:0);return{id,vein,qty:vein?rnd(3,5):1+(Math.random()<.13?1:0),maxHits,hits:maxHits,xp:Math.max(3,Math.round((d+L('mine'))*(vein?1.7:1.15)))}};
  let current=run.selected?(run.resources[cave().id]||(run.resources[cave().id]=rollResource())):null,mineFightPending=false,mineEncounter=(run.encounter&&typeof run.encounter==='object'?{...run.encounter}:null),transitioning=false;
  // Recover safely from interrupted saves without restoring mined ore or losing a completed reward.
  if(current&&(!current.id||!Number.isFinite(Number(current.hits))||!Number.isFinite(Number(current.maxHits))||Number(current.maxHits)<1||Number(current.hits)<0||!Number.isFinite(Number(current.qty))||!Number.isFinite(Number(current.xp))))current=run.resources[cave().id]=rollResource();
@@ -9731,7 +9816,7 @@ html body #sanctuary-scene.slaughter-mode,html body #sanctuary-scene.slaughter-m
 
 <script id="rpg-sidebar-eight-layout">
 (function(){
- const wanted=[['chronicle','book-open','Chronicle'],['cook','spr:basket','Cooking'],['smith','anvil','Blacksmith'],['carp','spr:hammer2','Carpenter'],['leather','hide','Leather'],['tailor','wool','Tailor'],['arcane','core','Arcana'],['alch','flask','Brew']];
+ const wanted=[['chronicle','book-open','Chronicle'],['cook','spr:basket','Cooking'],['smith','anvil','Blacksmith'],['carp','spr:hammer2','Carpenter'],['leather','hide','Leather'],['tailor','wool','Tailor'],['arcane','core','Arcana'],['alch','flask','Brew'],['mill','spr:wheat','Mill']];
  const removeFromBottom=new Set(['smith','leather','tailor','arcane','alch']);
  const style=document.createElement('style');style.textContent=`
  nav{display:none!important} #app{padding-bottom:24px!important}
@@ -9758,7 +9843,7 @@ html body #sanctuary-scene.slaughter-mode,html body #sanctuary-scene.slaughter-m
     ['leather','hide','Leather'],
     ['tailor','wool','Tailor'],
     ['arcane','core','Arcana'],
-    ['alch','flask','Alchemy'],
+    ['alch','flask','Alchemy'],['mill','spr:wheat','Mill'],
     ['prog','ring','Progress']
   ];
   const bottomItems=[
@@ -9837,7 +9922,7 @@ html body #sanctuary-scene.slaughter-mode,html body #sanctuary-scene.slaughter-m
     ['leather','hide','Leather'],
     ['tailor','wool','Tailor'],
     ['arcane','core','Arcana'],
-    ['alch','flask','Alchemy'],
+    ['alch','flask','Alchemy'],['mill','spr:wheat','Mill'],
     ['prog','ring','Progress']
   ];
   const bottomItems=[

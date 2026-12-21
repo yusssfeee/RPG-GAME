@@ -8,7 +8,7 @@
     ['leather','hide','Leather'],
     ['tailor','wool','Tailor'],
     ['arcane','core','Arcana'],
-    ['alch','flask','Alchemy'],
+    ['alch','flask','Alchemy'],['mill','spr:wheat','Mill'],
     ['prog','ring','Progress']
   ];
   const bottomItems=[
