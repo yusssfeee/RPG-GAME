@@ -19,6 +19,7 @@
     ['wood','axe','Wood','wood'],
     ['fight','sword','Adventuring','combat'],
     ['trade','wagon','Trading','trade'],
+    ['craft','spr:hammer2','Crafter','craft'],
     ['market','coin','Shop',null],
     ['upg','charm','Skill Tree',null],
     ['adv','spr:hero_face','Adventurer',null],
@@ -26,7 +27,7 @@
     ['pack','bag','Backpack',null]
   ];
   const xpGains={};/*xp-nav-fix2*/const _fl=document.createElement('style');_fl.textContent='.rpg-xp-flash{position:fixed;z-index:90;padding:2px 6px;border-radius:10px;background:#10251b;border:1px solid #64df9a;color:#9cffbd;font-size:12px;font-weight:900;white-space:nowrap;text-shadow:0 1px 3px #000;pointer-events:none;animation:rpgBottomXp 1.6s ease-out forwards}';document.head.appendChild(_fl);function flash(key,total){try{const btn=document.querySelector('#rpg-sk-bottom .rsk-it[data-sk="'+key+'"]');if(!btn)return;const r=btn.getBoundingClientRect();const old=document.getElementById('rpg-xp-flash-'+key);if(old)old.remove();const g=document.createElement('div');g.id='rpg-xp-flash-'+key;g.className='rpg-xp-flash';g.textContent='+'+total+' XP';g.style.left=(r.left+r.width/2)+'px';g.style.top=(r.top-6)+'px';document.body.appendChild(g);setTimeout(()=>g.remove(),1700);}catch(_){}}
-  const xpKeyMap={farm:'farm',fish:'fish',barn:'barn',mine:'mine',wood:'wood',combat:'fight',trade:'trade'};
+  const xpKeyMap={farm:'farm',fish:'fish',barn:'barn',mine:'mine',wood:'wood',combat:'fight',trade:'trade',craft:'craft'};
   let lastSnapshot='';
   function skillProgress(k){
     const x=Math.max(0,Number(S?.xp?.[k])||0);

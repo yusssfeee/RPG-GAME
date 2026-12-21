@@ -107,6 +107,42 @@ setInterval(()=>{
     const c=document.querySelector('.v4job[data-k="'+k+'"]');if(c){c.querySelector('.jt').textContent=fmt(jobLeft(j));c.querySelector('.jf').style.width=((1-jobLeft(j)/j.dur)*100)+'%';const b=c.querySelector('[data-v4="rush"]');if(b)b.textContent='Rush it ('+Math.max(5,Math.ceil(jobLeft(j)*.6))+' coins)'}});
 },400);
 {const _s=VIEWS.smith;VIEWS.smith=()=>jobCard('smith')+_s();const _c=VIEWS.carp;VIEWS.carp=()=>jobCard('carp')+_c()}
+/*patch87-carp-parts*/
+try{(function(){
+ const CC=window.CraftComponents,CE=window.CraftEngine;
+ if(!CC||!CE||!CE.reg||typeof VIEWS==='undefined'||!VIEWS.carp||typeof craftSec==='undefined'||typeof skillBar==='undefined'){console.warn('patch87: prerequisites missing, skipped');return}
+ /* existing handles become components (same ids, so saves are untouched) */
+ [['handle','Wooden Handle',1,8],['handle_hard','Hardwood Handle',6,22],['handle_heart','Heartwood Handle',11,45]]
+  .forEach(h=>CC.reg({id:h[0],n:h[1],ic:'spr:log',col:null,skill:'carp',lvl:h[2],v:h[3]}));
+ /* new wood parts (option A: few, merged parts) */
+ const P=[
+  ['limb_oak','Oak Bow Limb',2,[['plank',3]],18],
+  ['limb_pine','Pine Bow Limb',6,[['plank_hard',3]],48],
+  ['limb_elder','Elder Bow Limb',12,[['elder',8]],150],
+  ['shaft_oak','Oak Staff Shaft',2,[['plank',3]],18],
+  ['shaft_birch','Birch Staff Shaft',4,[['plank',4]],30],
+  ['shaft_elder','Elder Staff Shaft',12,[['elder',8]],150],
+  ['hilt_birch','Birch Dagger Hilt',3,[['plank',2]],14],
+  ['hilt_ironwood','Ironwood Dagger Hilt',8,[['ironwood',4]],70],
+  ['arrowshaft','Arrow Shaft',3,[['birch',1]],6]
+ ];
+ const PARTS=[];
+ P.forEach(p=>{if(CC.reg({id:p[0],n:p[1],ic:'spr:log',col:null,skill:'carp',lvl:p[2],v:p[4]}))PARTS.push({id:p[0],n:p[1],lvl:p[2],reqs:p[3]})});
+ let cat='main';
+ const tabs=()=>'<div class="btns">'+[['main','Workshop'],['parts','Parts']].map(x=>'<button class="btn '+(x[0]===cat?'':'alt')+'" data-cpcat="'+x[0]+'">'+x[1]+'</button>').join('')+'</div>';
+ CE.reg({key:'carpparts',skill:'carp',view:'carp',verb:'Carved',missName:'Carpentry',sfx:'forge',
+  hint:'Turn planks and logs into parts: bow limbs, staff shafts, dagger hilts and arrow shafts. Assemble them into finished gear at the Crafter. Parts give XP when they are used there.',
+  active:()=>cat==='parts',
+  head:()=>skillBar('carp')+tabs(),
+  speed:()=>{try{return typeof spd==='function'?spd('carp'):1}catch(_){return 1}},
+  recipes:()=>PARTS.map(p=>({id:p.id,name:p.n,lvl:p.lvl,coins:0,reqs:p.reqs,sec:craftSec(p.lvl),xp:0,out:[[p.id,1]]}))});
+ /* add the tab buttons to the normal Workshop view (idempotent) */
+ const _w=VIEWS.carp;
+ VIEWS.carp=()=>{let h=_w();try{if(typeof h==='string'&&h.indexOf('data-cpcat')<0){const k='<p class="h">Chop logs';h=h.indexOf(k)>=0?h.replace(k,tabs()+k):tabs()+h}}catch(e){console.error('patch87 tabs:',e)}return h};
+ const pane=document.getElementById('pane');
+ if(pane)pane.addEventListener('click',e=>{const b=e.target&&e.target.closest?e.target.closest('[data-cpcat]'):null;if(!b)return;cat=b.getAttribute('data-cpcat')==='parts'?'parts':'main';render()});
+ window.__carpParts=PARTS;
+})()}catch(e){console.error('patch87 carp parts:',e)}
 anvilAct=function(){
   const it=IT.find(x=>x.id===forgeSel);
   if(!it){say('Choose something to forge from the list below.');try{SFX.err()}catch(_){}return}

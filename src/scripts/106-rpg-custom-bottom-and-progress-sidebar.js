@@ -19,6 +19,7 @@
     ['wood','axe','Wood'],
     ['fight','sword','Adventuring'],
     ['trade','wagon','Trading'],
+    ['craft','spr:hammer2','Crafter'],
     ['market','coin','Shop'],
     ['upg','charm','Skill Tree'],
     ['adv','spr:hero_face','Adventurer'],
