@@ -263,6 +263,27 @@ try{(function(){
  const pane=document.getElementById('pane');
  if(pane)pane.addEventListener('click',e=>{const b=e.target&&e.target.closest?e.target.closest('[data-mpcat]'):null;if(!b)return;const [k,v]=b.getAttribute('data-mpcat').split(':');cat[k]=v==='parts'?'parts':'main';render()});
 })()}catch(e){console.error('patch89-90 parts:',e)}
+/*patch91-workshop-queue*/
+try{(function(){
+ const CE=window.CraftEngine,pane=document.getElementById('pane');
+ if(!CE||!CE.reg||!pane||typeof RM==='undefined'||typeof GOODS==='undefined'){console.warn('patch91: prerequisites missing, skipped');return}
+ const tab={carp:'main',tailor:'main',arcane:'main',leather:'main'};
+ /* capture phase: runs before the tab handlers call render() */
+ pane.addEventListener('click',e=>{const b=e.target&&e.target.closest?e.target.closest('[data-cpcat],[data-mpcat],[data-lpcat]'):null;if(!b)return;
+  if(b.dataset.cpcat)tab.carp=b.dataset.cpcat;else if(b.dataset.lpcat)tab.leather=b.dataset.lpcat;else{const [k,v]=b.dataset.mpcat.split(':');tab[k]=v}},true);
+ const gear=(i,lv)=>({id:i.id,item:i.id,name:i.n,icon:iIcon(i),note:stat(i),have:cnt(i.id),lvl:i.l,coins:i.g,reqs:i.r,sec:craftSec(i.l),xp:lv});
+ const reg=(k,o)=>{const base=VIEWS[k];
+  CE.reg(Object.assign({key:k+'shop',skill:k,view:k,sfx:'forge',active:()=>tab[k]==='main',
+   head:()=>{const m=String(base()).match(/<div class="btns"><button[^>]*data-(?:cp|mp|lp)cat=[\s\S]*?<\/div>/);
+    return (k==='carp'?jobCard('carp'):'')+skillBar(k)+(m?m[0]:'')}},o))};
+ reg('carp',{verb:'Built',missName:'Carpentry',lv:cLv,speed:()=>{try{return spd('carp')}catch(_){return 1}},
+  recipes:()=>GOODS.map(g=>({id:g.id,name:g.n+(g.out>1?' \u00d7'+g.out:''),icon:icon(g.ic,g.col||null),have:inv(g.give||g.id),lvl:g.l,coins:0,reqs:g.r,sec:craftSec(g.l),xp:g.xp,out:[[g.give||g.id,g.out]]}))
+   .concat(IT.filter(i=>i.x==='wood').map(i=>Object.assign(gear(i,10+i.l*3),{after:()=>{if(sc(i)>sc(item(i.c)))S.eq[i.c]=i.id}})))});
+ [['tailor','Sewn','Tailoring'],['arcane','Infused','Arcana'],['leather','Crafted','Leatherworking']].forEach(([k,verb,n])=>
+  reg(k,{verb:verb,missName:n,speed:()=>1,
+   recipes:()=>RM[k].map(r=>({id:r[0],name:r[1],lvl:r[2],coins:r[3],reqs:r[4],sec:craftSec(r[2]),xp:6+r[2]*3,out:[[r[0],r[5]]]}))
+    .concat(IT.filter(i=>i.x===k).map(i=>gear(i,6+i.l*3)))}));
+})()}catch(e){console.error('patch91 workshop:',e)}
 /*patch88b-salt-material*/
 try{if(typeof addMat==='function')addMat('salt','Salt Stone','ore','#f4f1ea',6)}catch(e){console.error('patch88b salt:',e)}
 anvilAct=function(){

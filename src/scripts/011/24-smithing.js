@@ -30,7 +30,7 @@ CE.fmt=fmtNum;
 const rec=(c,id)=>c.recipes().find(x=>x.id===id);
 const speed=c=>{try{return c.speed?c.speed():1}catch(_){return 1}};
 const pieceSec=(c,r,k)=>Math.max(1,r.sec*speed(c)*(1-Math.min(STKMAX,STK*k)));
-const lvl=c=>L(c.skill);
+const lvl=c=>c.lv?c.lv():L(c.skill);
 const canMake=(c,r)=>lvl(c)>=r.lvl&&S.coins>=r.coins&&r.reqs.every(x=>inv(x[0])>=x[1]);
 const maxN=(c,r)=>{if(lvl(c)<r.lvl)return 0;let n=1e9;r.reqs.forEach(x=>{n=Math.min(n,Math.floor(inv(x[0])/x[1]))});if(r.coins>0)n=Math.min(n,Math.floor(S.coins/r.coins));return n>=1e9?100:Math.max(0,n)};
 const pend=(c,r)=>{const j=job(c.key);return j&&j.id===r.id?Math.max(0,j.left-(j.on?1:0)):0};
@@ -49,7 +49,7 @@ const stepJob=c=>{let ch=0,g=0;const k=c.key;
    if(!canMake(c,r)){const d=j.done;setJob(k,null);ch=1;say((d?c.verb+' '+d+' '+r.name+'. ':'')+'Stopped: '+missMsg(c.missName,c.skill,r.lvl,r.reqs,r.coins));try{SFX.err()}catch(_){}break}
    r.reqs.forEach(x=>S.inv[x[0]]-=x[1]);S.coins-=r.coins;j.dur=pieceSec(c,r,j.k);j.on=1;ch=1}
   if(Date.now()<j.t0+j.dur*1000)break;
-  (r.out||[[r.id,1]]).forEach(o=>S.inv[o[0]]=inv(o[0])+o[1]);addXp(c.skill,r.xp);j.done++;j.left--;j.k++;j.t0+=j.dur*1000;j.on=0;ch=1;try{SFX[c.sfx||'forge']()}catch(_){}
+  if(r.item)S.items[r.item]=cnt(r.item)+1;else (r.out||[[r.id,1]]).forEach(o=>S.inv[o[0]]=inv(o[0])+o[1]);if(r.after)try{r.after()}catch(_){}addXp(c.skill,r.xp);j.done++;j.left--;j.k++;j.t0+=j.dur*1000;j.on=0;ch=1;try{SFX[c.sfx||'forge']()}catch(_){}
   if(j.left<=0){setJob(k,null);say(c.verb+' '+j.done+' '+r.name+'.');break}
  }
  if(ch){save();if(S.tab===c.view)rr()}};
@@ -62,7 +62,7 @@ const cancel=c=>{const j=job(c.key);if(!j)return;const r=rec(c,j.id);
  const d=j.done;setJob(c.key,null);say(d?'Stopped. '+c.verb+' '+d+' '+(r?r.name:'')+'.':'Cancelled. Materials returned.');save();render()};
 const row=(c,r,j,q,u)=>{const act=!!(j&&j.id===r.id),p=act&&j.on?Math.min(100,100*(1-leftSec(j)/j.dur)):0,
   lab=u>0?'\u00d7'+fmtNum(u):(q==='max'?'Max ('+fmtNum(avail(c,r))+')':'\u00d7'+q),have=r.have!=null?r.have:inv(r.id);
- return '<div class="'+(c.rowCls?c.rowCls+' ':'')+'cft-row'+(act?' act':'')+'" data-st="'+c.key+'" data-sr="'+r.id+'" style="--p:'+p+'%"><button class="rec'+(lvl(c)>=r.lvl?'':' dim')+'" data-cx="go" data-st="'+c.key+'" data-i="'+r.id+'">'+(r.icon||gIcon(r.id))+'<div><b>'+r.name+' \u00d7'+fmtNum(have)+'</b><span class="cft-sub"><small>'+c.missName+' '+r.lvl+'</small>'+chips(c,r)+'</span></div><span class="smt">'+(act&&j.on?lbl(j):'')+'</span></button>'
+ return '<div class="'+(c.rowCls?c.rowCls+' ':'')+'cft-row'+(act?' act':'')+'" data-st="'+c.key+'" data-sr="'+r.id+'" style="--p:'+p+'%"><button class="rec'+(lvl(c)>=r.lvl?'':' dim')+'" data-cx="go" data-st="'+c.key+'" data-i="'+r.id+'">'+(r.icon||gIcon(r.id))+'<div><b>'+r.name+' \u00d7'+fmtNum(have)+'</b><span class="cft-sub"><small>'+c.missName+' '+r.lvl+'</small>'+(r.note?'<small>'+r.note+'</small>':'')+chips(c,r)+'</span></div><span class="smt">'+(act&&j.on?lbl(j):'')+'</span></button>'
   +(act?'<button class="btn alt stp" data-cx="stop" data-st="'+c.key+'">Stop</button>':'')
   +'<button class="btn alt cyc" data-cx="mode" data-st="'+c.key+'" title="Click to change the quantity mode">'+lab+'</button></div>'};
 const view=c=>{const j=job(c.key),q=QS[mi(c.key)],u=cust(c.key);
