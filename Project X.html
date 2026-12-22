@@ -1674,7 +1674,7 @@ function dgChest(){toast('Treasure chest opened!','reward');
   (DROPS[d.final]||[]).forEach(x=>{const q=rnd(x[2],x[3]);S.inv[x[0]]=inv(x[0])+q;got.push(q+' '+nm(x[0]))});
   if(Math.random()<.16){const pool=IT.filter(i=>i.r&&i.l<=d.l+3);const g=pool[rnd(0,pool.length-1)];S.items[g.id]=cnt(g.id)+1;got.push(g.n)}
   S.inv.pot_hp2=inv('pot_hp2')+1;got.push('Healing Potion');
-  S.clears[d.id]=(S.clears[d.id]||0)+1;addXp('combat',d.l*25);
+  S.clears[d.id]=(S.clears[d.id]||0)+1;if(window.__scrollClear)window.__scrollClear(d,got);addXp('combat',d.l*25);
   say('Treasure! '+c+' coins'+(first?' (first clear bonus)':'')+', '+got.join(', ')+'.');SFX.lvl();S.dg=null;
 }
 /* fighting */
@@ -4665,7 +4665,7 @@ try{(function(){
   const rec={comps:b.comps.map(([id,n])=>({id,n})),xp:6+i.l*3};
   return{id:i.id,item:i.id,name:i.n,icon:iIcon(i),have:cnt(i.id),lvl:1,coins:i.g||0,reqs:b.comps.concat(b.raw),sec:craftSec(i.l),xp:0,
    need:txt,note:stat(i)+' \u00b7 Needs '+txt,gate:()=>Object.keys(need).every(k=>have(k)>=need[k]),
-   deliver:()=>{const t=S.ctray||(S.ctray={});t[i.id]=(t[i.id]||0)+1},
+   deliver:()=>{const t=S.ctray||(S.ctray={}),k=window.__gradeId?window.__gradeId(i):i.id;t[k]=(t[k]||0)+1},
    after:()=>{CC.award(rec,1)}}};
  const CATS=[['w','Weapons'],['a','Armor'],['p','Tools']];let cat='w';
  const list=()=>IT.filter(i=>i.r&&i.r.length&&['w','a','p','x'].includes(i.c)&&i.id.indexOf('_start_')<0);
@@ -4778,7 +4778,9 @@ try{(function(){
    mid=tray.map(id=>{const i=IT.find(x=>x.id===id);return '<div class="ct-table"><div class="ct-ghost full">'+iIcon(i)+'</div></div><p><b>'+i.n+' \u00d7'+S.ctray[id]+'</b> is ready</p><button class="btn" data-crtake="'+id+'">Take</button>'}).join('');
   }else if(r){
    const it=IT.find(x=>x.id===r.id),pos=POS[it&&it.c==='a'?'a':'w'],n=r.reqs.filter(x=>put.has(x[0])).length;
-   mid='<div class="ct-table"><div class="ct-ghost" style="--o:'+(.3+.5*n/r.reqs.length)+'">'+r.icon+'</div>'
+   mid='<p><b>'+r.name+'</b> \u00b7 <b style="color:'+(n===r.reqs.length?'#48d68c':'#ffe9a8')+'">'+Math.round(100*n/r.reqs.length)+'%</b></p>'
+    +'<div class="ct-table"><div class="ct-ghost" style="--o:.28">'+r.icon+'</div>'
+    +'<div class="ct-ghost full" style="animation:none;clip-path:inset('+(n?73-46*n/r.reqs.length:100)+'% 0 0 0)">'+r.icon+'</div>'
     +r.reqs.map((x,k)=>{const q=pos[k%pos.length],f=put.has(x[0]);return '<button class="ct-slot'+(f?' full':'')+'" style="left:'+q[0]+'%;top:'+q[1]+'%" data-ctslot="'+x[0]+'" title="'+nm(x[0])+'">'+(f?gIcon(x[0]):'+')+'<span>'+(f?'\u00d7'+x[1]:nm(x[0]))+'</span></button>'}).join('')
     +'</div><p>'+(r.note||'')+(r.coins?' \u00b7 '+coinText(r.coins):'')+'</p><button class="btn" data-ctgo="1"'+(ready(r)?'':' disabled style="opacity:.45"')+'>Craft</button>';
    const need={};r.reqs.forEach(x=>need[x[0]]=x[1]);
@@ -4802,6 +4804,119 @@ try{(function(){
   render()});
  setInterval(()=>{const j=jobOf(),f=document.getElementById('ct-fill');if(j&&j.on&&f)f.style.width=Math.min(100,100*(1-(j.t0+j.dur*1000-Date.now())/1000/j.dur))+'%'},300);
 })()}catch(e){console.error('patch95 table:',e)}
+/*patch97-crafter-grades*/
+try{(function(){
+ if(typeof IT==='undefined'||!window.__crafterRecipes){console.warn('patch97: prerequisites missing, skipped');return}
+ const ODDS=[[-3,4],[-2,8],[-1,15],[0,46],[1,15],[2,8],[3,4]],STEP=.08;
+ const BASE=IT.filter(i=>i.r&&i.r.length&&['w','a','p','x'].includes(i.c)&&i.id.indexOf('_start_')<0);
+ const map=new Map(BASE.map(i=>[i.id,i]));
+ BASE.forEach(b=>ODDS.forEach(([g])=>{if(!g)return;
+  const v=Object.assign({},b,{id:b.id+'~g'+g,n:b.n+' '+(g>0?'+'+g:g),base:b.id,grade:g,g:0,v:Math.round((b.v||0)*(1+g*STEP))});
+  delete v.r;delete v.x;
+  ['atk','def','sh','hp','dm','pw'].forEach(k=>{if(typeof b[k]==='number')v[k]=Math.round(b[k]*(1+g*STEP)*10)/10});
+  IT.push(v)}));
+ window.__gradeId=i=>{if(!map.has(i.id))return i.id;let x=Math.random()*100,g=0;
+  for(const [k,p] of ODDS){if(x<p){g=k;break}x-=p}
+  return g?i.id+'~g'+g:i.id};
+ const draw=iIcon;
+ iIcon=(it,cl)=>draw(it&&it.base?map.get(it.base):it,cl);
+})()}catch(e){console.error('patch97 grades:',e)}
+/*patch98-crafter-catalysts*/
+try{(function(){
+ const pane=document.getElementById('pane');
+ if(!window.__gradeId||!VIEWS.craft||!pane){console.warn('patch98: prerequisites missing, skipped');return}
+ const G=[-3,-2,-1,0,1,2,3];
+ const ODDS={'':[4,8,15,46,15,8,4],mana:[3,6,12,46,18,10,5],rune:[2,4,9,44,22,13,6],
+  essence:[1,2,6,40,27,16,8],starstone:[0,1,3,34,30,21,11]};
+ let use='';
+ const job=()=>S.cj&&S.cj.crafter;
+ const need=id=>{const q=need.id&&need.id.reqs.find(a=>a[0]===id);return q?q[1]:0};
+ window.__gradeId=i=>{if(!IT.some(x=>x.id===i.id+'~g1'))return i.id;
+  const j=job(),odds=ODDS[(j&&j.cat)||'']||ODDS[''];let x=Math.random()*100,g=0;
+  for(let k=0;k<G.length;k++){if(x<odds[k]){g=G[k];break}x-=odds[k]}
+  return g?i.id+'~g'+g:i.id};
+ const panel=()=>{const n=need(use);if(use&&inv(use)<n+1)use='';
+  const btn=id=>{const have=id?inv(id):0,ok=!id||have>=need(id)+1;
+   return '<button class="btn'+(use===id?'':' alt')+'" data-ctcat="'+id+'"'+(ok?'':' disabled style="opacity:.4"')+'>'+(id?gIcon(id)+' '+nm(id)+' ('+have+')':'No catalyst')+'</button>'};
+  return '<div style="display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin:6px 0">'+Object.keys(ODDS).map(btn).join('')+'</div>'
+   +'<div style="display:flex;gap:6px;justify-content:center;margin:6px 0;font-size:12px">'+G.map((g,k)=>'<span style="color:'+(g>0?'#48d68c':g<0?'#ff8a80':'#ffe9a8')+'"><b>'+(g>0?'+'+g:g)+'</b><br>'+ODDS[use][k]+'%</span>').join('')+'</div>'};
+ const v=VIEWS.craft,MARK='<button class="btn" data-ctgo="1"';
+ VIEWS.craft=()=>{const h=String(v());try{if(h.indexOf(MARK)<0)return h;
+  /* the selected recipe is read from the new html, the pane may still show the old one */
+  const m=h.match(/class="ct-it on[^"]*" data-ctr="([^"]+)"/),r=m&&window.__crafterRecipes().find(x=>x.id===m[1]);
+  need.id=r;return h.replace(MARK,panel()+MARK)}catch(e){console.error('patch98 view:',e);return h}};
+ pane.addEventListener('click',e=>{const t=e.target&&e.target.closest?e.target:null;if(!t)return;
+  if(t.closest('[data-cx="stop"][data-st="crafter"]')){const j=job();if(j&&j.cat){S.inv[j.cat]=inv(j.cat)+1;delete j.cat}}},true);
+ pane.addEventListener('click',e=>{const t=e.target&&e.target.closest?e.target:null;if(!t)return;
+  const b=t.closest('[data-ctcat]');if(b){use=b.dataset.ctcat;render();return}
+  if(t.closest('[data-ctgo]')){const j=job();if(j&&use&&!j.cat&&inv(use)>0){S.inv[use]-=1;j.cat=use;use='';save();render()}}});
+})()}catch(e){console.error('patch98 catalysts:',e)}
+/*patch99-recipe-scrolls*/
+try{(function(){
+ const pane=document.getElementById('pane'),H=window.__RPG_HOOKS;
+ if(!window.__gradeId||!window.__crafterRecipes||!VIEWS.craft||!pane||!H){console.warn('patch99: prerequisites missing, skipped');return}
+ const MULT={1:1.5,2:2,3:3};let use=0,forId='';
+ const bag=()=>S.scrolls||(S.scrolls={});
+ const roll=(d,p1,p2)=>{const x=Math.random(),g=x<p2?2:x<p1+p2?1:0;if(!g)return '';
+  const all=IT.filter(i=>i.c==='w'&&i.r&&i.r.length&&i.id.indexOf('_start_')<0&&i.l<=d.l+3),near=all.filter(i=>i.l>=d.l-4),pool=near.length?near:all;
+  if(!pool.length)return '';const w=pool[Math.floor(Math.random()*pool.length)],k=w.id+':'+g;
+  bag()[k]=(bag()[k]||0)+1;return w.n+' +'+g+' scroll'};
+ H.add('foeDown','099-scrolls',function(next){const f=fight,run=S.dg,d=run&&f&&f.dgf&&DG.find(x=>x.id===run.id);
+  const res=next();if(res&&d){const t=roll(d,.004,.001);if(t){say('A monster dropped a '+t+'!');save()}}return res});
+ window.__scrollClear=(d,got)=>{const t=roll(d,.05,.02);if(t)got.push(t)};
+ const grade=window.__gradeId;
+ window.__gradeId=i=>{const j=S.cj&&S.cj.crafter;return j&&j.scroll?i.id+'~g'+j.scroll.g:grade(i)};
+ const total=(n,g)=>Math.ceil(n*MULT[g]);
+ const rec=id=>window.__crafterRecipes().find(x=>x.id===id);
+ const v=VIEWS.craft,MARK='<button class="btn" data-ctgo="1"';
+ VIEWS.craft=()=>{const h=String(v());try{
+  const owned=Object.keys(bag()).filter(k=>bag()[k]>0).map(k=>{const [id,g]=k.split(':'),i=IT.find(x=>x.id===id);return i?i.n+' +'+g+' \u00d7'+bag()[k]:''}).filter(Boolean);
+  const head=owned.length?'<p class="h">Recipe scrolls: '+owned.join(', ')+'</p>':'';
+  if(h.indexOf(MARK)<0)return head+h;
+  const m=h.match(/class="ct-it on[^"]*" data-ctr="([^"]+)"/),r=m&&rec(m[1]);if(!r)return head+h;
+  if(forId!==r.id||!bag()[r.id+':'+use]){use=0;forId=r.id}
+  const gs=[1,2,3].filter(g=>bag()[r.id+':'+g]>0);if(!gs.length)return head+h;
+  const btn=g=>'<button class="btn'+(use===g?'':' alt')+'" data-ctscroll="'+g+'">'+(g?'Scroll +'+g:'No scroll')+'</button>';
+  const cost=use?'<p><b style="color:#48d68c">Guaranteed +'+use+'</b> (odds and catalyst ignored). Total cost: '
+   +r.reqs.map(x=>nm(x[0])+' '+inv(x[0])+'/'+total(x[1],use)).concat(r.coins?['coins '+total(r.coins,use)]:[]).join(', ')+'</p>':'';
+  return head+h.replace(MARK,'<div style="display:flex;gap:4px;justify-content:center;margin:6px 0">'+[0].concat(gs).map(btn).join('')+'</div>'+cost+MARK)
+ }catch(e){console.error('patch99 view:',e);return h}};
+ pane.addEventListener('click',e=>{const t=e.target&&e.target.closest?e.target:null;if(!t)return;
+  if(t.closest('[data-cx="stop"][data-st="crafter"]')){const j=S.cj&&S.cj.crafter,s=j&&j.scroll;if(!s)return;
+   s.extra.forEach(x=>S.inv[x[0]]=inv(x[0])+x[1]);S.coins+=s.coins;const k=j.id+':'+s.g;bag()[k]=(bag()[k]||0)+1;delete j.scroll;return}
+  if(t.closest('[data-ctgo]')&&use){const r=rec(forId);
+   if(!r||!r.reqs.every(x=>inv(x[0])>=total(x[1],use))||S.coins<total(r.coins,use)){e.stopPropagation();say('Not enough materials for the scroll recipe.');try{SFX.err()}catch(_){}}}},true);
+ pane.addEventListener('click',e=>{const t=e.target&&e.target.closest?e.target:null;if(!t)return;
+  const b=t.closest('[data-ctscroll]');if(b){use=+b.dataset.ctscroll;render();return}
+  if(!t.closest('[data-ctgo]')||!use)return;
+  const j=S.cj&&S.cj.crafter,r=j&&rec(j.id),k=j&&j.id+':'+use;if(!r||j.scroll||j.id!==forId||!(bag()[k]>0))return;
+  if(j.cat){S.inv[j.cat]=inv(j.cat)+1;delete j.cat}
+  const extra=r.reqs.map(x=>[x[0],total(x[1],use)-x[1]]),coins=total(r.coins,use)-r.coins;
+  extra.forEach(x=>S.inv[x[0]]-=x[1]);S.coins-=coins;bag()[k]-=1;j.scroll={g:use,extra,coins};use=0;save();render()});
+})()}catch(e){console.error('patch99 scrolls:',e)}
+/*patch100-boss-chest*/
+try{(function(){
+ const pane=document.getElementById('pane'),H=window.__RPG_HOOKS;
+ if(!VIEWS.pack||!pane||!H){console.warn('patch100: prerequisites missing, skipped');return}
+ const boxes=()=>S.boxes||(S.boxes={});let last='';
+ H.add('foeDown','100-boss-chest',function(next){const f=fight,run=S.dg,d=run&&f&&f.dgf&&f.fin&&DG.find(x=>x.id===run.id);
+  const res=next();if(res&&d&&Math.random()<.05){boxes()[d.id]=(boxes()[d.id]||0)+1;say(d.n+' Boss Chest dropped! It is in your bag.');save()}return res});
+ const pick=(d,cats)=>{const all=IT.filter(i=>cats.includes(i.c)&&i.r&&i.r.length&&i.id.indexOf('_start_')<0&&i.l<=d.l+3),near=all.filter(i=>i.l>=d.l-4),p=near.length?near:all;
+  return p.length?p[Math.floor(Math.random()*p.length)]:null};
+ function open(id){const d=DG.find(x=>x.id===id);if(!d||!(boxes()[id]>0))return;boxes()[id]-=1;
+  const got=[];(DROPS[d.final]||DROPS[d.boss]||[]).forEach(x=>{const q=(x[2]+Math.floor(Math.random()*(x[3]-x[2]+1)))*2;S.inv[x[0]]=inv(x[0])+q;got.push(q+' '+nm(x[0]))});
+  const coins=50*d.l;S.coins+=coins;got.push(coins+' coins');
+  if(Math.random()<.15){const g=pick(d,['w','a']);if(g){S.items[g.id]=cnt(g.id)+1;got.push(g.n)}}
+  if(Math.random()<.08){const w=pick(d,['w']);if(w){const k=w.id+':3';(S.scrolls||(S.scrolls={}))[k]=(S.scrolls[k]||0)+1;got.push(w.n+' +3 scroll')}}
+  last=d.n+' chest: '+got.join(', ');say(last);save();render()}
+ const v=VIEWS.pack;
+ VIEWS.pack=()=>{const h=String(v());try{
+  const ids=Object.keys(boxes()).filter(k=>boxes()[k]>0);
+  if(!ids.length&&!last)return h;
+  return '<div class="ttl">Boss chests</div>'+ids.map(id=>{const d=DG.find(x=>x.id===id);return d?'<button class="rec" data-boxopen="'+id+'"><div><b>'+d.n+' chest \u00d7'+boxes()[id]+'</b><small>Open 1 \u00b7 boss materials and coins, 15% gear, 8% +3 scroll</small></div></button>':''}).join('')
+   +(last?'<p class="h">'+last+'</p>':'')+h}catch(e){console.error('patch100 view:',e);return h}};
+ pane.addEventListener('click',e=>{const b=e.target&&e.target.closest?e.target.closest('[data-boxopen]'):null;if(b)open(b.dataset.boxopen)});
+})()}catch(e){console.error('patch100 chest:',e)}
 /*patch88b-salt-material*/
 try{if(typeof addMat==='function')addMat('salt','Salt Stone','ore','#f4f1ea',6)}catch(e){console.error('patch88b salt:',e)}
 anvilAct=function(){

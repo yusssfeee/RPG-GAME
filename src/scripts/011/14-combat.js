@@ -66,7 +66,7 @@ function dgChest(){toast('Treasure chest opened!','reward');
   (DROPS[d.final]||[]).forEach(x=>{const q=rnd(x[2],x[3]);S.inv[x[0]]=inv(x[0])+q;got.push(q+' '+nm(x[0]))});
   if(Math.random()<.16){const pool=IT.filter(i=>i.r&&i.l<=d.l+3);const g=pool[rnd(0,pool.length-1)];S.items[g.id]=cnt(g.id)+1;got.push(g.n)}
   S.inv.pot_hp2=inv('pot_hp2')+1;got.push('Healing Potion');
-  S.clears[d.id]=(S.clears[d.id]||0)+1;addXp('combat',d.l*25);
+  S.clears[d.id]=(S.clears[d.id]||0)+1;if(window.__scrollClear)window.__scrollClear(d,got);addXp('combat',d.l*25);
   say('Treasure! '+c+' coins'+(first?' (first clear bonus)':'')+', '+got.join(', ')+'.');SFX.lvl();S.dg=null;
 }
 /* fighting */
