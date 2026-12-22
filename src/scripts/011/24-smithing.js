@@ -50,7 +50,7 @@ const stepJob=c=>{let ch=0,g=0;const k=c.key;
    if(!canMake(c,r)){const d=j.done;setJob(k,null);ch=1;say((d?c.verb+' '+d+' '+r.name+'. ':'')+'Stopped: '+missMsg(c.missName,c.skill,r.lvl,r.reqs,r.coins));try{SFX.err()}catch(_){}break}
    r.reqs.forEach(x=>S.inv[x[0]]-=x[1]);S.coins-=r.coins;j.dur=pieceSec(c,r,j.k);j.on=1;ch=1}
   if(Date.now()<j.t0+j.dur*1000)break;
-  if(r.item)S.items[r.item]=cnt(r.item)+1;else (r.out||[[r.id,1]]).forEach(o=>S.inv[o[0]]=inv(o[0])+o[1]);if(r.after)try{r.after()}catch(_){}addXp(c.skill,r.xp);j.done++;j.left--;j.k++;j.t0+=j.dur*1000;j.on=0;ch=1;try{SFX[c.sfx||'forge']()}catch(_){}
+  if(r.deliver)r.deliver();else if(r.item)S.items[r.item]=cnt(r.item)+1;else (r.out||[[r.id,1]]).forEach(o=>S.inv[o[0]]=inv(o[0])+o[1]);if(r.after)try{r.after()}catch(_){}addXp(c.skill,r.xp);j.done++;j.left--;j.k++;j.t0+=j.dur*1000;j.on=0;ch=1;try{SFX[c.sfx||'forge']()}catch(_){}
   if(j.left<=0){setJob(k,null);say(c.verb+' '+j.done+' '+r.name+'.');break}
  }
  if(ch){save();if(S.tab===c.view)rr()}};

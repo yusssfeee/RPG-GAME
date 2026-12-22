@@ -336,7 +336,8 @@ try{(function(){
   const rec={comps:b.comps.map(([id,n])=>({id,n})),xp:6+i.l*3};
   return{id:i.id,item:i.id,name:i.n,icon:iIcon(i),have:cnt(i.id),lvl:1,coins:i.g||0,reqs:b.comps.concat(b.raw),sec:craftSec(i.l),xp:0,
    need:txt,note:stat(i)+' \u00b7 Needs '+txt,gate:()=>Object.keys(need).every(k=>have(k)>=need[k]),
-   after:()=>{CC.award(rec,1);if(sc(i)>sc(item(i.c)))S.eq[i.c]=i.id}}};
+   deliver:()=>{const t=S.ctray||(S.ctray={});t[i.id]=(t[i.id]||0)+1},
+   after:()=>{CC.award(rec,1)}}};
  const CATS=[['w','Weapons'],['a','Armor'],['p','Tools']];let cat='w';
  const list=()=>IT.filter(i=>i.r&&i.r.length&&['w','a','p','x'].includes(i.c)&&i.id.indexOf('_start_')<0);
  CE.reg({key:'crafter',skill:'craft',view:'craft',verb:'Assembled',missName:'Crafter',sfx:'forge',
@@ -391,6 +392,87 @@ try{(function(){
  const v=VIEWS.craft;
  VIEWS.craft=()=>{const h=String(v());try{const s=stage();if(!s)return h;const at=h.indexOf('<div class="cft-q">');return at<0?s+h:h.slice(0,at)+s+h.slice(at)}catch(e){console.error('patch93 stage:',e);return h}};
 })()}catch(e){console.error('patch93 anim:',e)}
+/*patch94-crafter-take*/
+try{(function(){
+ const pane=document.getElementById('pane');
+ if(!VIEWS.craft||!window.__crafterRecipes||!pane){console.warn('patch94: prerequisites missing, skipped');return}
+ const css=document.createElement('style');
+ css.textContent='.cft-tray{margin:6px 0;padding:8px;border:1px solid #ffe9a866;border-radius:12px;background:#0b1626;display:flex;flex-direction:column;gap:6px}'
+ +'.cft-tray>div{display:flex;align-items:center;justify-content:space-between;gap:8px}.cft-tray span{display:flex;align-items:center;gap:6px}';
+ document.head.appendChild(css);
+ const tray=()=>{const t=S.ctray||{},ids=Object.keys(t).filter(id=>t[id]>0&&IT.some(i=>i.id===id));
+  if(!ids.length)return '';
+  return '<div class="cft-tray"><b>Ready to take</b>'+ids.map(id=>{const i=IT.find(x=>x.id===id);
+   return '<div><span>'+iIcon(i)+'<b>'+i.n+' \u00d7'+t[id]+'</b></span><button class="btn" data-crtake="'+id+'">Take</button></div>'}).join('')+'</div>'};
+ const v=VIEWS.craft;
+ VIEWS.craft=()=>{const h=String(v());try{const s=tray();if(!s)return h;const at=h.indexOf('<div class="cft-q">');return at<0?s+h:h.slice(0,at)+s+h.slice(at)}catch(e){console.error('patch94 tray:',e);return h}};
+ pane.addEventListener('click',e=>{const b=e.target&&e.target.closest?e.target.closest('[data-crtake]'):null;if(!b)return;
+  const id=b.dataset.crtake,i=IT.find(x=>x.id===id),n=(S.ctray&&S.ctray[id])||0;if(!i||n<1)return;
+  delete S.ctray[id];S.items[id]=cnt(id)+n;
+  if(sc(i)>sc(item(i.c)))S.eq[i.c]=id;
+  say('Took '+n+' '+i.n+'.');save();render()});
+})()}catch(e){console.error('patch94 take:',e)}
+/*patch95-crafter-table*/
+try{(function(){
+ const CE=window.CraftEngine,pane=document.getElementById('pane'),c=CE&&CE.st&&CE.st.crafter;
+ if(!c||!VIEWS.craft||!pane){console.warn('patch95: prerequisites missing, skipped');return}
+ let sel=null;const put=new Set();
+ const css=document.createElement('style');
+ css.textContent='.ct-wrap{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start;margin-top:6px}'
+ +'.ct-list{flex:1 1 170px;display:flex;flex-direction:column;gap:5px;max-height:420px;overflow:auto}.ct-mid{flex:2 1 260px;text-align:center}.ct-bag{flex:1 1 150px;display:flex;flex-direction:column;gap:5px;max-height:420px;overflow:auto}'
+ +'.ct-wrap button.ct-it{display:flex;align-items:center;gap:6px;text-align:left;padding:6px 8px;border-radius:10px;border:1px solid #ffffff22;background:#0b1626;color:#e7f0fa;cursor:pointer}'
+ +'.ct-it.on{border-color:#ffe9a8!important}.ct-it.dim{opacity:.35}'
+ +'.ct-table{position:relative;height:270px;border-radius:14px;background:linear-gradient(#5a3b24,#7a5032);border:3px solid #a8764a;overflow:hidden}'
+ +'.ct-ghost{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}.ct-ghost>*{transform:scale(4.5);filter:grayscale(1) contrast(1.4) brightness(1.3);mix-blend-mode:screen;opacity:var(--o)}'
+ +'.ct-ghost.full>*{filter:drop-shadow(0 0 4px #ffc43d);mix-blend-mode:normal;opacity:1;animation:ct-glow 1.4s infinite}@keyframes ct-glow{50%{filter:drop-shadow(0 0 10px #fff2b0)}}'
+ +'.ct-wrap button.ct-slot{position:absolute;transform:translate(-50%,-50%);width:58px;height:58px;border-radius:12px;border:2px dashed #ffe9a8aa;background:#0b1626bb;color:#e7f0fa;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10px;cursor:pointer}'
+ +'.ct-wrap button.ct-slot.full{border-style:solid;border-color:#48d68c}.ct-bar{height:10px;border-radius:5px;background:#ffffff22;margin:6px 0;overflow:hidden}.ct-bar>i{display:block;height:100%;background:#f2b134}';
+ document.head.appendChild(css);
+ const POS={w:[[72,22],[46,50],[22,78],[78,72],[24,24]],a:[[50,20],[24,52],[76,52],[50,82],[18,18]]};
+ const jobOf=()=>S.cj&&S.cj.crafter;
+ const trayIds=()=>Object.keys(S.ctray||{}).filter(id=>S.ctray[id]>0&&IT.some(i=>i.id===id));
+ const recs=()=>c.recipes();
+ const ready=r=>r&&r.reqs.every(x=>put.has(x[0])&&inv(x[0])>=x[1])&&(!r.gate||r.gate())&&S.coins>=r.coins;
+ const prev=VIEWS.craft;
+ const view=()=>{
+  const old=String(prev()),anim=(old.match(/<div class="cfa"[\s\S]*?<\/small><\/div>/)||[''])[0];
+  const j=jobOf();if(j&&j.left>1)j.left=1;
+  const all=recs(),list=all.filter(r=>!r.hidden),tray=trayIds(),busy=!!j||tray.length>0;
+  let r=all.find(x=>x.id===(j?j.id:sel));
+  if(!busy&&(!r||r.hidden)){r=list[0];sel=r&&r.id;put.clear()}
+  const left='<div class="ct-list">'+list.map(x=>'<button class="ct-it'+(r&&x.id===r.id?' on':'')+(x.gate&&!x.gate()?' dim':'')+'" data-ctr="'+x.id+'">'+x.icon+'<b>'+x.name+'</b></button>').join('')+'</div>';
+  let mid='',bag='';
+  if(j&&r){
+   const p=j.on?Math.min(100,100*(1-(j.t0+j.dur*1000-Date.now())/1000/j.dur)):0;
+   mid=anim+'<div class="ct-bar"><i id="ct-fill" style="width:'+p+'%"></i></div><b>Assembling '+r.name+'</b><br><button class="btn alt" data-cx="stop" data-st="crafter">Stop</button>';
+  }else if(tray.length){
+   mid=tray.map(id=>{const i=IT.find(x=>x.id===id);return '<div class="ct-table"><div class="ct-ghost full">'+iIcon(i)+'</div></div><p><b>'+i.n+' \u00d7'+S.ctray[id]+'</b> is ready</p><button class="btn" data-crtake="'+id+'">Take</button>'}).join('');
+  }else if(r){
+   const it=IT.find(x=>x.id===r.id),pos=POS[it&&it.c==='a'?'a':'w'],n=r.reqs.filter(x=>put.has(x[0])).length;
+   mid='<div class="ct-table"><div class="ct-ghost" style="--o:'+(.3+.5*n/r.reqs.length)+'">'+r.icon+'</div>'
+    +r.reqs.map((x,k)=>{const q=pos[k%pos.length],f=put.has(x[0]);return '<button class="ct-slot'+(f?' full':'')+'" style="left:'+q[0]+'%;top:'+q[1]+'%" data-ctslot="'+x[0]+'" title="'+nm(x[0])+'">'+(f?gIcon(x[0]):'+')+'<span>'+(f?'\u00d7'+x[1]:nm(x[0]))+'</span></button>'}).join('')
+    +'</div><p>'+(r.note||'')+(r.coins?' \u00b7 '+coinText(r.coins):'')+'</p><button class="btn" data-ctgo="1"'+(ready(r)?'':' disabled style="opacity:.45"')+'>Craft</button>';
+   const need={};r.reqs.forEach(x=>need[x[0]]=x[1]);
+   const owned=new Set();all.forEach(x=>x.reqs.forEach(q=>{if(inv(q[0])>0)owned.add(q[0])}));
+   const ids=Object.keys(need).concat([...owned].filter(id=>!need[id]));
+   bag='<div class="ct-bag">'+ids.map(id=>'<button class="ct-it'+(need[id]?(put.has(id)?' on':''):' dim')+'" data-ctadd="'+id+'">'+gIcon(id)+'<span><b>'+nm(id)+'</b><br>'+inv(id)+(need[id]?' / '+need[id]:'')+'</span></button>').join('')+'</div>';
+  }
+  return c.head()+'<div class="ct-wrap">'+left+'<div class="ct-mid">'+mid+'</div>'+bag+'</div>'};
+ VIEWS.craft=()=>{try{return view()}catch(e){console.error('patch95 view:',e);return prev()}};
+ const err=m=>{say(m);try{SFX.err()}catch(_){}};
+ pane.addEventListener('click',e=>{const b=e.target&&e.target.closest?e.target.closest('[data-ctr],[data-ctadd],[data-ctslot],[data-ctgo]'):null;if(!b)return;
+  const d=b.dataset;
+  if(jobOf()||trayIds().length){err(jobOf()?'One item at a time. Wait or press Stop.':'Take the finished item first.');return}
+  if(d.ctr){sel=d.ctr;put.clear();render();return}
+  const r=recs().find(x=>x.id===sel);if(!r)return;
+  if(d.ctadd){const q=r.reqs.find(x=>x[0]===d.ctadd);if(!q){err('Not part of this recipe.');return}
+   if(inv(q[0])<q[1]){err('Not enough '+nm(q[0])+': '+inv(q[0])+' / '+q[1]+'.');return}put.add(q[0])}
+  else if(d.ctslot){if(put.has(d.ctslot))put.delete(d.ctslot);else{err('Pick '+nm(d.ctslot)+' from the parts panel.');return}}
+  else{if(!ready(r)){err('Fill every slot and check levels and coins.');return}
+   (S.cj||(S.cj={})).crafter={id:r.id,left:1,done:0,k:0,t0:Date.now(),dur:0,on:0};put.clear();save()}
+  render()});
+ setInterval(()=>{const j=jobOf(),f=document.getElementById('ct-fill');if(j&&j.on&&f)f.style.width=Math.min(100,100*(1-(j.t0+j.dur*1000-Date.now())/1000/j.dur))+'%'},300);
+})()}catch(e){console.error('patch95 table:',e)}
 /*patch88b-salt-material*/
 try{if(typeof addMat==='function')addMat('salt','Salt Stone','ore','#f4f1ea',6)}catch(e){console.error('patch88b salt:',e)}
 anvilAct=function(){
