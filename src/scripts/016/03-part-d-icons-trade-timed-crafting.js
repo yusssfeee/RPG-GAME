@@ -533,8 +533,8 @@ try{(function(){
   if(!pool.length)return '';const w=pool[Math.floor(Math.random()*pool.length)],k=w.id+':'+g;
   bag()[k]=(bag()[k]||0)+1;return w.n+' +'+g+' scroll'};
  H.add('foeDown','099-scrolls',function(next){const f=fight,run=S.dg,d=run&&f&&f.dgf&&DG.find(x=>x.id===run.id);
-  const res=next();if(res&&d){const t=roll(d,.004,.001);if(t){say('A monster dropped a '+t+'!');save()}}return res});
- window.__scrollClear=(d,got)=>{const t=roll(d,.05,.02);if(t)got.push(t)};
+  const res=next();if(res&&d){const t=roll(d,window.__TEST_MODE?.5:.004,window.__TEST_MODE?.5:.001);if(t){say('A monster dropped a '+t+'!');save()}}return res});
+ window.__scrollClear=(d,got)=>{const t=roll(d,window.__TEST_MODE?.5:.05,window.__TEST_MODE?.5:.02);if(t)got.push(t)};
  const grade=window.__gradeId;
  window.__gradeId=i=>{const j=S.cj&&S.cj.crafter;return j&&j.scroll?i.id+'~g'+j.scroll.g:grade(i)};
  const total=(n,g)=>Math.ceil(n*MULT[g]);
@@ -571,14 +571,14 @@ try{(function(){
  if(!VIEWS.pack||!pane||!H){console.warn('patch100: prerequisites missing, skipped');return}
  const boxes=()=>S.boxes||(S.boxes={});let last='';
  H.add('foeDown','100-boss-chest',function(next){const f=fight,run=S.dg,d=run&&f&&f.dgf&&f.fin&&DG.find(x=>x.id===run.id);
-  const res=next();if(res&&d&&Math.random()<.05){boxes()[d.id]=(boxes()[d.id]||0)+1;say(d.n+' Boss Chest dropped! It is in your bag.');save()}return res});
+  const res=next();if(res&&d&&Math.random()<(window.__TEST_MODE?1:.05)){boxes()[d.id]=(boxes()[d.id]||0)+1;say(d.n+' Boss Chest dropped! It is in your bag.');save()}return res});
  const pick=(d,cats)=>{const all=IT.filter(i=>cats.includes(i.c)&&i.r&&i.r.length&&i.id.indexOf('_start_')<0&&i.l<=d.l+3),near=all.filter(i=>i.l>=d.l-4),p=near.length?near:all;
   return p.length?p[Math.floor(Math.random()*p.length)]:null};
  function open(id){const d=DG.find(x=>x.id===id);if(!d||!(boxes()[id]>0))return;boxes()[id]-=1;
   const got=[];(DROPS[d.final]||DROPS[d.boss]||[]).forEach(x=>{const q=(x[2]+Math.floor(Math.random()*(x[3]-x[2]+1)))*2;S.inv[x[0]]=inv(x[0])+q;got.push(q+' '+nm(x[0]))});
   const coins=50*d.l;S.coins+=coins;got.push(coins+' coins');
   if(Math.random()<.15){const g=pick(d,['w','a']);if(g){S.items[g.id]=cnt(g.id)+1;got.push(g.n)}}
-  if(Math.random()<.08){const w=pick(d,['w']);if(w){const k=w.id+':3';(S.scrolls||(S.scrolls={}))[k]=(S.scrolls[k]||0)+1;got.push(w.n+' +3 scroll')}}
+  if(Math.random()<(window.__TEST_MODE?1:.08)){const w=pick(d,['w']);if(w){const k=w.id+':3';(S.scrolls||(S.scrolls={}))[k]=(S.scrolls[k]||0)+1;got.push(w.n+' +3 scroll')}}
   last=d.n+' chest: '+got.join(', ');say(last);save();render()}
  const v=VIEWS.pack;
  VIEWS.pack=()=>{const h=String(v());try{
@@ -588,6 +588,30 @@ try{(function(){
    +(last?'<p class="h">'+last+'</p>':'')+h}catch(e){console.error('patch100 view:',e);return h}};
  pane.addEventListener('click',e=>{const b=e.target&&e.target.closest?e.target.closest('[data-boxopen]'):null;if(b)open(b.dataset.boxopen)});
 })()}catch(e){console.error('patch100 chest:',e)}
+/*patch100b-test-mode*/
+window.__TEST_MODE=true; /* set to false to restore the real drop rates and hide the fill button */
+try{(function(){
+ /* dungeon drops for the Monster window */
+ window.__dgDropRows=f=>{try{
+  if(!f||!f.dgf||!S.dg)return '';const d=DG.find(x=>x.id===S.dg.id);if(!d)return '';const T=window.__TEST_MODE;
+  const r=(ic,n,ch)=>'<div class="rmp-d"><span class="rmp-di">'+ic+'</span><span class="rmp-dn">'+n+'</span><span class="rmp-dc">'+ch+'%</span><span class="rmp-dq">x1</span></div>';
+  const lv='Lv '+Math.max(1,d.l-4)+'\u2013'+(d.l+3)+' weapon';
+  let h=r('\uD83D\uDCDC','Recipe scroll +1 ('+lv+')',T?50:0.4)+r('\uD83D\uDCDC','Recipe scroll +2 ('+lv+')',T?50:0.1);
+  if(f.fin)h+=r('\uD83E\uDDF0',d.n+' Boss Chest',T?100:5)+r('\uD83D\uDCDC','Dungeon clear: scroll +1 / +2',T?'50 / 50':'5 / 2');
+  return h}catch(e){console.error('patch100b drops:',e);return ''}};
+ /* test button: top up everything the Crafter can ask for */
+ const pane=document.getElementById('pane');
+ if(!pane||!VIEWS.craft||!window.__crafterRecipes){console.warn('patch100b: crafter not found, fill button skipped');return}
+ const _v=VIEWS.craft;
+ VIEWS.craft=()=>{const h=_v();if(!window.__TEST_MODE||typeof h!=='string')return h;
+  return '<div class="btns"><button class="btn" data-testfill="1">TEST: Fill Crafter materials</button></div>'+h};
+ pane.addEventListener('click',e=>{if(!window.__TEST_MODE||!e.target.closest||!e.target.closest('[data-testfill]'))return;
+  const ids=new Set(['mana','rune','essence','starstone']);
+  window.__crafterRecipes().forEach(r=>(r.reqs||[]).forEach(q=>ids.add(q[0])));
+  ids.forEach(id=>{if(MATS[id])S.inv[id]=Math.max(inv(id),99)});
+  S.coins=Math.max(S.coins,1000000);
+  say('TEST: Crafter materials filled.');save();render()});
+})()}catch(e){console.error('patch100b test mode:',e)}
 /*patch88b-salt-material*/
 try{if(typeof addMat==='function')addMat('salt','Salt Stone','ore','#f4f1ea',6)}catch(e){console.error('patch88b salt:',e)}
 anvilAct=function(){

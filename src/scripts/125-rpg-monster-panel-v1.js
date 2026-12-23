@@ -20,7 +20,7 @@
     h+='<div class="rmp-st"><div><span>XP</span><b>'+Math.round(f.xp)+'</b></div><div><span>Coins</span><b>'+Math.round(f.c)+'</b></div>'+
        (f.def?'<div><span>Armor</span><b>'+f.def+'</b></div>':'')+(f.dodge?'<div><span>Dodge</span><b>'+pct(f.dodge)+'%</b></div>':'')+'</div>';
     var t=table(f),rows=t.map(function(d){return row(d[0],f.b?1:Math.min(1,d[1]*(f.elite?1.5:1)),d[2],d[3],mult)}).join('');
-    rows+=row('pot_hp1',.1,1,1,1);
+    rows+=row('pot_hp1',.1,1,1,1);rows+=(window.__dgDropRows?window.__dgDropRows(f):'');
     h+='<div class="rmp-h">Possible drops</div>'+rows+'<p class="rmp-n">'+(f.b?'Bosses always drop their loot.':f.elite?'Elite: better chances and double amounts.':'Chances are per victory.')+'</p>';
     return h;
   }
